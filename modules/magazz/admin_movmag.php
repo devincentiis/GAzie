@@ -432,14 +432,14 @@ if (!isset($_POST['Update']) && isset($_GET['Update'])) { //se e' il primo acces
       if ($form['operat']==1 && !empty($form['recip_stocc_destin'])){
         $content = $sil -> getCont($form['recip_stocc_destin'],$form['artico'],$prev_idmov);
         $capacita = gaz_dbi_get_row($gTables['camp_recip_stocc'], "cod_silos", $form['recip_stocc_destin'])['capacita'];
-        if (($content + $form['quanti'])>$capacita){ // se non c'è sufficiente olio nel silos selezionato per destinazione
+        if (($content + $form['quanti'])>$capacita){ // se non c'è sufficiente capacità nel silos selezionato per destinazione
           $msg .="38+";
         }
       }
       if ($form['operat']==1 && !empty($form['recip_stocc'])){
         $content = $sil -> getCont($form['recip_stocc'],$form['artico'],$prev_idmov);
         $capacita = gaz_dbi_get_row($gTables['camp_recip_stocc'], "cod_silos", $form['recip_stocc'])['capacita'];
-        if (($content + $form['quanti'])>$capacita){ // se non c'è sufficiente olio nel silos selezionato per destinazione
+        if (($content + $form['quanti'])>$capacita){ // se non c'è sufficiente capacità nel silos di origine selezionato 
           $msg .="39+";
         }
       }

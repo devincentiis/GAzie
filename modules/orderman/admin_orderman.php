@@ -179,11 +179,16 @@ if ((isset($_POST['Insert'])) || (isset($_POST['Update']))){ // se NON è il pri
       $excluded_movmag=0;
     }
 
-		$idlotrecip=$campsilos->getLotRecip($form['recip_stocc'],$form['codart'],intval($excluded_movmag) ); // è un array dove [0] è l'ID lotto e [1] è il numero lotto
-		if ($form['cod_operazione']==5){ // se è una movimentazione interna SIAN limito la quantità a quella disponibile per l'ID lotto
-			$qtaLotId = $lm -> dispLotID ($form['codart'], $idlotrecip[0], $excluded_movmag);
-			if ($form['quantip']>$qtaLotId){
-				$form['quantip']=$qtaLotId; $warnmsg.="42+";
+		$idlotrecip=$campsilos->getLotRecip($form['recip_stocc'],$form['codart'],intval($excluded_movmag) ); // è un array dove [0] è l'ID lotto e [1] è il numero lotto		
+		if ($form['cod_operazione'] == 5) {// se è una movimentazione interna SIAN M1
+			if (empty($idlotrecip[0])) {// se l'articolo non è presente nel recipiente
+				$warnmsg .= "20+";
+			} else {// se è presente come ID lotto ma non c'è sufficiente quantità
+				$qtaLotId = $lm->dispLotID(	$form['codart'], $idlotrecip[0], $excluded_movmag);
+				if ($form['quantip'] > $qtaLotId) {
+					$form['quantip'] = $qtaLotId;
+					$warnmsg .= "42+";
+				}
 			}
 		}
 		if (in_array((string)$form['cod_operazione'], array('1', '2', '3'), true)) { // se sono operazioni che producono olio confezionato

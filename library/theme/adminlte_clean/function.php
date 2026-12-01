@@ -95,7 +95,16 @@ function HeadMain($idScript = '', $jsArray = '', $alternative_transl = false, $c
             echo '			<link rel="stylesheet" type="text/css" href="../../modules/' . $v . '">';
         }
     }
-    $result = getAccessRights($_SESSION["user_name"], $_SESSION['company_id']);
+    $result = gaz_dbi_query("SELECT am.adminid,	am.access, am.custom_field,
+    m1.id AS m1_id,	m1.name, m1.link,	m1.icon, m1.access as m1_ackey,	m1.class, m1.weight,
+		m2.id AS m2_id,	m2.link AS m2_link,	m2.icon AS m2_icon,	m2.class AS m2_class,	m2.translate_key AS m2_trkey,	m2.accesskey AS m2_ackey,	m2.weight AS m2_weight, m2.status AS m2_status,
+    m3.id AS m3_id,	m3.link AS m3_link,	m3.icon AS m3_icon,	m3.class AS m3_class,	m3.translate_key AS m3_trkey,	m3.accesskey AS m3_ackey,	m3.weight AS m3_weight, m3.status AS m3_status
+		FROM ".$gTables['menu_module']." m2
+		LEFT JOIN ".$gTables['module']." m1 ON m1.id = m2.id_module
+		LEFT JOIN ".$gTables['admin_module']." am ON am.moduleid = m1.id
+		LEFT JOIN ". $gTables['menu_script']." m3 ON m3.id_menu = m2.id
+		WHERE am.adminid='" . $_SESSION["user_name"]."' AND am.company_id = ".$_SESSION['company_id'] ."
+		ORDER BY m1.weight, m1_id, m2.weight,	m2_id, m3.weight");
     $acc_excluded = [];
     if (gaz_dbi_num_rows($result) > 0) {
         // creo l'array associativo per la generazione del menu con JSCookMenu

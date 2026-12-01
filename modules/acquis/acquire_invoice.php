@@ -1836,6 +1836,7 @@ if (!isset($_POST['fattura_elettronica_original_name'])) { // primo accesso ness
 					if ($form['rows'][$i]['tiprig'] <= 1 && strlen($form['rows'][$i]['codart']) > 0) {
 						aiAliasSave($form['rows'][$i]['codart'], $form['clfoco'], $v['codice_fornitore'], $v['descri']);
 					}
+					$id_mag = 0; // azzerato per ogni rigo, altrimenti resterebbe il valore del rigo precedente
 					if (isset($form['rows'][$i]['good_or_service']) && $form['rows'][$i]['good_or_service']==0 && strlen($form['rows'][$i]['codart'])>0 && $form['tipdoc']!=="AFC"){ // se l'articolo prevede di movimentare il magazzino e non è una nota credito
 						// Antonio Germani - creo movimento di magazzino sempre perché, se c'erano, sono stati cancellati
 						if (isset($v['NumeroDDT']) && $v['NumeroDDT']>0){ // se c'è un ddt
@@ -1880,7 +1881,10 @@ if (!isset($_POST['fattura_elettronica_original_name'])) { // primo accesso ness
               }
 						}
 						// aggiorno idmag nel rigdoc
-						gaz_dbi_query("UPDATE " . $gTables['rigdoc'] . " SET id_mag = " . $id_mag . " WHERE `id_rig` = $id_rif ");
+						// l'UPDATE va fatto solo se il rigo ha generato un movimento di magazzino (prima con $id_mag vuota dava errore SQL e 500)
+							if (intval($id_mag) > 0) {
+								gaz_dbi_query("UPDATE " . $gTables['rigdoc'] . " SET id_mag = " . intval($id_mag) . " WHERE `id_rig` = " . intval($id_rif));
+							}
             if (isset($idlotmag) && intval($idlotmag)>0){// aggiorno lotmag
               gaz_dbi_query("UPDATE " . $gTables['lotmag'] . " SET id_movmag = " . intval($id_mag) . ", id_rigdoc = " . intval($id_rif) . " WHERE id = ".intval($idlotmag));
 
@@ -2478,6 +2482,8 @@ $iniFiles = intval(ini_get('max_file_uploads'));
           Con "Elabora la coda", dopo ogni conferma si apre da sola la fattura successiva.</span>
         <span>
           <button type="button" class="btn btn-sm btn-success" id="ai-next"><i class="fa fa-play"></i> Elabora la coda</button>
+          <?php // acquisisce in sequenza solo le fatture spuntate ?>
+          <button type="button" class="btn btn-sm btn-primary ai-sel-run"><i class="fa fa-check-square-o"></i> Acquisisci le fatture selezionate</button>
           <button type="submit" name="ai_remove" value="1" class="btn btn-sm btn-default" onclick="return document.querySelectorAll('.ai-sel:checked').length ? confirm('Togliere dalla coda le fatture selezionate? I file vengono cancellati.') : (alert('Seleziona almeno una fattura'), false);"><i class="fa fa-trash"></i> Togli dalla coda</button>
         </span>
       </div>
@@ -2506,6 +2512,8 @@ $iniFiles = intval(ini_get('max_file_uploads'));
         } ?>
       </table>
       </div>
+      <?php // stesso pulsante anche in fondo alla tabella ?>
+      <div class="text-right" style="margin-top:8px"><button type="button" class="btn btn-sm btn-primary ai-sel-run"><i class="fa fa-check-square-o"></i> Acquisisci le fatture selezionate</button></div>
       </form>
       <?php } else { ?>
       <div class="ai-empty"><i class="fa fa-check-circle"></i><br>Nessuna fattura da acquisire.</div>
@@ -2557,7 +2565,8 @@ $iniFiles = intval(ini_get('max_file_uploads'));
   var ov = document.getElementById('ai-ov'), frame = document.getElementById('ai-frame');
   var cur = null, queueMode = false, doneCount = 0;
   var rows = function () { return Array.prototype.slice.call(document.querySelectorAll('tr[data-id]')); };
-  function pending() { return rows().filter(function (tr) { return !/ai-(done|skipped|bad)/.test(tr.className); }); }
+  var only = null; // se valorizzato, la coda si limita alle righe spuntate
+  function pending() { var p = rows().filter(function (tr) { return !/ai-(done|skipped|bad)/.test(tr.className); }); return only ? p.filter(function (tr) { return only.indexOf(tr) >= 0; }) : p; }
   function msg(t, cls) { var m = document.getElementById('ai-ov-msg'); m.textContent = t || ''; m.className = 'ai-ov-msg ' + (cls || ''); }
   function open(tr) {
     cur = tr;
@@ -2618,12 +2627,26 @@ $iniFiles = intval(ini_get('max_file_uploads'));
   });
   document.getElementById('ai-close').addEventListener('click', close);
   Array.prototype.forEach.call(document.querySelectorAll('.ai-acq'), function (b) {
-    b.addEventListener('click', function () { queueMode = false; open(b.closest('tr')); });
+    b.addEventListener('click', function () { queueMode = false; only = null; open(b.closest('tr')); });
+  });
+  // acquisisce in sequenza solo le fatture spuntate (anche dal pulsante in fondo alla tabella)
+  Array.prototype.forEach.call(document.querySelectorAll('.ai-sel-run'), function (b) {
+    b.addEventListener('click', function () {
+      var chosen = rows().filter(function (tr) { var c = tr.querySelector('.ai-sel'); return c && c.checked; });
+      if (!chosen.length) { alert('Seleziona almeno una fattura'); return; }
+      rows().forEach(function (r) { r.classList.remove('ai-skipped'); });
+      only = chosen;
+      var p = pending();
+      if (!p.length) { alert('Le fatture selezionate sono già acquisite'); only = null; return; }
+      queueMode = true;
+      open(p[0]);
+    });
   });
   var next = document.getElementById('ai-next');
   if (next) next.addEventListener('click', function () {
     // una nuova passata riprende anche le fatture saltate in precedenza
     rows().forEach(function (r) { r.classList.remove('ai-skipped'); });
+    only = null; // la coda intera, non solo le righe spuntate
     var p = pending();
     if (!p.length) { alert('Nessuna fattura da acquisire'); return; }
     queueMode = true;

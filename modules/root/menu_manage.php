@@ -130,22 +130,21 @@ ul li ul:empty {
 <input type="hidden" name="hidden_req" id="hidden_req" value="<?= $form['hidden_req'] ?>" />
   <h4><?= $script_transl['title'] ?></h4>
   <ul>
-    <li><b><?= $script_transl['add_item'] ?></b> ----------------</li>
-    <li><b><?= $script_transl['upd_item'] ?></b> -------------.</li>
-    <li><b><?= $script_transl['del_item'] ?></b> -------------.</li>
-    <li><b><?= $script_transl['rst_item'] ?></b> ---------------.</li>
+    <li><b><?= $script_transl['add_item'] ?>:</b> da implementare.</li>
+    <li><b><?= $script_transl['upd_item'] ?>:</b> clicca sul bottone verde.</li>
+    <li><b><?= $script_transl['del_item'] ?>:</b> da implementare, l'alternativa è nascondere la voce.</li>
+    <li><b><?= $script_transl['mov_item'] ?>:</b> cliccare su una voce e trascinarla in alto o in basso nell'ambito dello stesso modulo.</li>
   </ul>
 
 <div id="dialog_editmenu" title="Modifica Voce Menu" style="display:none;">
   <p class="bg-info"><small>id_menu_module: <span id="dialog_id_menu_module"></span> - id_menu_script: <span id="dialog_id_menu_script"></span></small></p>
+  <p id="dialog_error_msg" class="alert alert-danger" style="display:none; padding: 8px; margin-bottom: 10px;"></p>
   <input type="hidden" id="cmd_id" name="cmd_id">
-  <input type="hidden" id="cmd_link" name="cmd_link">
-  <input type="hidden" id="cmd_label" name="cmd_label">
-  <input type="hidden" id="cmd_descri" name="cmd_descri">
   <input type="hidden" id="edit_id_script" name="id_menu_script">
   <input type="hidden" id="edit_id_module" name="id_menu_module">
   <input type="hidden" id="dialog_modname" name="dialog_modname">
   <input type="hidden" id="dialog_status" name="dialog_status">
+  <input type="hidden" id="edit_id_cmd" name="edit_id_cmd">
   <div class="form-group">
     <label for="edit_label">Label</label>
     <input type="text" id="edit_label" name="label" class="form-control" placeholder="">
@@ -188,7 +187,9 @@ ul li ul:empty {
         $prev_id_script = 9999;
         for ($i = 0; $i <= $nr_db; $i++) {
           $custom_menu_data = $v1['custom_menu'][$i]; // dati personalizzati, provenienti dalla tabella del db
-          $cmd_data = $custom_menu_data ? ' cmd_id='.$custom_menu_data['id'].' cmd_label="'.$custom_menu_data['label'].'" cmd_link="'.$custom_menu_data['link'].'" cmd_descri="'.$custom_menu_data['descri'].'"' : ' cmd_id=0 cmd_label="" cmd_link="" cmd_descri=""';
+          // prendo la label dalla personalizzazione (se esistente)
+          $label = ( isset($custom_menu_data['label']) && strlen($custom_menu_data['label']) > 2 ) ? $custom_menu_data['label'] : $v1['db_menu'][$i]['file_label'];
+          $cmd_data = isset($custom_menu_data['id']) ? ' cmd_id='.$custom_menu_data['id'].' cmd_label="'.$custom_menu_data['label'].'" cmd_link="'.$custom_menu_data['link'].'" cmd_descri="'.$custom_menu_data['descri'].'"' : ' cmd_id=0 cmd_label="'.$v1['db_menu'][$i]['file_label'].'" cmd_link="'.$v1['db_menu'][$i]['link'].'" cmd_descri="'.$v1['db_menu'][$i]['file_title'].'"';
           if ($v1['db_menu'][$i]['id_menu_script'] >= 1 || ( $v1['db_menu'][$i]['id_menu_script'] == 0 && ( !isset($v1['db_menu'][($i+1)]['id_menu_script']) || $v1['db_menu'][($i+1)]['id_menu_script'] == 0 ) ) ) {
             $eye = '<i class="glyphicon glyphicon-eye-'.($v1['db_menu'][$i]['status'] >= 1 ? 'open text-success' : 'close text-danger').'"></i>';
           } else {
@@ -198,7 +199,7 @@ ul li ul:empty {
           $id_script = $v1['db_menu'][$i]['id_menu_script'];
           //var_dump($v1['db_menu'][$i]);
           $name_script = substr($v1['db_menu'][$i]['url_script_basename'],0,-4);
-          $elem_li = '<li title="'.$v1['db_menu'][$i]['file_title'].' url: '.$v1['db_menu'][$i]['link'].'" id_menu_script='.$id_script.' vis-status='.$v1['db_menu'][$i]['status'].' id_menu_module='.$v1['db_menu'][$i]['id_menu_module'].$cmd_data.'><span class="item" script-connector="'.$k1.'-'.$name_script.'">'.$v1['db_menu'][$i]['file_label'].' </span> <button type="button" class="btn btn-xs btn-edit"><i class="glyphicon glyphicon-edit"></i></button> '.$eye;
+          $elem_li = '<li title="'.$v1['db_menu'][$i]['file_title'].' url: '.$v1['db_menu'][$i]['link'].'" id_menu_script='.$id_script.' vis-status='.$v1['db_menu'][$i]['status'].' id_menu_module='.$v1['db_menu'][$i]['id_menu_module'].$cmd_data.'><span class="item" script-connector="'.$k1.'-'.$name_script.'">'.$label.' </span> <button type="button" class="btn btn-xs btn-edit"><i class="glyphicon glyphicon-edit"></i></button> '.$eye;
           if ( $id_script == 0 && $prev_id_script == 9999 ){
             // primo menu livello 2
             echo "<!-- INIZIO SPECCHIETTO ORDINABILE-->\n".'<ul id="sortbox-'.$k1.'" class="lista-modulo">'.$elem_li."<ul>\n";
@@ -367,10 +368,6 @@ $(function () {
       var idModule = $li.attr("id_menu_module");
       var visstatus = $li.attr("vis-status");
       var label = $li.children("span.item").text().trim();
-      var titleAttr = $li.attr("title") || "";
-      var partiTitle = titleAttr.split(" url: ");
-      var descri = partiTitle[0] ? partiTitle[0].trim() : "";
-      var link = partiTitle[1] ? partiTitle[1].trim() : "";
       $("span#dialog_id_menu_script").html(idScript);
       $("span#dialog_id_menu_module").html(idModule);
       $("#edit_id_script").val(idScript);
@@ -399,12 +396,13 @@ $(function () {
       }
 
 
+      $("#edit_id_cmd").val(idCmd);
       $("#edit_label").val(labelCmd);
       $("#edit_link").val(linkCmd);
       $("#edit_descri").val(descriCmd);
-      $("#edit_label").attr("placeholder", label);
-      $("#edit_link").attr("placeholder", link);
-      $("#edit_descri").attr("placeholder", descri);
+      $("#edit_label").attr("placeholder", labelCmd);
+      $("#edit_link").attr("placeholder", linkCmd);
+      $("#edit_descri").attr("placeholder", descriCmd);
       var $targetPos = $(this).data("targetPos");
       if ($targetPos && $targetPos.length) {
         $(this).dialog("option", "position", {
@@ -445,6 +443,7 @@ $(function () {
         class: "btn",
         click: function() {
           var $dialog = $(this);
+          $("#edit_id_cmd").val('0');
           $("#edit_label").val('');
           $("#edit_link").val('');
           $("#edit_descri").val('');
@@ -467,6 +466,8 @@ $(function () {
         text: "Annulla/chiudi",
         class: "btn btn-default",
         click: function() {
+          $("#dialog_error_msg").hide().text("");
+          $("#edit_id_cmd").val('0');
           $("#edit_label").val('');
           $("#edit_link").val('');
           $("#edit_descri").val('');
@@ -476,25 +477,47 @@ $(function () {
         }
       },
       {
+        id: "btn_update_item",
         text: "Conferma",
         class: "btn btn-warning",
         click: function() {
+          $("#dialog_error_msg").hide().text("");
           var $dialog = $(this);
-          var data = {
+          var data = JSON.stringify({
+            update_item: $("#dialog_modname").val(),
             lang_id: $('#lang_id').val(),
+            id_cmd: $("#edit_id_cmd").val(),
             id_menu_script: $("#edit_id_script").val(),
             id_menu_module: $("#edit_id_module").val(),
             label: $("#edit_label").val(),
             link: $("#edit_link").val(),
             descri: $("#edit_descri").val()
-          };
-          console.log("Dati pronti per il salvataggio:", data);
-          /*
-          $.post("menu_ajax.php", data, function(risposta) {
-            $dialog.dialog("close");
-            window.location.reload();
           });
-          */
+          //console.log("Dati pronti per il salvataggio:" + data);
+          $.post("menu_ajax.php", data, function(res) {
+            var nErr = res.error.length;
+            if (nErr >= 1 ) {
+              var mErr = 'Errore: ';
+              res.error.forEach((err) => {
+                if (err=='nofile') {
+                  mErr += 'Script PHP inesistente - ';
+                } else if (err=='lablen') {
+                  mErr += 'Label corta - ';
+                } else if (err=='deslen') {
+                  mErr += 'Descrizione corta - ';
+                } else if (err=='deslab') {
+                  mErr += 'Descrizione più corta di label';
+                }
+                //console.log(err + "\n");
+              });
+              $("#dialog_error_msg").text(mErr).fadeIn();
+              $("#btn_update_item").button("enable");
+            } else {
+              //console.log("Dati giusti per l'aggiornamento:" + data);
+              $dialog.dialog("close");
+              window.location.reload();
+            }
+          });
         }
       }
     ]
@@ -515,6 +538,7 @@ $(function () {
   $(document).on("click", ".btn-edit", function(e) {
     if ($("#dialog_editmenu").dialog("isOpen")) {
       $("#dialog_editmenu").dialog("close");
+      $("#edit_id_cmd").val('0');
       $("#edit_label").val('');
       $("#edit_link").val('');
       $("#edit_descri").val('');

@@ -147,7 +147,8 @@ try {
                                         <div class="gz-user-links">
                                             <a href="<?php echo $userPageUrl; ?>"><i class="fa fa-user"></i> Impostazioni utente</a>
                                             <span class="text-muted" title="Token API disabilitato" style="display:block;padding:3px 10px;cursor:not-allowed;opacity:.6"><i class="fa fa-key"></i> Token API (disabilitato)</span>
-                                            <a href="../root/theme_favorites_manage.php?mode=db"><i class="fa fa-star"></i> Preferiti</a>
+                                            <a href="../root/menu_manage.php?mode=db"><i class="fa fa-list"></i> Personalizza menù</a>
+                                            <a href="../root/theme_favorites_manage.php?mode=db"><i class="fa fa-star"></i> Preferiti </a>
                                             <a href="../root/global_search_manage.php?mode=db&amp;user=<?php echo urlencode($admin_aziend['user_name']); ?>"><i class="fa fa-search"></i> Ricerca globale</a>
                                             <?php if ($admin_aziend['Abilit'] >= 8) { ?>
                                             <a href="../config/admin_aziend.php"><i class="fa fa-building"></i> Azienda</a>

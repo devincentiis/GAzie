@@ -162,6 +162,7 @@ class OrdineWeb extends Template
         $this->Cell(36, 6,'Tot.Imponibile',1,0,'C',1);
         $this->Cell(26, 6,'Tot. I.V.A.',1,0,'C',1);
         $this->Cell(22, 6,'Peso in kg',1,1,'C',1);
+        $pesolordo = $this->tesdoc['gross_weight'] >= 0.001 ?  gaz_format_number($this->tesdoc['gross_weight']) : '';
 
         $this->Cell(36, 6, gaz_format_number($totimpmer),1,0,'C');
         $this->Cell(16, 6, gaz_format_number($this->tesdoc['sconto']),1,0,'C');
@@ -169,7 +170,7 @@ class OrdineWeb extends Template
         $this->Cell(26, 6, gaz_format_number($this->tesdoc['traspo']),1,0,'C');
         $this->Cell(36, 6, gaz_format_number($totimpfat),1,0,'C');
         $this->Cell(26, 6, gaz_format_number($totivafat),1,0,'C');
-        $this->Cell(22, 6, '',1,0,'C');
+        $this->Cell(22, 6, $pesolordo,1,0,'C');
         $this->SetY(218);
         $this->Cell(130);
         $this->SetFont('helvetica','B',18);
@@ -179,7 +180,7 @@ class OrdineWeb extends Template
         $this->Cell(62, 6,'Spedizione',1,1,'C',1);
         $this->Cell(62, 6,$this->tesdoc['spediz'],1,1,'C');
         $this->Cell(62, 6,'Vettore',1,1,'C',1);
-        $this->Cell(186,6,((isset($vettor['descri']))?$vettor['descri']:''),1,1,'L');
+        $this->Cell(186,6,((isset($vettor['ragione_sociale']))?$vettor['ragione_sociale']:''),1,1,'L');
     }
 
     function Footer()

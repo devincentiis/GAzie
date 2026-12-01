@@ -127,6 +127,7 @@ function submenu($array,$index, $sub="") {
 
 function HeadMain($idScript = '', $jsArray = '', $alternative_transl = false, $cssArray = '') {
     global $module, $admin_aziend, $radix, $scriptname, $gTables, $mod_uri, $debug_active;
+    $lang_id = gaz_dbi_get_row($gTables['languages'],'title_native', ucfirst($admin_aziend['lang']))['lang_id'];
     if (is_array($jsArray)) {
         foreach ($jsArray as $v) {
             echo '			<script type="text/javascript" src="../../js/' . $v . '.js"></script>';
@@ -137,7 +138,16 @@ function HeadMain($idScript = '', $jsArray = '', $alternative_transl = false, $c
             echo '			<link rel="stylesheet" type="text/css" href="../../modules/' . $v . '">';
         }
     }
-    $result = getAccessRights($_SESSION["user_name"], $_SESSION['company_id']);
+    $result = gaz_dbi_query("SELECT am.adminid,	am.access, am.custom_field,
+    m1.id AS m1_id,	m1.name, m1.link,	m1.icon, m1.access as m1_ackey,	m1.class, m1.weight,
+		m2.id AS m2_id,	m2.link AS m2_link,	m2.icon AS m2_icon,	m2.class AS m2_class,	m2.translate_key AS m2_trkey,	m2.accesskey AS m2_ackey,	m2.weight AS m2_weight, m2.status AS m2_status,
+    m3.id AS m3_id,	m3.link AS m3_link,	m3.icon AS m3_icon,	m3.class AS m3_class,	m3.translate_key AS m3_trkey,	m3.accesskey AS m3_ackey,	m3.weight AS m3_weight, m3.status AS m3_status
+		FROM ".$gTables['menu_module']." m2
+		LEFT JOIN ".$gTables['module']." m1 ON m1.id = m2.id_module
+		LEFT JOIN ".$gTables['admin_module']." am ON am.moduleid = m1.id
+		LEFT JOIN ". $gTables['menu_script']." m3 ON m3.id_menu = m2.id
+		WHERE am.adminid='" . $_SESSION["user_name"]."' AND am.company_id = ".$_SESSION['company_id'] ."
+		ORDER BY m1.weight, m1_id, m2.weight,	m2_id, m3.weight");
     $acc_excluded = [];
     if (gaz_dbi_num_rows($result) > 0) {
         // creo l'array associativo per la generazione del menu con JSCookMenu
@@ -147,6 +157,7 @@ function HeadMain($idScript = '', $jsArray = '', $alternative_transl = false, $c
         $menuArray = array();
         $transl = array();
         while ($row = gaz_dbi_fetch_array($result)) {
+            $mcd = false;
             $chkes =  is_string($row['custom_field'])? json_decode($row['custom_field']):false;
             $path3 = is_string($row['m3_link'])?parse_url($row['m3_link'], PHP_URL_PATH):'';
             $nfr3 = basename($path3,'.php');
@@ -184,7 +195,7 @@ function HeadMain($idScript = '', $jsArray = '', $alternative_transl = false, $c
                     if ($row['m3_link'] == $scriptname) {
                         $title_from_menu = $transl[$row['name']]['m3'][$row['m3_trkey']][0];
                     }
-                    if ($ctrl_m2 != $row['m2_id'] and $ctrl_m1 != $row['m1_id']) {
+                    if ($ctrl_m2 != $row['m2_id'] && $ctrl_m1 != $row['m1_id']) {
                         require("../../modules/" . $row['name'] . "/lang.".$admin_aziend['lang'].".php");
                         $mymodtransl=$strScript;
                         if (isset($mymodtransl[$scriptname])) { // se Ã¨ stato tradotto lo script lo ritorno al chiamante
@@ -195,8 +206,11 @@ function HeadMain($idScript = '', $jsArray = '', $alternative_transl = false, $c
                         }
                     }
                 }
-                if (isset($row['m3_id']) and $row['m3_id'] > 0) { // Ã¨ un menu3
-                    if ($ctrl_m2 != $row['m2_id'] and $ctrl_m1 != $row['m1_id']) { // Ã¨ pure il primo di menu2 e menu1
+                if ($row['m3_id'] != null && ($row['m2_status'] <= 0 || $row['m3_status'] <= 0)) {
+                  continue;
+                }
+                if (isset($row['m3_id']) && $row['m3_id'] > 0) { // è un menu3
+                    if ($ctrl_m2 != $row['m2_id'] && $ctrl_m1 != $row['m1_id']) { // è pure il primo di menu2 e menu1
                         $menuArray[$row['weight']] = array('link' => '../' . $row['name'] . '/' . $row['link'],
                             'icon' => $row['icon'],
                             'name' => $transl[$row['name']]['name'],
@@ -211,6 +225,12 @@ function HeadMain($idScript = '', $jsArray = '', $alternative_transl = false, $c
                             'm2_ackey' => $row["m2_ackey"],
                             'class' => $row['m2_class']);
                             $next_m3_name=false;
+                        $mcd = gaz_dbi_get_row($gTables['menu_custom_data'], 'id_menu_module', $row['m2_id'], "AND id_menu_script = 0 AND lang_id = ".$lang_id );
+                        if ($mcd){
+                          $menuArray[$row['weight']][$row['m2_weight']]['link'] = '../'.$row['name'].'/'.$mcd['link'];
+                          $menuArray[$row['weight']][$row['m2_weight']]['name'] = $mcd['label'];
+                          $menuArray[$row['weight']][$row['m2_weight']]['title'] = $mcd['descri'];
+                        }
                   } elseif ($ctrl_m2 != $row['m2_id']) { // è solo il primo di menu2
                         $menuArray[$row['weight']][$row['m2_weight']] = array('link' => $m2_link,
                             'icon' => '../' . $row['name'] . '/' . $row['m2_icon'],
@@ -220,6 +240,12 @@ function HeadMain($idScript = '', $jsArray = '', $alternative_transl = false, $c
                             'm2_ackey' => $row["m2_ackey"],
                             'class' => $row['m2_class']);
                             $next_m3_name=false;
+                        $mcd = gaz_dbi_get_row($gTables['menu_custom_data'], 'id_menu_module', $row['m2_id'], "AND id_menu_script = 0 AND lang_id = ".$lang_id );
+                        if ($mcd){
+                          $menuArray[$row['weight']][$row['m2_weight']]['link'] = '../'.$row['name'].'/'.$mcd['link'];
+                          $menuArray[$row['weight']][$row['m2_weight']]['name'] = $mcd['label'];
+                          $menuArray[$row['weight']][$row['m2_weight']]['title'] = $mcd['descri'];
+                        }
                     }
                     if (!empty($row['m3_link'])){
                       $menuArray[$row['weight']][$row['m2_weight']][$row['m3_weight']] = array('link' => $m3_link,
@@ -228,7 +254,14 @@ function HeadMain($idScript = '', $jsArray = '', $alternative_transl = false, $c
                         'title' => $transl[$row['name']]['m3'][$row['m3_trkey']][0],
                         'm3_ackey' => $row["m3_ackey"],
                         'class' => $row['m3_class']);
+                        $mcd = gaz_dbi_get_row($gTables['menu_custom_data'], 'id_menu_module', $row['m2_id'], "AND id_menu_script = ". $row['m3_id']." AND lang_id = ".$lang_id );
+                        if ($mcd){
+                          $menuArray[$row['weight']][$row['m2_weight']][$row['m3_weight']]['link'] = '../'.$row['name'].'/'.$mcd['link'];
+                          $menuArray[$row['weight']][$row['m2_weight']][$row['m3_weight']]['name'] = $mcd['label'];
+                          $menuArray[$row['weight']][$row['m2_weight']][$row['m3_weight']]['title'] = $mcd['descri'];
+                        }
                     }
+
                 } elseif ($ctrl_m1 != $row['m1_id']) { // è il primo di menu2
                     $menuArray[$row['weight']] = array('link' => '../' . $row['name'] . '/' . $row['link'],
                         'icon' => $row['icon'],
@@ -243,6 +276,12 @@ function HeadMain($idScript = '', $jsArray = '', $alternative_transl = false, $c
                         'title' => $transl[$row['name']]['m2'][$row['m2_trkey']][0],
                         'm2_ackey' => $row["m2_ackey"],
                         'class' => $row['m2_class']);
+                        $mcd = gaz_dbi_get_row($gTables['menu_custom_data'], 'id_menu_module', $row['m2_id'], "AND id_menu_script = 0 AND lang_id = ".$lang_id );
+                        if ($mcd){
+                          $menuArray[$row['weight']][$row['m2_weight']]['link'] = '../'.$row['name'].'/'.$mcd['link'];
+                          $menuArray[$row['weight']][$row['m2_weight']]['name'] = $mcd['label'];
+                          $menuArray[$row['weight']][$row['m2_weight']]['title'] = $mcd['descri'];
+                        }
                         $next_m3_name=false;
                 } else { // non è il primo di menu2
                     $menuArray[$row['weight']][$row['m2_weight']] = array('link' => $m2_link,
@@ -252,6 +291,12 @@ function HeadMain($idScript = '', $jsArray = '', $alternative_transl = false, $c
                         'title' => $transl[$row['name']]['m2'][$row['m2_trkey']][0],
                         'm2_ackey' => $row["m2_ackey"],
                         'class' => $row['m2_class']);
+                        $mcd = gaz_dbi_get_row($gTables['menu_custom_data'], 'id_menu_module', $row['m2_id'], "AND id_menu_script = 0 AND lang_id = ".$lang_id );
+                        if ($mcd){
+                          $menuArray[$row['weight']][$row['m2_weight']]['link'] = '../'.$row['name'].'/'.$mcd['link'];
+                          $menuArray[$row['weight']][$row['m2_weight']]['name'] = $mcd['label'];
+                          $menuArray[$row['weight']][$row['m2_weight']]['title'] = $mcd['descri'];
+                        }
                         $next_m3_name=false;
                 }
             }
@@ -314,7 +359,6 @@ function HeadMain($idScript = '', $jsArray = '', $alternative_transl = false, $c
     <?php
     global $gTables, $module;
     $pos="";
-    $ci_sono_tasti_nel_menu=false;
     $posizione = explode( '/',$_SERVER['REQUEST_URI'] );
     $pos = bc_get_current_path($posizione);
     $posizione = array_pop( $posizione );

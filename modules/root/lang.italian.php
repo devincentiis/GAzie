@@ -117,10 +117,10 @@ $strScript = array("admin.php" =>
   ),
   "menu_manage.php" =>
   array("title" => "Personalizzazione del menù",
-    'add_item'=>"Aggiunta voce",
-    'upd_item'=>"Modifica voce",
-    'del_item'=>"Elimina voce",
-    'rst_item'=>"Ripristina default",
+    'add_item'=>"Aggiungi",
+    'upd_item'=>"Modifica",
+    'del_item'=>"Elimina",
+    'mov_item'=>"Sposta",
   )
 );
 

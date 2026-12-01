@@ -116,8 +116,8 @@ $strScript = array("admin.php" =>
     array("title" => "Menu customization",
       'add_item'=>"Add item",
       'upd_item'=>"Update item",
-      'del_item'=>"delete item",
-      'rst_item'=>"Restore default"
+      'del_item'=>"Delete item",
+      'mov_item'=>"Move item"
     )
   );
   $errors = array(

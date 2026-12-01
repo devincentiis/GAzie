@@ -57,10 +57,10 @@ if ((isset($_POST['Insert'])) or ( isset($_POST['Update']))) {   //se non e' il 
         if (empty($form['descri'])) {
             $msg .= "7+";
         }
-        if ($form['codice'] <= 0 || $form['codice'] > 99) {
+        if ($form['codice'] <= 0 || $form['codice'] > 200) {
             $msg .= "6+";
         }
-        if ($form['aliquo'] < 0 || $form['aliquo'] > 99) {
+        if ($form['aliquo'] < 0 || $form['aliquo'] > 50) {
             $msg .= "8+";
         }
         if ($form['aliquo'] == 0 && empty($form['fae_natura'])) {

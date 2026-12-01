@@ -153,7 +153,6 @@ if (file_exists(DATA_DIR.'files/'.$admin_aziend['codice'].'/favicon.ico')) { // 
             th a, .breadcrumb li a, a i.glyphicon-cog {
               color: #<?= $admin_aziend['colore'] ?>;
               text-shadow: 1px 1px 2px #000;
-              padding: 2px;
             }
             .breadcrumb li a:not(:has(i)){
               border-radius: 4px;
@@ -195,8 +194,7 @@ if (file_exists(DATA_DIR.'files/'.$admin_aziend['codice'].'/favicon.ico')) { // 
             }
             th a, .breadcrumb li a, a i.glyphicon-cog {
               color: #<?= $admin_aziend['colore'] ?>;
-              filter: brightness(0.5);
-              padding: 2px;
+              filter: brightness(0.6);
             }
             .breadcrumb li a:not(:has(i)){
               border-radius: 4px;
@@ -238,8 +236,7 @@ if (file_exists(DATA_DIR.'files/'.$admin_aziend['codice'].'/favicon.ico')) { // 
             }
             th a, .breadcrumb li a, a i.glyphicon-cog {
               color: #<?= $admin_aziend['colore'] ?>;
-              filter: brightness(0.5);
-              padding: 2px;
+              filter: brightness(0.6);
             }
             .breadcrumb li a:not(:has(i)){
               border-radius: 4px;
