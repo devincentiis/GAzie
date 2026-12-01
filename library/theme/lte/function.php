@@ -130,7 +130,7 @@ function HeadMain($idScript = '', $jsArray = '', $alternative_transl = false, $c
     $lang_id = gaz_dbi_get_row($gTables['languages'],'title_native', ucfirst($admin_aziend['lang']))['lang_id'];
     if (is_array($jsArray)) {
         foreach ($jsArray as $v) {
-            echo '			<script type="text/javascript" src="../../js/' . $v . '.js"></script>';
+            echo '			<script type="text/javascript" src="../../js/' . $v . '.js?v=' . @filemtime(__DIR__ . '/../../../js/' . $v . '.js') . '"></script>';
         }
     }
     if (is_array($cssArray)) {
