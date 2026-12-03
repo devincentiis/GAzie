@@ -133,7 +133,7 @@ $script_transl = HeadMain();
         $isEdit = $editing !== null && $editing['old'] === $f['link'];
       ?>
       <tr data-link="<?php echo htmlspecialchars($f['link']); ?>">
-        <td class="text-center" style="cursor: move;"><i class="fa fa-bars"></i></td>
+        <td class="text-center" style="cursor: ns-resize;"><i class="fa fa-bars"></i></td>
         <?php if ($isEdit) { ?>
         <td colspan="4">
           <form method="POST" class="form-inline" style="margin:0">

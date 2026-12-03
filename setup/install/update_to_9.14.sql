@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS `gaz_menu_custom_data` (`id` int unsigned NOT NULL AU
 UPDATE `gaz_languages` SET `description`='Lingua' WHERE `lang_id`=1;
 UPDATE `gaz_languages` SET `description`='Language' WHERE `lang_id`=2;
 UPDATE `gaz_languages` SET `description`='Idioma' WHERE `lang_id`=3;
+DELETE FROM `gaz_module` m1 WHERE NOT EXISTS ( SELECT 1 FROM `gaz_menu_module` m2 WHERE m2.id_module = m1.id );
 DELETE m2 FROM `gaz_menu_module` m2 LEFT JOIN `gaz_module` m1 ON m2.`id_module` = m1.id WHERE m1.id IS NULL;
 DELETE m3 FROM `gaz_menu_script` m3 LEFT JOIN `gaz_menu_module` m2 ON m3.`id_menu` = m2.id WHERE m2.id IS NULL;
 INSERT INTO `gaz_menu_script` SELECT MAX(id)+1, (SELECT id_menu FROM `gaz_menu_script` WHERE `link`='genera_movmag.php'), 'editable_inventory.php', '', '', 17, '','', 10, 1 FROM `gaz_menu_script`;
