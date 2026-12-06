@@ -68,7 +68,7 @@ function menu_alerts_check(mod,title,button,label,link,style){
     // faccio append solo se già non esiste
 	style = style || 0;
     if (style && style.length >= 2) { // solo se style è valorizzato faccio l'alert sul menu
-        $("div.blink").html( '<a mod="'+mod+'" class="btn btn-'+style+' dialog_menu_alerts" title="'+title.replace(/(<([^>]+)>)/ig,"")+'" >'+button+'</a>').click(function() {
+      $("div.blink").html( '<a mod="'+mod+'" class="btn btn-'+style+' dialog_menu_alerts" title="'+title.replace(/(<([^>]+)>)/ig,"")+'" >'+button+'</a>').click(function() {
 			$("p#diatitle").html(title);
 			$( "#dialog_menu_alerts" ).dialog({
                 title: button ,
@@ -197,9 +197,6 @@ function opendoc(module) {
         </a>
     </div>
 
-	<div class="blink" align="center" style="position:absolute; right:3px; padding:2px;"></div>
-
-
     <div class="collapse navbar-collapse">
         <ul class="nav navbar-nav">
             <?php
@@ -248,8 +245,88 @@ function opendoc(module) {
         <a href="../config/admin_utente.php?user_name=<?php echo $admin_aziend["user_name"] ?>&Update"><img src="../root/view.php?table=admin&field=user_name&value=<?php echo $admin_aziend["user_name"] ?>" height="30" title="<?php echo $admin_aziend['user_lastname'] . ' ' . $admin_aziend['user_firstname']; ?>" ></a>
 			</div>
         </li>
-
         </ul>
+        <ul class="nav navbar-nav navbar-right">
+          <!-- notifiche lampeggianti -->
+          <li>
+            <div class="blink"></div>
+          </li>
+          <!-- ricerca globale in tutti i moduli (Ctrl+K), tendina gestita da js/custom/global_search.js -->
+          <li class="gz-gs hidden-xs">
+              <div class="gz-gs-box"><!--  niente form: la barra è già dentro un form, Invio lo gestisce global_search.js -->
+                  <i class="fa fa-search gz-gs-icon"></i>
+                  <input type="text" id="gz-gs-input" name="q" autocomplete="off" mode="db" maxlength="50" placeholder="Cerca in GAzie... (Ctrl+K)" title="Ricerca in tutti i moduli. Jolly: * qualsiasi testo, ? un carattere">
+              </div>
+          </li>
+
+
+          <!-- Preferiti -->
+          <?php
+          //leggo se il modulo è abilitato
+          $res_access_mod = gaz_dbi_dyn_query($gTables['admin_module'].'.access', $gTables['module'].' LEFT JOIN '. $gTables['admin_module'].' ON '. $gTables['module'].'.id='. $gTables['admin_module'].'.moduleid',"adminid='".$admin_aziend["user_name"]."' AND company_id=".$admin_aziend['company_id'],'adminid' ,0,1);
+          $row_access_mod = gaz_dbi_fetch_array($res_access_mod);
+          if ($row_access_mod && $row_access_mod['access'] == 3 ) {
+              //visualizzo la documentazione standard
+              require '../' . $module . '/menu.' . $admin_aziend['lang'] . '.php';
+          }
+          $gzFavOn = (isset($mod_uri) && gzIsFavoriteDb($admin_aziend['company_id'], $admin_aziend['user_name'], $mod_uri));
+          ?>
+          <li class="dropdown">
+              <a href="#" class="dropdown-toggle" data-toggle="dropdown" title="Preferiti">
+              <?php
+                if ($gzFavOn){
+                  echo '<i class="fa fa-star" style="color: yellow; text-shadow: 0 0 10px #000;"></i>';
+                } else {
+                  echo '<i class="fa fa-star-o" style="color: black; text-shadow: 0 0 10px #000;"></i>';
+                }
+              ?>
+              </a>
+              <ul class="dropdown-menu">
+              <?php
+              // stellina: aggiunge  la pagina corrente ai preferiti
+              if (!$gzFavOn && isset($mod_uri) && $scriptname != 'admin.php') {
+                echo '<li><a href="" id="gz-fav" data-link="'.htmlspecialchars($mod_uri).'" title="Aggiungi ai preferiti" ><i class="fa fa-star" style="color: yellow; text-shadow: 0 0 3px #000;"></i>Aggiungi ai preferiti</a></li><br/>';
+              }
+              $result = gaz_dbi_dyn_query("*", $gTables['breadcrumb'], "codice_aziend=" . $admin_aziend['company_id'] ." AND adminid='". $admin_aziend["user_name"] . "' AND exec_mode = 4", ' position_order');
+              if (gaz_dbi_num_rows($result) > 0) {
+                while ($r = gaz_dbi_fetch_array($result)) {
+                  $dirmod = explode('/', ltrim($r['link'] , '/'));
+              ?>
+                  <li>
+                    <a href="<?= '..'.$r['link'] ?>" class="<?php echo ($mod_uri==$r['link']) ? 'company-color' : '' ?>">
+                    <img src="<?= '../'.$dirmod[0].'/'.$dirmod[0].'.png' ?>" style="height: 14px; width:auto;" />
+                    <b><?= $r['titolo'] ?></b>
+                    <p><i class="fa fa-star-o"></i> <?= $r['link']  ?></p>
+                    </a>
+                  </li>
+
+              <?php
+                }
+                echo '<br/>';
+              }
+              if ($gzFavOn && isset($mod_uri) && $scriptname != 'admin.php') {
+                echo '<li><a href="" id="gz-fav" data-link="'.htmlspecialchars($mod_uri).'" title="Togli dai preferiti"><i class="fa fa-trash"></i> Togli dai preferiti</a></li>';
+              }
+               ?>
+                  <li><a href="../root/theme_favorites_manage.php?mode=db"><i class="fa fa-cog"></i><i class="fa fa-star"></i>Gestisci preferiti</a></li>
+              </ul>
+          </li>
+          <!-- Voce con Dropdown (nascosta di default) -->
+          <li class="dropdown">
+            <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false" title="Setup">
+              <i class="fa fa-list" aria-hidden="true"></i>
+            </a>
+            <ul class="dropdown-menu">
+              <?php
+              if ($admin_aziend['Abilit'] >= 8) {
+                echo '<li><a href="../root/global_search_manage.php?mode=db&user='.$admin_aziend['user_name'].'"><i class="fa fa-cog"></i> <i class="fa fa-search"></i> Setup ricerca globale</a></li>';
+                echo '<li><a href="../root/menu_manage.php"><i class="fa fa-cog"></i> <i class="fa fa-list-ul"></i> Personalizza menù</a></li>';
+              }
+              ?>
+            </ul>
+          </li>
+        </ul>
+
     </div>
 
 </div><!-- chiude navbar -->

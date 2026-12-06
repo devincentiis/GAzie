@@ -613,7 +613,7 @@ if (count($msg['err']) > 0) {
 }
 ?>
 
-<div class="panel panel-default gaz-table-form div-bordered">
+<div class="panel panel-default div-bordered">
 
   <div class="container-fluid">
   <ul class="nav nav-pills">
@@ -623,7 +623,7 @@ if (count($msg['err']) > 0) {
     <li style="float: right;"><input class="btn btn-warning" name="Upsert" type="submit" value="<?php echo ucfirst($script_transl[$toDo]); ?>"></li>
   </ul>
 
-  <div class="tab-content">
+  <div class="tab-content gz-anagra-form">
     <div id="home" class="tab-pane fade <?php echo $form['tab']=='home'?'in active':''; ?>">
         <div class="row">
             <div class="col-md-12">

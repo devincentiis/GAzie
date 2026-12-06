@@ -36,7 +36,7 @@ $tipo_composti = gaz_dbi_get_row($gTables['company_config'], 'var', 'tipo_compos
 function getDayNameFromDayNumber($day_number) {
   global $gazTimeFormatter;
   $gazTimeFormatter->setPattern('eeee');
-  return ucfirst(utf8_encode($gazTimeFormatter->format(new DateTime('@'.mktime(12,0,0,3,19+$day_number, 2017)))));
+  return ucfirst(($gazTimeFormatter->format(new DateTime('@'.mktime(12,0,0,3,19+$day_number, 2017)))));
 }
 
 $upd_mm = new magazzForm;
@@ -222,8 +222,12 @@ if ((isset($_POST['Insert'])) or ( isset($_POST['Update']))) {   //se non e' il 
     $form['rows']=[];
     $next_row = 0;
     $need_intento = false;
+    $intento_row_exists = false; // true se nel documento c'è già un rigo tipo 26 (dichiarazione d'intento)
     if (isset($_POST['rows'])) {
         foreach ($_POST['rows'] as $next_row => $v) {
+            if ($v['tiprig'] == 26) {
+                $intento_row_exists = true;
+            }
             if (isset($_POST["row_$next_row"])) { //se ho un rigo testo
                 $form["row_$next_row"] = $_POST["row_$next_row"];
             }
@@ -754,6 +758,11 @@ if ((isset($_POST['Insert'])) or ( isset($_POST['Update']))) {   //se non e' il 
         $form['expense_vat'] = $admin_aziend['preeminent_vat'];
         if ($cliente['aliiva'] > 0) {
             $form['expense_vat'] = $cliente['aliiva'];
+            // su un nuovo documento, se l'aliquota preminente del cliente è soggetta a bollo (esclusa/non soggetta/non imponibile/esente) imposto il bollo virtuale
+            $aliiva_cli = gaz_dbi_get_row($gTables['aliiva'], "codice", $cliente['aliiva']);
+            if ($toDo == 'insert' && $aliiva_cli && in_array($aliiva_cli['fae_natura'], ['N1', 'N2.1', 'N2.2', 'N3.5', 'N3.6', 'N4'])) {
+                $form['virtual_taxstamp'] = 2;
+            }
         }
         $form['sconto'] = $cliente['sconto'];
         $form['pagame'] = $cliente['codpag'];
@@ -761,6 +770,16 @@ if ((isset($_POST['Insert'])) or ( isset($_POST['Update']))) {   //se non e' il 
         $form['banapp'] = $cliente['banapp'];
         $form['listin'] = $cliente['listin'];
         $form['indspe'] = $cliente['indspe'];
+        // su un nuovo documento inserisco in automatico il rigo tipo 26 con l'ultima dichiarazione d'intento valida del cliente
+        if ($toDo == 'insert' && $intento_row_exists == false) {
+            $intento_cli = getLatestIntento($form['clfoco']);
+            if ($intento_cli && substr($intento_cli['date'], 0, 4) >= $form['annemi']) {
+                $form['rows'][$next_row] = ['tiprig' => 26, 'descri' => $intento_cli['num'], 'codart' => $intento_cli['date'], 'id_doc' => 0, 'good_or_service' => 0, 'pervat' => 0, 'tipiva' => '', 'ritenuta' => 0, 'unimis' => '', 'prelis' => 0, 'sconto' => 0, 'quanti' => 0, 'codvat' => 0, 'codric' => 0, 'provvigione' => 0, 'id_mag' => 0, 'id_rig' => 0, 'nrow' => 0, 'nrow_linked' => 0, 'annota' => '', 'scorta' => 0, 'quamag' => 0, 'pesosp' => 0, 'gooser' => 0, 'lot_or_serial' => 0, 'id_lotmag' => 0, 'extdoc' => '', 'status' => 'INSERT'];
+                $intento_row_exists = true;
+                $msg .= "62+";
+                $next_row++;
+            }
+        }
         $pagame = gaz_dbi_get_row($gTables['pagame'], "codice", $form['pagame']);
         if ($pagame && ($pagame['tippag'] == 'B' or $pagame['tippag'] == 'T' or $pagame['tippag'] == 'V') && $cliente['speban'] == 'S') {
             $form['speban'] = $admin_aziend['sperib'];
@@ -1232,7 +1251,7 @@ if ((isset($_POST['Insert'])) or ( isset($_POST['Update']))) {   //se non e' il 
             }
         }
         // aggiungo in automatico il tipo rigo 26 se trovo una lettera di intento valida
-        if ( $need_intento == false && $form['rows'][$next_row]['codvat'] >= 1 ) {
+        if ( $need_intento == false && $intento_row_exists == false && $form['rows'][$next_row]['codvat'] >= 1 ) {
           $aliiva = gaz_dbi_get_row($gTables['aliiva'], 'codice', $form['rows'][$next_row]['codvat']);
           if ( $aliiva['fae_natura'] == 'N3.5' ) { // qualora l'aliquota IVA preveda un non imponibile per esportatore abituale
             $need_intento = true;
@@ -2528,7 +2547,6 @@ foreach ($form['rows'] as $k => $v) {
         case "17": // Riferimento Amministrazione
         case "21": // Causale
         case "25": // Stato avanzamento
-        case "26": // Lettera intento
         case "31": // Dati Veicoli
           echo '<td><a nrow="'.$nr.'" id="row_'.$k.'" class="btn btn-default btn-xs '.$btndia.'" title="'.$btntit.'" descr="<b>'. $script_transl['typerow'][$v['tiprig']].'</b>  '.$v['descri'].'"><i class="glyphicon glyphicon-'.$btngly.'"></i></a> '.$nr.'</td>';
           echo "<td title=\"" . $script_transl['update'] . $script_transl['thisrow'] . "!\">
@@ -2536,6 +2554,27 @@ foreach ($form['rows'] as $k => $v) {
 					</td>
 					<td>
 						<input type=\"text\"   name=\"rows[$k][descri]\" value=\"$descrizione\" maxlength=100 size=100  />
+					</td>
+					<td><input type=\"hidden\" name=\"rows[$k][unimis]\" value=\"\" /></td>
+                    <td><input type=\"hidden\" name=\"rows[$k][quanti]\" value=\"\" /></td>
+					<td><input type=\"hidden\" name=\"rows[$k][prelis]\" value=\"\" /></td>
+					<td><input type=\"hidden\" name=\"rows[$k][sconto]\" value=\"\" /></td>
+					<td><input type=\"hidden\" name=\"rows[$k][provvigione]\" value=\"\" /></td>
+					<td></td>
+					<td></td>
+					<td></td>\n";
+            $last_row[] = array_unshift($last_row, $script_transl['typerow'][$v['tiprig']].' ( digitare i dati)');
+            break;
+        case "26": // Lettera intento: protocollo (descri) + data emissione (codart)
+          echo '<td><a nrow="'.$nr.'" id="row_'.$k.'" class="btn btn-default btn-xs '.$btndia.'" title="'.$btntit.'" descr="<b>'. $script_transl['typerow'][$v['tiprig']].'</b>  '.$v['descri'].'"><i class="glyphicon glyphicon-'.$btngly.'"></i></a> '.$nr.'</td>';
+          echo "<td title=\"" . $script_transl['update'] . $script_transl['thisrow'] . "!\">
+              			<input class=\"btn btn-xs btn-success btn-block\" type=\"submit\" name=\"upd_row[$k]\" value=\"" . $script_transl['typerow'][$v['tiprig']] . "\" />
+					</td>
+					<td>
+						&nbsp;Riferimento testo&nbsp;
+						<input type=\"text\" name=\"rows[$k][descri]\" value=\"$descrizione\" size=\"28\" maxlength=\"100\" style=\"width:auto; min-width:0;\" />
+						&nbsp;data emissione
+						<input type=\"date\" name=\"rows[$k][codart]\" value=\"".$v['codart']."\" />
 					</td>
 					<td><input type=\"hidden\" name=\"rows[$k][unimis]\" value=\"\" /></td>
                     <td><input type=\"hidden\" name=\"rows[$k][quanti]\" value=\"\" /></td>

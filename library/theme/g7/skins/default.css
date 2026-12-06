@@ -281,7 +281,6 @@ table.selectTable td {
 }
 .dropdown-menu >li >a {
     color: #000;
-    background-color: #fff;
 }
 .form-control {
 	color: #000;
@@ -292,7 +291,6 @@ table.selectTable td {
 .btn-edit {
 	background-color: #449d44;
 	color: #FFFFFF;
-	box-shadow: 1px 1px 1px 1px gray;
 }
 .panel-default {
   background-color: #e7ece7;

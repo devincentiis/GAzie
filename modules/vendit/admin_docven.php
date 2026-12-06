@@ -262,9 +262,13 @@ if ((isset($_POST['Insert'])) || ( isset($_POST['Update']))) {   //se non e' il 
 	$fae_id_documento_exist=array();
 	$fae_other_el_exist=array();
   $need_intento = false;
+  $intento_row_exists = false; // true se nel documento c'è già un rigo tipo 26 (dichiarazione d'intento)
   if (isset($_POST['rows'])) {
     foreach ($_POST['rows'] as $next_row => $v) {
       $v['ritenuta']=floatval($v['ritenuta']);
+      if ($v['tiprig'] == 26) {
+        $intento_row_exists = true;
+      }
       switch($v['tiprig']){
         case'0':
         case'1':
@@ -1118,6 +1122,16 @@ if ((isset($_POST['Insert'])) || ( isset($_POST['Update']))) {   //se non e' il 
         }
       }
     }
+    // su un nuovo documento inserisco in automatico il rigo tipo 26 con l'ultima dichiarazione d'intento valida del cliente
+    if ($toDo == 'insert' && $intento_row_exists == false) {
+      $intento_cli = getLatestIntento($form['clfoco']);
+      if ($intento_cli && substr($intento_cli['date'], 0, 4) >= substr($form['datemi'], -4)) {
+        $form['rows'][$next_row] = ['tiprig' => 26, 'descri' => $intento_cli['num'], 'codart' => $intento_cli['date'], 'annota' => '', 'pesosp' => '', 'gooser' => 0, 'unimis' => '', 'quanti' => 0, 'prelis' => 0, 'codric' => 0, 'sconto' => 0, 'pervat' => 0, 'tipiva' => '', 'ritenuta' => 0, 'codvat' => 0, 'provvigione' => 0, 'lot_or_serial' => 0, 'quality' => '', 'SIAN' => 0, 'id_lotmag' => 0, 'identifier' => '', 'cod_operazione' => 11, 'recip_stocc' => '', 'recip_stocc_destin' => '', 'id_mag' => 0, 'id_warehouse' => 0, 'id_order' => 0, 'id_position' => 0, 'row_cosepos' => 0, 'status' => 'INSERT', 'scorta' => 0, 'quamag' => 0, 'delivery_date' => '', 'codice_fornitore' => '', 'translate_descri' => '', 'extdoc' => ''];
+        $intento_row_exists = true;
+        $msg['war'][] = 'rigointento';
+        $next_row++;
+      }
+    }
     if (isset($cliente['visannota']) && $cliente['visannota']=="S") {
       $form['rows'][$next_row]['codart'] = '';
       $form['rows'][$next_row]['annota'] = '';
@@ -1167,7 +1181,16 @@ if ((isset($_POST['Insert'])) || ( isset($_POST['Update']))) {   //se non e' il 
     if ($cliente['ritenuta'] > 0) { // carico la ritenuta se previsto
         $form['in_ritenuta'] = $cliente['ritenuta'];
     }
-    if ($cliente['addbol'] != 'S' && $form['virtual_taxstamp'] > 1) { // in caso di cliente senza addebito di bollo virtuale
+    // su un nuovo documento, se l'aliquota preminente del cliente è soggetta a bollo (esclusa/non soggetta/non imponibile/esente) imposto il bollo virtuale
+    $bollo_virtuale_cli = false;
+    if ($toDo == 'insert' && $cliente['aliiva'] > 0) {
+      $aliiva_cli = gaz_dbi_get_row($gTables['aliiva'], "codice", $cliente['aliiva']);
+      if ($aliiva_cli && in_array($aliiva_cli['fae_natura'], ['N1', 'N2.1', 'N2.2', 'N3.5', 'N3.6', 'N4'])) {
+        $form['virtual_taxstamp'] = 2; // virtuale con addebito al cliente, l'importo è quello della configurazione azienda
+        $bollo_virtuale_cli = true;
+      }
+    }
+    if (!$bollo_virtuale_cli && $cliente['addbol'] != 'S' && $form['virtual_taxstamp'] > 1) { // in caso di cliente senza addebito di bollo virtuale
         $form['virtual_taxstamp'] = 3;  // forzo al nuovo modo 3 (bollo a carico dell'emittente)
     }
     $form['sconto'] = $cliente['sconto'];
@@ -1918,7 +1941,7 @@ if ((isset($_POST['Insert'])) || ( isset($_POST['Update']))) {   //se non e' il 
       }
     }
     // aggiungo in automatico il tipo rigo 26 se trovo una lettera di intento valida
-    if ( $need_intento == false && $form['rows'][$next_row]['codvat'] >= 1 ) {
+    if ( $need_intento == false && $intento_row_exists == false && $form['rows'][$next_row]['codvat'] >= 1 ) {
       $aliiva = gaz_dbi_get_row($gTables['aliiva'], 'codice', $form['rows'][$next_row]['codvat']);
       if ( $aliiva['fae_natura'] == 'N3.5' ) { // qualora l'aliquota IVA preveda un non imponibile per esportatore abituale
         $need_intento = true;
@@ -3450,7 +3473,7 @@ foreach ($form['rows'] as $k => $v) {
 						<input class=\"btn btn-xs btn-secondary btn-block\" type=\"submit\" name=\"upd_row[$k]\" value=\"" . $script_transl['typerow'][$v['tiprig']] . "\" /></td>
                 <td colspan=\"9\">
                     &nbsp;Riferimento testo&nbsp;
-                    <input type=\"text\" name=\"rows[$k][descri]\" value=\"$descrizione\" size=\"27\" />
+                    <input type=\"text\" name=\"rows[$k][descri]\" value=\"$descrizione\" size=\"28\" maxlength=\"100\" style=\"width:auto; min-width:0;\" />
                     &nbsp;data emissione
                     <input type=\"date\" name=\"rows[$k][codart]\" value=\"".$v['codart']."\" size=\"10\" />
                 </td>

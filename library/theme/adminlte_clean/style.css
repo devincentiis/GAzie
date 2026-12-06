@@ -10,6 +10,106 @@
     padding-bottom: 1px;
     text-align: center;
 }
+/* pulsanti con sole icone (stampa scheda di magazzino): misura normale dei btn-xs, come gli altri colori */
+.btn-xs.btn-danger[href*="select_schart"],
+.btn-xs.btn-info[href*="select_schart"] {
+    min-width: 0;
+    height: auto;
+    line-height: 1.5;
+    padding-top: 1px;
+    padding-bottom: 1px;
+}
+
+/* Home, widget azienda che si gira: il retro ha lo stesso fondo del fronte (trasparente sul pannello) */
+.panel .flip-image-back {
+    background-color: transparent;
+}
+
+/* Configurazione avanzata azienda (modale di modules/config/admin_aziend.php, contenuto di config_aziend.php) */
+#edit-modal .modal-dialog:has(#sbmt-form) {
+    width: 920px !important; /* il modulo imposta width:100% in linea */
+    max-width: 94vw;
+    margin: 30px auto;
+}
+#edit-modal .modal-dialog:has(#sbmt-form) .modal-content {
+    border: 0;
+    border-radius: 6px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .25);
+}
+#edit-modal .modal-dialog:has(#sbmt-form) .modal-header {
+    border-bottom: 0;
+    padding: 6px 10px 0;
+    min-height: 0;
+}
+#edit-modal .modal-dialog:has(#sbmt-form) .modal-header .close {
+    position: relative; /* sopra il titolo, che sta dopo nel markup e altrimenti copre la X (non si poteva cliccare) */
+    z-index: 5;
+    float: right;
+    margin: 0;
+    opacity: 1;
+    text-shadow: none;
+}
+#edit-modal .modal-dialog:has(#sbmt-form) .modal-header .close .btn {
+    padding: 2px 8px;
+    font-size: 12px;
+    color: #999;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+#edit-modal .modal-dialog:has(#sbmt-form) .modal-header .close .btn:hover {
+    color: #dd4b39;
+}
+#edit-modal .modal-dialog:has(#sbmt-form) .modal-body {
+    padding: 0 22px 20px;
+    font-size: 13px;
+}
+#edit-modal .modal-dialog:has(#sbmt-form) .FacetFormHeaderFont {
+    text-align: left;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 14px;
+}
+#edit-modal .modal-dialog:has(#sbmt-form) .panel.gaz-table-form {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    margin: 0;
+}
+#edit-modal .modal-dialog:has(#sbmt-form) .container-fluid {
+    padding: 0;
+}
+#edit-modal .modal-dialog:has(#sbmt-form) .nav-pills {
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #e5e5e5;
+}
+#edit-modal .modal-dialog:has(#sbmt-form) .tab-pane > form > .row,
+#edit-modal .modal-dialog:has(#sbmt-form) #generale .row {
+    margin: 0;
+    padding: 7px 0;
+    border-bottom: 1px solid #f1f1f1;
+}
+#edit-modal .modal-dialog:has(#sbmt-form) #generale .row:hover {
+    background: #fafafa;
+}
+#edit-modal .modal-dialog:has(#sbmt-form) #generale .form-group {
+    margin: 0;
+}
+#edit-modal .modal-dialog:has(#sbmt-form) label.control-label {
+    font-weight: 600;
+    font-size: 12px;
+    text-align: left;
+    padding-top: 6px;
+}
+#edit-modal .modal-dialog:has(#sbmt-form) textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+#edit-modal .modal-dialog:has(#sbmt-form) #bottomsave {
+    min-width: 140px;
+    margin-top: 10px;
+}
 
 /* Sidebar piu' stretta (200px invece dei 230px di AdminLTE): tutti i punti che usano la larghezza vanno aggiornati */
 @media (min-width: 768px) {
@@ -79,8 +179,10 @@
     line-height: 0;
 }
 
+/* altezza fissa (non solo max-height): lo spazio del logo è riservato prima che l'immagine arrivi da view.php,
+   così il menu non scende a pagina già disegnata. object-fit tiene le proporzioni dentro il riquadro. */
 .gz-sidebar-logo {
-    max-height: 40px;
+    height: 40px;
     max-width: 140px;
     width: auto;
     object-fit: contain;
@@ -90,6 +192,7 @@
     padding: 0 4px;
 }
 .sidebar-collapse .gz-sidebar-logo {
+    height: 25px;
     max-width: 42px;
 }
 
@@ -114,6 +217,98 @@
     height: 20px;
     min-height: 20px;
     padding: 0;
+}
+
+/* Preferiti nella barra in alto, a sinistra: icona con la sigla sotto. Quanti ne entrano lo decide footer.php (gzFavFit):
+   gli altri vanno nella tendina con la stella; sotto i 768px restano tutti nella tendina. Nascosti finche' non sono misurati. */
+.gz-favbar {
+    float: left;
+    display: flex;
+    align-items: stretch;
+    height: 50px;
+    white-space: nowrap;
+    visibility: hidden;
+}
+.gz-favbar.gz-ready {
+    visibility: visible;
+}
+.gz-favbar .gz-favbtn,
+.gz-fav-more > a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    max-width: 84px;
+    padding: 0 7px;
+    color: #123311;
+    font-size: 10px;
+    line-height: 1.2;
+    text-decoration: none;
+}
+.gz-favbar .gz-favbtn > i {
+    margin-bottom: 3px;
+    font-size: 17px;
+}
+.gz-favbar .gz-favbtn > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.gz-fav-more {
+    position: relative;
+}
+.gz-fav-more > a {
+    flex-direction: row;
+    gap: 4px;
+    height: 50px;
+    font-size: 15px;
+}
+.gz-favbar .gz-favbtn:hover,
+.gz-favbar .gz-favbtn:focus,
+.gz-fav-more > a:hover,
+.gz-fav-more > a:focus,
+.gz-fav-more.open > a {
+    background-color: rgba(0, 0, 0, 0.08);
+    color: #000;
+}
+.gz-fav-more .dropdown-menu {
+    left: 0;
+    right: auto;
+    max-width: calc(100vw - 20px);
+    max-height: calc(100vh - 70px);
+    overflow-y: auto;
+}
+.gz-fav-more .dropdown-menu > li > a {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.gz-fav-more .dropdown-menu > li > a > i {
+    width: 20px;
+    margin-right: 6px;
+    text-align: center;
+}
+
+/* Scelta dell'icona nella gestione dei preferiti (griglia aggiunta da footer.php sotto il campo .gz-icon-input) */
+.gz-icon-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+    max-width: 760px;
+}
+.gz-icon-grid button {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid #e0a800;
+    border-radius: 3px;
+    background-color: #fffbea;
+    font-size: 16px;
+}
+.gz-icon-grid button:hover,
+.gz-icon-grid button.active {
+    background-color: #e0a800;
 }
 
 /* Pulsanti dei report: stesse misure di btn-xs (il contenuto della pagina, non la barra o la sidebar) */
@@ -320,30 +515,6 @@ ol.breadcrumb {
 /* contenuto della scheda con un po' di respiro */
 .content-wrapper .tab-content {
     padding-top: 4px;
-}
-
-/* Casella in fondo alla sidebar: espande o riduce la barra */
-/* in fondo alla sidebar, allineata al bordo inferiore */
-.gz-sidebar-toggle {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 6px 10px;
-    border-top: 1px solid #3a4a50;
-    background-color: #222d32;
-    text-align: center;
-}
-
-.gz-sidebar-toggle input {
-    margin: 0;
-    vertical-align: middle;
-    cursor: pointer;
-}
-
-/* lascia spazio sotto le voci del menu perché la casella non le copra */
-.main-sidebar .sidebar {
-    padding-bottom: 36px;
 }
 
 
@@ -719,20 +890,693 @@ table.gz-contratti td.gz-flt-data select { display: inline-block; width: 52px !i
 /* la colonna Data resta stretta anche su schermi larghi: il resto dello spazio va alle altre colonne */
 table.gz-contratti > tbody > tr > td:nth-child(2), table.gz-contratti > tr > td:nth-child(2) { width: 1%; white-space: nowrap; }
 
-/* Scheda utente (admin_utente.php): tab e contenuto centrati nella stessa larghezza, tabelle con bordo giallo */
-.content-wrapper .gaz-table-form .nav-pills,
-.content-wrapper .gaz-table-form .tab-content {
-    max-width: 960px;
-    margin-left: auto;
-    margin-right: auto;
-}
-
-.content-wrapper .gaz-table-form .tab-content table {
+/* Scheda utente (modules/config/admin_utente.php): tab e tabella centrate sulla stessa larghezza, bordi gialli come nelle altre tabelle.
+   Il selettore vale solo per il pannello con il tab "imap", che c'e' solo in questa pagina. */
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) > .container-fluid > ul.nav-pills {
+    display: flex;
     width: 100%;
+    max-width: 640px;
+    margin: 10px auto;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) > .container-fluid > ul.nav-pills > li {
+    flex: 1 1 0;
+    text-align: center;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) > .container-fluid > .tab-content {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) .tab-content table {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
     border-collapse: collapse;
 }
-
-.content-wrapper .gaz-table-form .tab-content table th,
-.content-wrapper .gaz-table-form .tab-content table td {
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) .tab-content table th,
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) .tab-content table td {
     border: 1px solid #f5d76e;
+}
+
+/* Permessi sui moduli nella scheda utente (admin_utente.php): le opzioni sono pulsanti a segmenti.
+   Il radio resta nel markup (il salvataggio legge i suoi nomi) ma e' invisibile e copre la cella, cosi' tutta la cella e' cliccabile. */
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale table.table-striped {
+    border-collapse: separate;
+    border-spacing: 0 4px;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale tr:has(> td > input[type=radio]) > td:first-child {
+    background: #fff;
+    border-radius: 8px 0 0 8px;
+    padding-left: 12px;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td:has(> input[type=radio]) {
+    position: relative;
+    text-align: center;
+    min-width: 96px;
+    padding: 6px 8px;
+    background: #f7f8fa;
+    border: 1px solid #e3e6ea;
+    transition: background-color .15s, border-color .15s, color .15s;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td:has(> input[type=radio]):hover {
+    border-color: #1e6ec8;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td:has(> input[type=radio]:checked) {
+    background: #1e6ec8;
+    border-color: #1e6ec8;
+    color: #fff;
+    font-weight: 600;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td:has(> input[type=radio][value="0"]:checked) {
+    background: #e9ecef;
+    border-color: #cfd4da;
+    color: #555;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td > input[type=radio] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td.FacetDataTDred {
+    color: #a94442;
+    font-weight: 600;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td.FacetDataTDred:has(> input[type=radio]:checked) {
+    color: #fff;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale tr > td[colspan="4"] h3 {
+    margin: 18px 0 6px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #f5d76e;
+    font-size: 18px;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td img[height="16"] {
+    vertical-align: -3px;
+    margin-right: 4px;
+}
+/* segno dello stato nella cella scelta (le celle dei radio non hanno testo) */
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td:has(> input[type=radio][value="3"]:checked)::after {
+    content: "\2713  attivo";
+    font-size: 12px;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td:has(> input[type=radio][value="0"]:checked)::after {
+    content: "\2014  nessuno";
+    font-size: 12px;
+}
+
+/* Scheda utente: le celle dati non hanno piu' la riga vuota sotto l'input (il &nbsp; finale andava a capo).
+   Il testo di default della cella e' nascosto; etichette, pulsanti, campi e intestazioni tornano alla dimensione normale. */
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td.FacetDataTD {
+    font-size: 0;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td.FacetDataTD > input[type=text],
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td.FacetDataTD > input[type=password],
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td.FacetDataTD > input[type=email],
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td.FacetDataTD > select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 14px;
+    vertical-align: top;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td.FacetDataTD > b,
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td.FacetDataTD > .btn,
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td.FacetDataTD > label,
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td.FacetDataTD > a,
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td.FacetDataTD > input[type=file] {
+    font-size: 14px;
+}
+
+/* Scheda utente su schermi stretti: la tabella scorre in orizzontale dentro la scheda invece di uscirne,
+   e i campi e i pulsanti dei permessi si restringono. */
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale,
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #imap {
+    overflow-x: auto;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td.FacetDataTD > input {
+    min-width: 0;
+}
+@media (max-width: 600px) {
+    .panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) #generale td:has(> input[type=radio]) {
+        min-width: 64px;
+        padding: 4px;
+        font-size: 12px;
+    }
+    .panel:has(> .container-fluid > ul.nav-pills + .tab-content > #imap) > .container-fluid > ul.nav-pills > li > a {
+        padding: 6px 4px;
+        font-size: 12px;
+    }
+}
+
+/* Scheda azienda (modules/config/admin_aziend.php): pannello stretto e centrato, come la scheda utente.
+   Il selettore vale solo per il pannello con i tab "setup" e "contab", che ci sono solo in questa pagina.
+   Le righe sono form-group con etichetta (col-sm-4) e controllo di larghezze diverse: qui diventano flex,
+   cosi' etichetta e controlli hanno sempre la stessa larghezza e sotto i 600px vanno su due righe. */
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) {
+    width: 100%;
+    max-width: 720px;
+    margin-left: auto;
+    margin-right: auto;
+    border: 1px solid #f5d76e;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) > .container-fluid > ul.nav-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    margin: 10px 0;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) > .container-fluid > ul.nav-pills > li {
+    float: none;
+    margin: 0;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) > .container-fluid > ul.nav-pills > li[style*="float"] {
+    margin-left: auto; /* il pulsante Modifica resta a destra */
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) .tab-content .form-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin: 0 0 8px;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) .tab-content .form-group > label {
+    flex: 0 0 34%;
+    width: auto;
+    float: none;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) .tab-content .form-group > :not(label) {
+    flex: 1 1 0;
+    float: none;
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) .tab-content .form-group > :is(input[type=text], input[type=number], input[type=password], input[type=email], select, textarea),
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) .tab-content .form-group > div > :is(input[type=text], input[type=number], input[type=password], input[type=email], select, textarea):only-of-type {
+    width: 100%;
+    box-sizing: border-box;
+}
+/* due campi nello stesso blocco (citta' e provincia, latitudine e longitudine): sulla stessa riga, la sigla stretta */
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) .tab-content .form-group > div:has(> input + input) {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) .tab-content .form-group > div:has(> input + input) > input {
+    flex: 1 1 0;
+    float: none;
+    width: auto;
+    min-width: 0;
+    box-sizing: border-box;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) .tab-content .form-group > div:has(> input + input) > input[maxlength="2"] {
+    flex: 0 0 56px;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) .tab-content .form-group > div:has(> input + input) > a {
+    flex: 0 0 auto;
+    float: none;
+    width: auto;
+}
+/* campi corti (importi, date) e commenti dopo il controllo: non si allargano */
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) .tab-content .form-group > :is(input.col-sm-2, input[type=number]) {
+    flex: 0 1 160px;
+}
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) .tab-content .form-group > span {
+    flex: 0 0 auto;
+}
+/* menu di jQuery UI (selectmenu) al posto di una select: riempie lo spazio come gli altri controlli */
+.panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) .tab-content .form-group > span.ui-selectmenu-button {
+    flex: 1 1 0;
+    width: auto !important;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+@media (max-width: 600px) {
+    .panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) .tab-content .form-group > label {
+        flex-basis: 100%;
+    }
+    .panel:has(> .container-fluid > ul.nav-pills + .tab-content > #setup):has(> .container-fluid > .tab-content > #contab) > .container-fluid > ul.nav-pills > li > a {
+        padding: 6px 8px;
+        font-size: 12px;
+    }
+}
+
+/* Finestra del risultato dell'invio e-mail dei documenti (div.frame_email con l'iframe #frame_email, nelle liste documenti di vendita,
+   acquisto, ordini e DDT). Lo script della pagina la posiziona con stili in linea (left 5%, top 15%, height 40%) e porta l'iframe al 100% di
+   altezza: l'iframe usciva dal riquadro e il fondo risultava tagliato. Qui il riquadro e' centrato, con altezza che segue il contenuto
+   (l'altezza dell'iframe la imposta lo script del footer); !important serve a battere gli stili in linea. */
+.frame_email.panel {
+    position: fixed !important;
+    left: 50% !important;
+    top: 50% !important;
+    margin: 0 !important;
+    transform: translate(-50%, -50%);
+    width: min(520px, 94vw) !important;
+    height: auto !important;
+    max-height: 90vh;
+    border: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .35), 0 10px 40px rgba(0, 0, 0, .3); /* il primo velo oscura la pagina */
+}
+.frame_email.panel > .col-lg-12 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    float: none;
+    width: auto;
+    padding: 8px 14px;
+    border-bottom: 1px solid #f5d76e;
+}
+.frame_email.panel > .col-lg-12 > [class*="col-xs-"] {
+    float: none;
+    width: auto;
+    padding: 0;
+}
+.frame_email.panel > .col-lg-12 h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+.frame_email.panel #close_email,
+.frame_email.panel .gz-mail-close {
+    padding: 2px 8px;
+    color: #999;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    cursor: pointer;
+}
+.frame_email.panel #close_email:hover,
+.frame_email.panel .gz-mail-close:hover {
+    color: #dd4b39;
+}
+.frame_email.panel > iframe {
+    display: block;
+    width: 100% !important;
+    height: 130px !important; /* il footer lo adatta al contenuto appena l'iframe e' caricato */
+    border: 0;
+}
+
+/* Conferma dell'indirizzo prima dell'invio e-mail (#confirm_email): il tasto "Conferma" e' quello predefinito (classe messa dal footer) */
+.ui-dialog .ui-dialog-buttonpane button.gz-default {
+    background: #f39c12;
+    border-color: #e08e0b;
+    color: #fff;
+    font-weight: 600;
+}
+.ui-dialog .ui-dialog-buttonpane button.gz-default:hover,
+.ui-dialog .ui-dialog-buttonpane button.gz-default:focus {
+    background: #e08e0b;
+    border-color: #c87f0a;
+    color: #fff;
+}
+
+/* Avviso di sessione in scadenza per inattivita' (idle_timeout.js) */
+#gz-idle {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(20, 30, 40, .55);
+}
+#gz-idle .gz-idle-box {
+    width: 100%;
+    max-width: 420px;
+    padding: 20px 24px;
+    background: #fff;
+    border-top: 3px solid #f39c12;
+    border-radius: 3px;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, .3);
+    text-align: center;
+}
+#gz-idle h4 {
+    margin: 0 0 12px;
+    font-weight: 600;
+    color: #c87f0a;
+}
+#gz-idle .gz-idle-left {
+    font-size: 1.25em;
+    font-variant-numeric: tabular-nums;
+}
+#gz-idle .gz-idle-note {
+    color: #777;
+    font-size: 13px;
+}
+#gz-idle .btn {
+    margin: 8px 4px 0;
+}
+
+/* Fatture di vendita (modules/vendit/report_docven.php): pulsanti della colonna FAE allineati a destra.
+   La cella ha align="center" nel core; si riconosce dal pulsante XML con zip_ref e link a electronic_invoice.php
+   (report_scontr.php non ha zip_ref, report_docacq.php punta a view_fae.php). */
+body:has(a.btn-xml[zip_ref][href*="electronic_invoice.php"]) td:has(> a.btn-xml[zip_ref][href*="electronic_invoice.php"]),
+body:has(a.btn-xml[zip_ref][href*="electronic_invoice.php"]) td:has(> a[href*="../acquis/view_fae.php"]) {
+    text-align: right;
+}
+
+/* Documenti (vendit/acquis): il campo Descrizione dei righi ha size=100 e allarga
+   la tabella oltre la pagina; lo si adatta alla colonna. */
+#products-list input[name$="[descri]"] {
+    width: 100%;
+    min-width: 180px;
+}
+
+/* Documenti: pannello di inserimento rigo sotto la tabella dei righi.
+   Da schermo medio in su le righe Bootstrap vengono "appiattite" (display: contents)
+   e i campi disposti su una griglia a 12 colonne in tre righe:
+   1) Tipo, Articolo, Quantità, %Sconto, Provvigione, %Ritenuta
+   2) (forza) IVA, Ricavo, Magazzino, Ubicazione
+   3) pulsanti righi speciali ... Inserisci il rigo
+   Solo CSS: l'HTML di admin_docven.php resta quello originale. */
+@media (min-width: 992px) {
+    body:has(#products-list) .input-area .container-fluid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: 12px;
+        row-gap: 8px;
+        align-items: end;
+    }
+    body:has(#products-list) .input-area .container-fluid::before,
+    body:has(#products-list) .input-area .container-fluid::after,
+    body:has(#products-list) .input-area .container-fluid > .row::before,
+    body:has(#products-list) .input-area .container-fluid > .row::after {
+        display: none;
+    }
+    body:has(#products-list) .input-area .container-fluid > .row {
+        display: contents;
+    }
+    body:has(#products-list) .input-area .container-fluid > .row > div {
+        float: none;
+        width: auto;
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+    }
+    body:has(#products-list) .input-area .container-fluid > .row > div > br {
+        display: none;
+    }
+    body:has(#products-list) .input-area .container-fluid > .row > div > label,
+    body:has(#products-list) .input-area .container-fluid > .row > div > small {
+        display: block;
+        float: none;
+        width: auto;
+        padding: 0;
+        margin: 0 0 2px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+    body:has(#products-list) .input-area .container-fluid > .row > div > input:not([type=hidden]),
+    body:has(#products-list) .input-area .container-fluid > .row > div > select {
+        display: block;
+        float: none;
+        width: 100%;
+        max-width: 100%;
+        height: 26px;
+        box-sizing: border-box;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+    /* riga 1 */
+    body:has(#products-list) .input-area div:has(> [name=in_tiprig])       { grid-column: span 2; }
+    body:has(#products-list) .input-area div:has(> [name=cosear]),
+    body:has(#products-list) .input-area div:has([name=in_codart])          { grid-column: span 6; }
+    body:has(#products-list) .input-area div:has(> [name=in_quanti]),
+    body:has(#products-list) .input-area div:has(> [name=in_sconto]),
+    body:has(#products-list) .input-area div:has(> [name=in_provvigione]),
+    body:has(#products-list) .input-area div:has(> [name=in_ritenuta])     { grid-column: span 1; }
+    /* cella Articolo: campo di ricerca a larghezza fissa e, dopo la scelta, il menu
+       degli articoli trovati accanto, nello spazio restante. Il &nbsp; che il core
+       mette tra i due campi finisce in una riga di altezza zero (line-height: 0). */
+    body:has(#products-list) .input-area div:has(> [name=cosear]) {
+        display: grid;
+        grid-template-columns: 160px minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        grid-auto-rows: 0;
+        column-gap: 6px;
+        line-height: 0;
+    }
+    body:has(#products-list) .input-area div:has(> [name=cosear]) > label  { grid-column: 1 / -1; grid-row: 1; line-height: 1.42857; }
+    body:has(#products-list) .input-area div:has(> [name=cosear]) > [name=cosear]     { grid-column: 1; grid-row: 2; }
+    body:has(#products-list) .input-area div:has(> [name=cosear]) > select[name=in_codart] { grid-column: 2; grid-row: 2; }
+    /* riga 2 */
+    body:has(#products-list) .input-area div:has(> [name=in_codvat])       { grid-column: 1 / span 2; order: 1; }
+    body:has(#products-list) .input-area div:has(> [name=in_codric])       { grid-column: span 4; order: 1; }
+    body:has(#products-list) .input-area div:has([name=in_id_warehouse])   { grid-column: span 3; order: 1; }
+    body:has(#products-list) .input-area div:has([name=in_id_position])    { grid-column: span 3; order: 1; }
+    /* riga 3 */
+    body:has(#products-list) .input-area .container-fluid > .row:nth-child(3) > div { grid-column: 1 / span 8; order: 2; }
+    body:has(#products-list) .input-area div:has(> [name=in_submit])       { grid-column: span 4; order: 2; }
+}
+
+/* Documenti di acquisto (acquis/admin_docacq.php): stesso riordino del pannello di
+   inserimento rigo delle vendite, su due righe:
+   1) Tipo rigo, Articolo, Quantità, Sconto, % Ritenuta
+   2) (forza) IVA, C/costo, Magazzino, Inserisci il rigo
+   L'HTML qui ha colonne Bootstrap annidate invece delle .row: i livelli intermedi
+   vengono appiattiti (display: contents). */
+@media (min-width: 992px) {
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .panel-body {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: 12px;
+        row-gap: 8px;
+        align-items: end;
+        float: none;
+        width: auto;
+    }
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .panel-body::before,
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .panel-body::after {
+        display: none;
+    }
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .panel-body > div,
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .panel-body > div > div {
+        display: contents;
+    }
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .panel-body .form-group,
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .panel-body .form-group:has([name=in_submit]) > div {
+        float: none;
+        width: auto;
+        min-width: 0;
+        padding: 0;
+        margin: 0;
+    }
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .panel-body .form-group:has([name=in_submit]) {
+        display: contents;
+    }
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .panel-body label,
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .panel-body small {
+        display: block;
+        float: none;
+        width: auto;
+        padding: 0;
+        margin: 0 0 2px;
+        font-size: 12px;
+        font-weight: bold;
+    }
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .panel-body br {
+        display: none;
+    }
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .panel-body input:not([type=hidden]),
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .panel-body select {
+        display: block;
+        float: none;
+        width: 100%;
+        max-width: 100%;
+        height: 26px;
+        box-sizing: border-box;
+        padding-left: 4px;
+        padding-right: 4px;
+    }
+    /* riga 1 */
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .form-group:has([name=in_tiprig])    { grid-column: span 2; }
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .form-group:has([name=cosear])       { grid-column: span 6; }
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .form-group:has([name=in_quanti]),
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .form-group:has([name=in_sconto]),
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .form-group:has([name=in_ritenuta])  { grid-column: span 1; }
+    /* riga 2 */
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .form-group:has([name=in_codvat])    { grid-column: 1 / span 2; order: 1; }
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .form-group:has([name=in_codric])    { grid-column: span 4; order: 1; }
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .form-group:has([name=in_submit]) > div:first-child { grid-column: span 3; order: 1; }
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) .form-group:has([name=in_submit]) > div:last-child  { grid-column: span 3; order: 1; }
+    /* cella Articolo: ricerca a larghezza fissa e menu degli articoli trovati accanto
+       (il &nbsp; del core finisce in una riga di altezza zero) */
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) div:has(> [name=cosear]) {
+        display: grid;
+        grid-template-columns: 160px minmax(0, 1fr);
+        grid-template-rows: auto;
+        grid-auto-rows: 0;
+        column-gap: 6px;
+        line-height: 0;
+    }
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) div:has(> [name=cosear]) > [name=cosear]          { grid-column: 1; grid-row: 1; }
+    .input-area:has(> .container-fluid > .nav-tabs):has([name=cosear]) div:has(> [name=cosear]) > select[name=in_codart] { grid-column: 2; grid-row: 1; }
+}
+
+/* Preventivi e ordini di vendita (vendit/admin_broven.php) */
+/* tabella dei righi: stesso problema del campo Descrizione con size=100 */
+table[name=elenco] input[name$="[descri]"] {
+    width: 100%;
+    min-width: 180px;
+}
+/* Pannello di inserimento rigo: è una tabella con le etichette scritte come testo
+   dentro le celle. Tabella e righe vengono appiattite in una griglia a 3 colonne
+   (campi principali | Quantità / IVA | pulsanti); dentro ogni cella un'altra griglia
+   mette ogni etichetta (testo anonimo) sopra il proprio campo:
+   1) Tipo, Articolo (ricerca + menu), Quantità, pulsanti righi speciali
+   2) Ricavo, %Sconto, %Provvigioni, %Ritenuta, (forza) IVA, Inserisci il rigo */
+@media (min-width: 992px) {
+    table.input-area:has([name=cosear]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 200px auto;
+        column-gap: 16px;
+        row-gap: 8px;
+        align-items: end;
+        padding: 8px 10px;
+    }
+    table.input-area:has([name=cosear]) > tbody,
+    table.input-area:has([name=cosear]) > tbody > tr {
+        display: contents;
+    }
+    table.input-area:has([name=cosear]) > tbody > tr > td {
+        display: grid;
+        grid-template-rows: auto 26px;
+        grid-auto-rows: 0;
+        column-gap: 8px;
+        row-gap: 2px;
+        align-items: end;
+        padding: 0;
+        border: 0;
+        font-size: 12px;
+        font-weight: bold;
+        line-height: 1.42857;
+        white-space: nowrap;
+        min-width: 0;
+    }
+    table.input-area:has([name=cosear]) > tbody > tr > td input:not([type=hidden]),
+    table.input-area:has([name=cosear]) > tbody > tr > td select {
+        width: 100%;
+        min-width: 0;
+        height: 26px;
+        box-sizing: border-box;
+        padding-left: 4px;
+        padding-right: 4px;
+        margin: 0;
+        font-size: 13px;
+        font-weight: normal;
+    }
+    /* riga 1, cella 1: Tipo | ricerca articolo | menu articoli trovati */
+    table.input-area:has([name=cosear]) td:has(> [name=cosear]) {
+        grid-template-columns: 160px 160px minmax(0, 1fr) auto;
+    }
+    table.input-area:has([name=cosear]) td > select[name=in_tiprig]  { grid-column: 1; grid-row: 2; }
+    table.input-area:has([name=cosear]) td > [name=cosear]           { grid-column: 2; grid-row: 2; }
+    table.input-area:has([name=cosear]) td > select[name=in_codart]  { grid-column: 3; grid-row: 2; }
+    /* acquisti (admin_broacq.php): link "nuovo articolo" in fondo alla cella Articolo */
+    table.input-area:has([name=cosear]) td > a#addmodal              { grid-column: 4; grid-row: 2; align-self: center; }
+    table.input-area:has([name=cosear]) td:not(:has(> select[name=in_codart])) > a#addmodal { grid-column: 3; justify-self: start; }
+    /* Quantità */
+    table.input-area:has([name=cosear]) td:has(> [name=in_quanti]) { grid-template-columns: 100px; }
+    /* pulsanti righi speciali e Inserisci: allineati a destra */
+    table.input-area:has([name=cosear]) td:has(> [name=in_submit_desc]),
+    table.input-area:has([name=cosear]) td:has(> [name=in_submit]) {
+        display: flex;
+        justify-content: flex-end;
+        gap: 4px;
+    }
+    table.input-area:has([name=cosear]) td:has(> [name=in_submit_desc]) > button,
+    table.input-area:has([name=cosear]) td:has(> [name=in_submit]) > button { height: auto; }
+    /* riga 2, cella 1: etichetta sopra campo, colonna per colonna */
+    table.input-area:has([name=cosear]) td:has(> [name=in_sconto]) {
+        grid-auto-flow: column;
+        grid-template-columns: 328px 80px 80px 80px;
+        grid-template-rows: auto 26px;
+    }
+    /* (forza) IVA */
+    table.input-area:has([name=cosear]) td:has(> [name=in_codvat]) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Testata dei documenti di vendita (vendit/admin_docven.php e admin_broven.php): tabella con sezione,
+   cliente, listino, pagamento, banca, spese, causale e agente. Etichette su una
+   riga, campi alti uguali e larghezze contenute, così la tabella sta nella pagina. */
+table:has(select[name=seziva]):has(select[name=pagame]) td {
+    vertical-align: middle;
+}
+table:has(select[name=seziva]):has(select[name=pagame]) td.FacetFieldCaptionTD {
+    white-space: nowrap;
+    width: 1%;
+}
+table:has(select[name=seziva]):has(select[name=pagame]) input:not([type=hidden]),
+table:has(select[name=seziva]):has(select[name=pagame]) select {
+    height: 26px;
+    box-sizing: border-box;
+    max-width: 100%;
+    vertical-align: middle;
+}
+table:has(select[name=seziva]):has(select[name=pagame]) td:has(> [name=speban]) {
+    white-space: nowrap;
+}
+table:has(select[name=seziva]):has(select[name=pagame]) [name=traspo],
+table:has(select[name=seziva]):has(select[name=pagame]) [name=speban]     { width: 70px; }
+table:has(select[name=seziva]):has(select[name=pagame]) [name=expense_vat] { width: 130px; }
+table:has(select[name=seziva]):has(select[name=pagame]) [name=datemi]      { width: 110px; }
+table:has(select[name=seziva]):has(select[name=pagame]) [name=pagame]      { width: 200px; }
+table:has(select[name=seziva]):has(select[name=pagame]) #banapp            { width: 160px; max-width: 160px; }
+table:has(select[name=seziva]):has(select[name=pagame]) [name=caumag]      { width: 200px; }
+table:has(select[name=seziva]):has(select[name=pagame]) [name=id_agente]   { width: 170px; }
+/* testata di preventivi e ordini (admin_broven.php) */
+table:has(select[name=seziva]):has(select[name=pagame]) [name=day_of_validity],
+table:has(select[name=seziva]):has(select[name=pagame]) [name=delivery_time] { width: 60px; }
+table:has(select[name=seziva]):has(select[name=pagame]) textarea[name=destin] { width: 250px !important; height: 40px; }
+
+/* form anagrafiche clienti/fornitori (admin_client.php, admin_fornit.php): etichetta a larghezza fissa, campi dimensionati sul contenuto, due colonne su schermi larghi */
+.gz-anagra-form .form-group { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin: 0 0 6px 0; }
+.gz-anagra-form .form-group > *, .gz-anagra-form .form-group > .text-right > * { flex-shrink: 1; min-width: 0; }
+.gz-anagra-form .form-group > label.col-sm-4 { flex: 0 0 190px; width: 190px; float: none; padding: 0 6px 0 15px; margin: 0; }
+.gz-anagra-form .form-group > .btn, .gz-anagra-form .form-group > button { flex-shrink: 0; }
+.gz-anagra-form .form-group > input[class*="col-"],
+.gz-anagra-form .form-group > select[class*="col-"] { float: none; width: auto; padding: 2px 6px; position: static; }
+.gz-anagra-form .form-group > .text-right > input[class*="col-"] { float: none; padding: 2px 6px; position: static; }
+.gz-anagra-form .form-group > .text-right { display: contents; }
+.gz-anagra-form .form-group > div.col-sm-8, .gz-anagra-form .form-group > div:not(.text-right) { flex: 1 1 300px; min-width: 0; }
+.gz-anagra-form .form-group input[type="text"], .gz-anagra-form .form-group input:not([type]),
+.gz-anagra-form .form-group input[type="maxrat"], .gz-anagra-form .form-group input[type="ritenuta"] { max-width: 100%; }
+.gz-anagra-form .form-group select { max-width: 100%; }
+.gz-anagra-form .form-group textarea { width: 30em; max-width: 100%; }
+.gz-anagra-form .form-group input[name="ragso1"], .gz-anagra-form .form-group input[name="ragso2"], .gz-anagra-form .form-group input[name="indspe"] { width: 30em; }
+.gz-anagra-form .form-group input[name="legrap_pf_nome"], .gz-anagra-form .form-group input[name="legrap_pf_cognome"] { width: 14.6em; }
+.gz-anagra-form .form-group input[name="capspe"] { width: 7em; }
+.gz-anagra-form .form-group input[name="citspe"], .gz-anagra-form .form-group input[name="luonas"] { width: 20em; }
+.gz-anagra-form .form-group input[name="prospe"], .gz-anagra-form .form-group input[name="pronas"] { width: 3.5em; text-transform: uppercase; }
+.gz-anagra-form .form-group input[name="telefo"], .gz-anagra-form .form-group input[name="fax"], .gz-anagra-form .form-group input[name="cell"] { width: 14em; }
+.gz-anagra-form .form-group input[name="codfis"], .gz-anagra-form .form-group input[name="pariva"] { width: 14em; }
+.gz-anagra-form .form-group input[name="pec_email"], .gz-anagra-form .form-group input[name="e_mail"], .gz-anagra-form .form-group input[name="e_mail2"] { width: 24em; }
+.gz-anagra-form .form-group input[name="fe_cod_univoco"] { width: 7em; }
+.gz-anagra-form .form-group input[name="id_SIAN"], .gz-anagra-form .form-group input[name="max_overdraft"] { width: 9em; }
+.gz-anagra-form .form-group input[name="sconto"], .gz-anagra-form .form-group input[name="sconto_rigo"], .gz-anagra-form .form-group input[name="ritenuta"], .gz-anagra-form .form-group input[name="maxrat"] { width: 5em; }
+.gz-anagra-form .form-group input[name="iban"] { width: 21em; }
+.gz-anagra-form .form-group input[name="ref_ecommerce_id_customer"] { width: 16em; }
+.gz-anagra-form .form-group select[name="country"], .gz-anagra-form .form-group select[name="counas"], .gz-anagra-form .form-group select[name="fiscal_reg"],
+.gz-anagra-form .form-group select[name="operation_type"], .gz-anagra-form .form-group select[name="codpag"], .gz-anagra-form .form-group select[name="cosric"] { width: auto; max-width: 30em; }
+/* su schermi larghi i campi si dispongono su due colonne */
+@media (min-width: 1200px) {
+  .gz-anagra-form > .tab-pane.active:not(#licenses) { column-count: 2; column-gap: 30px; column-rule: 1px solid #eee; padding-bottom: 20px; }
+  .gz-anagra-form > .tab-pane.active > .row { break-inside: avoid; -webkit-column-break-inside: avoid; margin-left: 0; margin-right: 0; }
 }

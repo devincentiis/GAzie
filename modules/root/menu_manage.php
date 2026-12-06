@@ -416,19 +416,16 @@ $(function () {
           .removeClass("btn-danger")
           .removeClass("btn-default")
           .addClass("btn-success")
-          .html('<div title="Nascondi"> Visibile <i class="glyphicon glyphicon-eye-open"></i></div>');
+          .html('<div title="Nascondi"> Visibile <i class="glyphicon glyphicon-eye-open"></i></div>').fadeIn();
       } else if (visstatus == 9) { // è un m2 non vuoto
         $btnVis
-          .removeClass("btn-danger")
-          .removeClass("btn-success")
-          .addClass("btn-default")
-          .html('<div title="Non vuoto: non modificabile"><i class="glyphicon glyphicon-eye-open"></i></div>');
+          .hide();
       } else {
         $btnVis
           .removeClass("btn-success")
           .removeClass("btn-default")
           .addClass("btn-danger")
-          .html('<div title="Rendi visibile">Nascosto <i class="glyphicon glyphicon-eye-close"></i></div>');
+          .html('<div title="Rendi visibile">Nascosto <i class="glyphicon glyphicon-eye-close"></i></div>').fadeIn();
       }
       if (visstatus < 9) {
         $("#btn_delete_item").addClass("btn-danger").html('<div title="Elimina"><i class="glyphicon glyphicon-trash"></i></div>').fadeIn();

@@ -851,4 +851,27 @@ function getOrders($dateini,$datefin,$status=3)
     }
     return $m;
 }
+
+/*
+ * Restituisce la dichiarazione d'intento più recente del cliente (tabella files, item_ref='intento')
+ * come array('num'=>protocollo, 'date'=>'Y-m-d') oppure null se non ce ne sono
+ */
+function getLatestIntento($clfoco)
+  {
+    global $gTables;
+    $clfoco = intval($clfoco);
+    if ($clfoco <= 0) {
+      return null;
+    }
+    $ret = null;
+    $rs = gaz_dbi_dyn_query('custom_field', $gTables['files'], "table_name_ref = 'clfoco' AND item_ref = 'intento' AND id_ref = " . $clfoco);
+    while ($r = gaz_dbi_fetch_array($rs)) {
+      $cf = json_decode((string)$r['custom_field'], true);
+      $d = $cf['vendit']['dataintento'] ?? null;
+      if ($d && ($ret === null || $d > $ret['date'])) {
+        $ret = ['num' => (string)($cf['vendit']['protocintento'] ?? ''), 'date' => substr($d, 0, 10)];
+      }
+    }
+    return $ret;
+  }
 ?>

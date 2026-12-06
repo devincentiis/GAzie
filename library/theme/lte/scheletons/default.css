@@ -807,3 +807,38 @@ table.gz-contratti td.gz-flt-data { white-space: nowrap; }
 table.gz-contratti td.gz-flt-data select { display: inline-block; width: 52px !important; padding: 2px 4px; font-size: 11px; vertical-align: top; }
 /* la colonna Data resta stretta anche su schermi larghi: il resto dello spazio va alle altre colonne */
 table.gz-contratti > tbody > tr > td:nth-child(2), table.gz-contratti > tr > td:nth-child(2) { width: 1%; white-space: nowrap; }
+
+/* form anagrafiche clienti/fornitori (admin_client.php, admin_fornit.php): etichetta a larghezza fissa, campi dimensionati sul contenuto, due colonne su schermi larghi */
+.gz-anagra-form .form-group { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin: 0 0 6px 0; }
+.gz-anagra-form .form-group > *, .gz-anagra-form .form-group > .text-right > * { flex-shrink: 1; min-width: 0; }
+.gz-anagra-form .form-group > label.col-sm-4 { flex: 0 0 190px; width: 190px; float: none; padding: 0 6px 0 15px; margin: 0; }
+.gz-anagra-form .form-group > .btn, .gz-anagra-form .form-group > button { flex-shrink: 0; }
+.gz-anagra-form .form-group > input[class*="col-"],
+.gz-anagra-form .form-group > select[class*="col-"] { float: none; width: auto; padding: 2px 6px; position: static; }
+.gz-anagra-form .form-group > .text-right > input[class*="col-"] { float: none; padding: 2px 6px; position: static; }
+.gz-anagra-form .form-group > .text-right { display: contents; }
+.gz-anagra-form .form-group > div.col-sm-8, .gz-anagra-form .form-group > div:not(.text-right) { flex: 1 1 300px; min-width: 0; }
+.gz-anagra-form .form-group input[type="text"], .gz-anagra-form .form-group input:not([type]),
+.gz-anagra-form .form-group input[type="maxrat"], .gz-anagra-form .form-group input[type="ritenuta"] { max-width: 100%; }
+.gz-anagra-form .form-group select { max-width: 100%; }
+.gz-anagra-form .form-group textarea { width: 30em; max-width: 100%; }
+.gz-anagra-form .form-group input[name="ragso1"], .gz-anagra-form .form-group input[name="ragso2"], .gz-anagra-form .form-group input[name="indspe"] { width: 30em; }
+.gz-anagra-form .form-group input[name="legrap_pf_nome"], .gz-anagra-form .form-group input[name="legrap_pf_cognome"] { width: 14.6em; }
+.gz-anagra-form .form-group input[name="capspe"] { width: 7em; }
+.gz-anagra-form .form-group input[name="citspe"], .gz-anagra-form .form-group input[name="luonas"] { width: 20em; }
+.gz-anagra-form .form-group input[name="prospe"], .gz-anagra-form .form-group input[name="pronas"] { width: 3.5em; text-transform: uppercase; }
+.gz-anagra-form .form-group input[name="telefo"], .gz-anagra-form .form-group input[name="fax"], .gz-anagra-form .form-group input[name="cell"] { width: 14em; }
+.gz-anagra-form .form-group input[name="codfis"], .gz-anagra-form .form-group input[name="pariva"] { width: 14em; }
+.gz-anagra-form .form-group input[name="pec_email"], .gz-anagra-form .form-group input[name="e_mail"], .gz-anagra-form .form-group input[name="e_mail2"] { width: 24em; }
+.gz-anagra-form .form-group input[name="fe_cod_univoco"] { width: 7em; }
+.gz-anagra-form .form-group input[name="id_SIAN"], .gz-anagra-form .form-group input[name="max_overdraft"] { width: 9em; }
+.gz-anagra-form .form-group input[name="sconto"], .gz-anagra-form .form-group input[name="sconto_rigo"], .gz-anagra-form .form-group input[name="ritenuta"], .gz-anagra-form .form-group input[name="maxrat"] { width: 5em; }
+.gz-anagra-form .form-group input[name="iban"] { width: 21em; }
+.gz-anagra-form .form-group input[name="ref_ecommerce_id_customer"] { width: 16em; }
+.gz-anagra-form .form-group select[name="country"], .gz-anagra-form .form-group select[name="counas"], .gz-anagra-form .form-group select[name="fiscal_reg"],
+.gz-anagra-form .form-group select[name="operation_type"], .gz-anagra-form .form-group select[name="codpag"], .gz-anagra-form .form-group select[name="cosric"] { width: auto; max-width: 30em; }
+/* su schermi larghi i campi si dispongono su due colonne */
+@media (min-width: 1200px) {
+  .gz-anagra-form > .tab-pane.active:not(#licenses) { column-count: 2; column-gap: 30px; column-rule: 1px solid #eee; padding-bottom: 20px; }
+  .gz-anagra-form > .tab-pane.active > .row { break-inside: avoid; -webkit-column-break-inside: avoid; margin-left: 0; margin-right: 0; }
+}

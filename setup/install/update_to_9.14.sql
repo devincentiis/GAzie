@@ -99,4 +99,5 @@ INSERT INTO `gaz_XXXaliiva` (`codice`, `tipiva`, `aliquo`, `fae_natura`, `descri
 INSERT INTO `gaz_XXXaliiva` (`codice`, `tipiva`, `aliquo`, `fae_natura`, `descri`) SELECT MAX(codice)+1 , 'R', 0.0,'N6.8', 'Vendite Art.64 c.6 fat (Oper.sett.energ.)' FROM `gaz_XXXaliiva`;
 INSERT INTO `gaz_XXXaliiva` (`codice`, `tipiva`, `aliquo`, `fae_natura`, `descri`) SELECT MAX(codice)+1 , 'R',22.0,'N6.9', 'Acquisti Art.64 a/disp (Altri rev.charge)' FROM `gaz_XXXaliiva`;
 INSERT INTO `gaz_XXXaliiva` (`codice`, `tipiva`, `aliquo`, `fae_natura`, `descri`) SELECT MAX(codice)+1 , 'R', 0.0,'N6.9', 'Vendite Art.64 a/disp (Altri rev.charge)' FROM `gaz_XXXaliiva`;
+UPDATE `gaz_XXXaliiva` SET `taxstamp` = 1 WHERE `aliquo` < 0.01 AND `fae_natura` IN ('N1','N2.1','N2.2','N3.5','N3.6','N4');
 -- STOP_WHILE ( questo e' un tag che serve per istruire install.php a SMETTERE di eseguire le query su tutte le aziende dell'installazione )
