@@ -42,13 +42,13 @@ if (strlen($radix) > 1) {// session.name cannot contain any of the following '=,
 }
 session_start();
 session_gc();
-$prev_script = '';
-if (isset($_SERVER["HTTP_REFERER"])) {
-    $prev = explode("?", basename($_SERVER["HTTP_REFERER"]));
-    $prev_script = $prev[0];
-}
 $script_uri = basename($_SERVER['REQUEST_URI']);
 $mod_uri = '/' . $module . '/' . $script_uri;
+
+if (!isset($_SESSION['prev_uri'])) {
+  $_SESSION['prev_uri'] = $script_uri;
+}
+
 
 //sostituisci a partire da destra
 function str_lreplace($search, $replace, $subject)
@@ -931,10 +931,10 @@ class selectPartner extends SelectBox {
         echo "\t<input type=\"hidden\" name=\"$name\" value=\"$val\">\n";
       }
       if( !strstr($val,'id') && $val<=100000000){
-        echo '<input type="text" '.$tab2.' id="search_'.$name.'" name="search['.$name.']" value="' . $strSearch .'" placeholder="'.(isset($msg)?$msg.' 🔍' : '').'" >';
+        echo '<input type="text" '.$tab2.' id="search_'.$name.'" name="search['.$name.']" value="' . $strSearch .'" placeholder="'.(isset($msg)?$msg.' &#x1F50D;&#xFE0E;' : '').'" >';
       }
       if( !strstr($val,'id') && $val<=100000000){
-        echo '<button type="submit" name="search_str" ' . $tab3 . '> 🔍 </button>';
+        echo '<button type="submit" name="search_str" ' . $tab3 . '> &#x1F50D;&#xFE0E; </button>';
       }
     }
   }
@@ -1124,7 +1124,7 @@ class selectorder extends SelectBox
                 echo '<input type="hidden" name="' . $this->name . '" value="" />';
             }
         } else {
-            $msg = $script_transl['minins'] . ' 2 ' . $script_transl['charat'] . ' 🔍';
+            $msg = $script_transl['minins'] . ' 2 ' . $script_transl['charat'] . ' &#x1F50D;&#xFE0E;';
             echo '<input type="hidden" name="' . $this->name . '" value="" />';
         }
 
@@ -1176,7 +1176,7 @@ class selectPosition extends SelectBox
           echo '<input type="hidden" name="' . $this->name . '" value="" />';
         }
       } else {
-        $msg = $script_transl['minins'] . ' 2 ' . $script_transl['charat'] . ' 🔍';
+        $msg = $script_transl['minins'] . ' 2 ' . $script_transl['charat'] . ' &#x1F50D;&#xFE0E;';
         echo '<input type="hidden" name="' . $this->name . '" value="" />';
       }
       echo '&nbsp;<input type="text" class="' . $class . '" name="'.$name.'" id="search_position" value="' . $cerca . '" ' . $tabula . ' maxlength="32" placeholder="'.$msg.'" />';
@@ -1214,7 +1214,7 @@ class selectproduction extends SelectBox {
                 echo '<input type="hidden" name="' . $this->name . '"  id="'. $this->name.'" />';
             }
         } else {
-            $msg = $script_transl['minins'] . ' 2 ' . $script_transl['charat'] . ' 🔍';
+            $msg = $script_transl['minins'] . ' 2 ' . $script_transl['charat'] . ' &#x1F50D;&#xFE0E;';
             echo '<input type="hidden" name="' . $this->name . '"  id="'. $this->name.'" />';
         }
         echo '&nbsp;<input type="text" class="' . $class . '" name="coseprod" placeholder="'.$msg.'" id="search_production" value="' . $cerca . '" maxlength="16" />';
@@ -1257,7 +1257,7 @@ class selectcontract extends SelectBox {
         echo '<input type="hidden" name="' . $this->name . '" id="'. $this->name.'" />';
       }
     } else {
-      $msg = $script_transl['minins'] . ' 2 ' . $script_transl['charat'] . ' 🔍';
+      $msg = $script_transl['minins'] . ' 2 ' . $script_transl['charat'] . ' &#x1F50D;&#xFE0E;';
       echo '<input type="hidden" name="' . $this->name . '" id="'. $this->name.'" />';
     }
     echo '<input type="text" class="' . $class . '" name="cosecont" placeholder="'.$msg.'" id="search_contract" value="' . $cerca . '" maxlength="16" />';
@@ -1305,7 +1305,7 @@ class selectartico extends SelectBox {
                 echo '<input type="hidden" name="' . $this->name . '" value="" />';
             }
         } else {
-            $msg = $script_transl['minins'] . ' 2 ' . $script_transl['charat'] . ' 🔍';
+            $msg = $script_transl['minins'] . ' 2 ' . $script_transl['charat'] . ' &#x1F50D;&#xFE0E;';
             echo '<input type="hidden" name="' . $this->name . '" value="" />';
         }
         echo '&nbsp;<input type="text" class="' . $class . '" name="cosear" id="search_cosear" placeholder="'.$msg.'" value="' . $cerca . '" ' . $tabula . ' maxlength="32" />';

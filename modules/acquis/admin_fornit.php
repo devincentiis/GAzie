@@ -268,7 +268,7 @@ function toggleContent(currentContent) {
          document.form.id_anagra.value=currentValue;
          document.form.hidden_req.value='toggle';
          document.form.submit();
-      }\n
+      }
 var cal = new CalendarPopup();
 var calName = '';
 function setMultipleValues(y,m,d) {
@@ -310,16 +310,13 @@ if ($toDo == 'insert') {
     echo "<input type=\"hidden\" value=\"" . $form['codice'] . "\" name=\"codice\" /></div>\n";
 }
 if (!empty($msg)) {
-    echo '<div align="center"><table>';
+    echo '<div class="text-center">';
     if (isset($anagra)) {
-        echo "<tr>\n";
-        echo "\t <td>\n";
-        echo "\t </td>\n";
-        echo "<td colspan=\"2\"><div onmousedown=\"toggleContent('id_anagra')\" class=\"FacetDataTDred\" style=\"cursor:pointer;\">";
+        echo '<div onmousedown="toggleContent(\'id_anagra\')" class="text-danger" style="cursor:pointer;">';
         echo ' &dArr; ' . $script_transl['link_anagra'] . " &dArr;</div>\n";
-        echo "<div style=\"display: ;\" class=\"selectContainer\" id=\"id_anagra\" onclick=\"selectValue('" . $anagra['id'] . "');\" >\n";
+        echo '<div class="btn btn-sm btn-default table-striped" id="id_anagra" onclick="selectValue(\''. $anagra['id'] .'\');" >';
         echo "<div class=\"selectHeader\"> ID = " . $anagra['id'] . "</div>\n";
-        echo '<table cellspacing="0" cellpadding="0" width="100%" class="selectTable">';
+        echo '<table class="table table-bordered">';
         echo "\n<tr class=\"odd\"><td>" . $script_transl['ragso1'] . " </td><td> " . $anagra['ragso1'] . "</td></tr>\n";
         echo "<tr class=\"even\"><td>" . $script_transl['ragso2'] . " </td><td> " . $anagra['ragso2'] . "</td></tr>\n";
         echo "<tr class=\"odd\"><td>" . $script_transl['sexper'] . " </td><td> " . $anagra['sexper'] . "</td></tr>\n";
@@ -329,11 +326,11 @@ if (!empty($msg)) {
         echo "<tr class=\"odd\"><td>" . $script_transl['telefo'] . " </td><td> " . $anagra['telefo'] . "</td></tr>\n";
         echo "<tr class=\"even\"><td>" . $script_transl['cell'] . " </td><td> " . $anagra['cell'] . "</td></tr>\n";
         echo "<tr class=\"odd\"><td>" . $script_transl['fax'] . " </td><td> " . $anagra['fax'] . "</td></tr>\n";
-        echo "</div></table></div>\n";
+        echo "</table></div>\n";
     } else {
-      echo '<tr><td colspan="3" class="FacetDataTDred">' . $gForm->outputErrors($msg, $script_transl['errors']) . "</td></tr>\n";
+      echo '<div class="text-center text-danger"><b>' . $gForm->outputErrors($msg, $script_transl['errors']) . "</b></div>\n";
     }
-    echo '</table></div>';
+    echo '</div>';
 }
 ?>
 <div class="panel panel-default div-bordered">

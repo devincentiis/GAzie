@@ -337,10 +337,10 @@ class contabForm extends GAzieForm {
                 echo "\t<input type=\"hidden\" name=\"$name\" value=\"$val\">\n";
             }
             if( !strstr($val,'id') && $val<=100000000){
-              echo '<input type="text" id="search_'.$name.'" name="search['.$name.']" value="' . $strSearch .'" maxlength=16 placeholder="'.(isset($msg)?$msg.' 🔍' : '').'" >';
+              echo '<input type="text" id="search_'.$name.'" name="search['.$name.']" value="' . $strSearch .'" maxlength=16 placeholder="'.(isset($msg)?$msg.' &#x1F50D;&#xFE0E;' : '').'" >';
             }
             if( !strstr($val,'id') && $val<=100000000){
-              echo '<button type="submit" name="search_str"> 🔍 </button>';
+              echo '<button type="submit" name="search_str"> &#x1F50D;&#xFE0E; </button>';
             }
           }
         } else {   // altri sottoconti

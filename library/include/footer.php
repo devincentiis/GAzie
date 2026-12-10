@@ -23,10 +23,7 @@
   Fifth Floor Boston, MA 02110-1335 USA Stati Uniti.
   --------------------------------------------------------------------------
  */
-
-if (!strstr($_SERVER["REQUEST_URI"], "login_admin") == "login_admin.php") {
-    $_SESSION['lastpage'] = $_SERVER["REQUEST_URI"];
-}
+$_SESSION['prev_uri'] = $script_uri;
 if (file_exists("../.." . $_SESSION['theme'] . "/footer.php")) {
     include "../.." . $_SESSION['theme'] . "/footer.php";
 } else {

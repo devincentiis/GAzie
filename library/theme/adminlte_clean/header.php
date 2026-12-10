@@ -5,24 +5,6 @@
 */
 require_once("../../library/theme/adminlte_clean/function.php");
 require_once("../root/theme_favorites.lib.php");
-// statistiche di utilizzo del menu (gaz_menu_usage): come nel tema lte, conta gli accessi alle pagine dei moduli
-if (isset($scriptname) && $scriptname != 'admin.php') {
-    $gzUsage = gaz_dbi_dyn_query("*", $gTables['menu_usage'], ' adminid="' . $admin_aziend["user_name"] . '" AND company_id="' . $admin_aziend['company_id'] . '" AND link="' . $mod_uri . '" ', ' adminid', 0, 1);
-    if (gaz_dbi_num_rows($gzUsage) == 0) {
-        $gzValue = [];
-        $gzValue['transl_ref'] = get_transl_referer($mod_uri);
-        $gzValue['adminid'] = $admin_aziend["user_name"];
-        $gzValue['company_id'] = $admin_aziend['company_id'];
-        $gzValue['link'] = $mod_uri;
-        $gzValue['click'] = 1;
-        $gzValue['color'] = pastelColors();
-        $gzValue['last_use'] = date('Y-m-d H:i:s');
-        gaz_dbi_table_insert('menu_usage', $gzValue);
-    } else {
-        $gzRow = gaz_dbi_fetch_array($gzUsage);
-        gaz_dbi_put_query($gTables['menu_usage'], ' adminid="' . $admin_aziend["user_name"] . '" AND company_id="' . $admin_aziend['company_id'] . '" AND link="' . $mod_uri . '"', 'click', $gzRow['click'] + 1);
-    }
-}
 // skin scelta dall'utente in "Aspetto dello stile"; se non valida si usa quella standard
 $skinFile = (!empty($admin_aziend['skin']) && preg_match('/^[a-z0-9_\-]+\.css$/', $admin_aziend['skin']) && file_exists(__DIR__ . '/skins/' . $admin_aziend['skin'])) ? $admin_aziend['skin'] : 'default.css';
 $userName = trim($admin_aziend['user_firstname'] . ' ' . $admin_aziend['user_lastname']);
@@ -40,6 +22,7 @@ $userName = trim($admin_aziend['user_firstname'] . ' ' . $admin_aziend['user_las
     ?>
     <link rel="icon" href="data:image/x-icon;base64,<?php echo base64_encode((string) @file_get_contents($gzFaviconPath)); ?>" type="image/x-icon">
     <link rel="stylesheet" href="../../js/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../../js/bootstrap/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../../library/theme/lte/font-awesome/css/font-awesome.min.css">
     <link rel="stylesheet" href="../../library/theme/lte/adminlte/dist/css/AdminLTE.css">
     <link rel="stylesheet" href="../../library/theme/adminlte_clean/style.css?v=<?php echo @filemtime(__DIR__ . '/style.css'); ?>">

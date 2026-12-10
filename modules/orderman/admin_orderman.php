@@ -179,7 +179,7 @@ if ((isset($_POST['Insert'])) || (isset($_POST['Update']))){ // se NON è il pri
       $excluded_movmag=0;
     }
 
-		$idlotrecip=$campsilos->getLotRecip($form['recip_stocc'],$form['codart'],intval($excluded_movmag) ); // è un array dove [0] è l'ID lotto e [1] è il numero lotto		
+		$idlotrecip=$campsilos->getLotRecip($form['recip_stocc'],$form['codart'],intval($excluded_movmag) ); // è un array dove [0] è l'ID lotto e [1] è il numero lotto
 		if ($form['cod_operazione'] == 5) {// se è una movimentazione interna SIAN M1
 			if (empty($idlotrecip[0])) {// se l'articolo non è presente nel recipiente
 				$warnmsg .= "20+";
@@ -360,7 +360,7 @@ if ((isset($_POST['Insert'])) || (isset($_POST['Update']))){ // se NON è il pri
                   $movimentiO0DaEscludere[] = intval($movEsclusoO0['id_mov']);
               }
           }
-		  
+
           // 1. Recupero i lotti presenti nel recipiente
           $contenutoO0 = $campsilos->getContentSil($recipienteO0,"",0,$movimentiO0DaEscludere);
           if (isset($contenutoO0['id_lotti']) && is_array($contenutoO0['id_lotti'])) {
@@ -849,6 +849,7 @@ if ((isset($_POST['Insert'])) || (isset($_POST['Update']))){ // se NON è il pri
                 }
                 $form['id_mov_sian_rif']=""; // il carico non deve avere il riferimento. E' solo lo scarico che si riferisce al carico
                 $id_mov_sian_rif=gaz_dbi_table_insert('camp_mov_sian', $form);
+                $cod_op_carico=$form['cod_operazione']; // PATCH varietà carico
                 $s7=""; // Si sta producendo olio
               } else {
                 $s7=1; // Non si produce olio cioè l'articolo finito non è olio
@@ -945,6 +946,11 @@ if ((isset($_POST['Insert'])) || (isset($_POST['Update']))){ // se NON è il pri
                   }
                 }
               }
+              // varietà carico: solo confezionamento (1) e confezionamento+etichettatura (2)
+              if (isset($cod_op_carico) && ($cod_op_carico==1 || $cod_op_carico==2) && $s7!=1 && !empty($id_mov_sian_rif) && !empty($form['varieta'])) {
+                gaz_dbi_query("UPDATE ".$gTables['camp_mov_sian']." SET varieta = '".addslashes($form['varieta'])."' WHERE id_mov_sian = ".intval($id_mov_sian_rif)." AND (varieta IS NULL OR varieta = '')");
+              }
+
               if ($comp_total_val>0){// se è valorizzato, aggiorno il prezzo del movimento di produzione sulla base del prezzo dei componenti su movmag altrimenti lascio il valore di getStockValue or di preacq precedentemente inserito
                 gaz_dbi_query("UPDATE " . $gTables['movmag'] . " SET prezzo = " . round($comp_total_val,5) . " WHERE id_mov = " . $prod_id_movmag);
               }
@@ -1130,7 +1136,7 @@ if ((isset($_POST['Insert'])) || (isset($_POST['Update']))){ // se NON è il pri
 	  while ($movEsclusoO0 = gaz_dbi_fetch_array($resEsclusiO0)) {
 		  $movimentiO0DaEscludere[] = intval($movEsclusoO0['id_mov']);
 	  }
-	}	
+	}
 
 	if (isset($result7)) {// se ci sono stati componenti carico i righi dei componenti
       $m = 0;$form['artcomp']=array();
@@ -1458,22 +1464,27 @@ if ($form['order_type'] <> "AGR") { // Se non è produzione agricola
 					  }
 					  $exc++;
 					}
-					
+
 					if(($key = array_search('0', $excluded_movmag)) !== false){
 						 unset($excluded_movmag[$key]);// tolgo eventuali id zero
 					}
 				}else{ // se non è update non escludo nulla
 					$excluded_movmag=0;
 				}
-
+		$n=0;
         while ($row = $rescompo->fetch_assoc()) { // creo gli input dei componenti visualizzandone anche disponibilità di magazzino
-          $nmix=$nc;$mix="";$passrecstoc="";$ko="";
+          $nmix=$nc;$mix="";$passrecstoc="";$ko="";$n++;
           // O0: tutti i componenti provengono dal recipiente selezionato
           if ($form['cod_operazione'] === 'O0') {
               $form['recip_stocc_comp'][$nc] = $form['recip_stocc'];
           }
           if ($form['quantip'] > 0) {
-            ?><div class="container-fluid" style="border: 1px solid green;"><?php
+            ?>
+		<div style="position:relative; border:1px solid #198754; padding:15px; margin-top:15px;">
+  <span class="badge" style="position:absolute; top:-10px; left:10px; background:#fff; color:#337ab7; border:1px solid #337ab7;">
+    <?php echo $n; ?>
+  </span>
+			<?php
 
             if ($row['SIAN']==1 & isset($form['recip_stocc_comp'][$nc]) && strlen($form['recip_stocc_comp'][$nc])>0){// se c'è un recipiente di stoccaggio del componente
               // il contenuto potrebbe essere una miscela di articoli diversi con lotti e/o senza lotti
@@ -1494,6 +1505,8 @@ if ($form['order_type'] <> "AGR") { // Se non è produzione agricola
                     <?php
                   } else {
                     ?><div class="col-sm-1" style="background-color:red; float:right;"> KO</div>
+					<div class="col-sm-3 "  style="background-color:lightcyan;"><?php echo $row['unimis']," ","Necessari: ", number_format(str_replace(",","",$row['quantita_artico_base']),5,",","."); ?>
+                    </div>
                     <input type="hidden" name="quanti_comp<?php echo $nc; ?>" value="ERRORE"> <!-- quantità 	insufficiente componente, ERRORE -->
                     <?php
                     $ko="KO";$submit="NO";
@@ -2022,7 +2035,7 @@ if ($form['order_type'] <> "AGR") { // Se non è produzione agricola
 
 					echo '</ul></div></div></div>';
 				}
-				
+
 				if ($form['cod_operazione']==5){ ?>
 					<div class="row">
 					<label for="camp_recip_stocc" class="col-sm-6"><?php echo "Recipiente stoccaggio destinazione"; ?></label>

@@ -121,13 +121,11 @@ if ($admin_aziend['Abilit'] >= 8) {
         <p>Cliente:</p>
         <p class="ui-state-highlight" id="id_customer_descri"></p>
 	</div>
-    <script src="../../library/theme/lte/plugins/datatables/jquery.dataTables.min.js"></script>
-    <script src="../../library/theme/lte/plugins/datatables/dataTables.bootstrap.min.js"></script>
     <script>
 	$(function () {
 		$("#clienti").DataTable({
             "oLanguage": {
-                "sUrl": "../../library/theme/lte/plugins/datatables/Italian.json"
+                "sUrl": "../../js/datatables_bs3/Italian.json"
             },
             "lengthMenu": [[5, 10, 20, 50, -1], [5, 10, 20, 50, "Tutti"]],
             "iDisplayLength": 5,

@@ -23,14 +23,9 @@
   --------------------------------------------------------------------------
  */
 require("../../modules/root/lang.".$admin_aziend['lang'].".php");
-
 ?>
 </div>
 </section>
-<?php
-// se viene visualizzata una pagina specifica non visualizzare il footer
-$url = basename($_SERVER['REQUEST_URI'], '?' . $_SERVER['QUERY_STRING']);
-?>
     <footer class="main-footer">
       <div class="col-lg-2 col-md-12">
         Version <?php echo GAZIE_VERSION; ?>

@@ -118,22 +118,37 @@ $(function() {
 
 });
 function getorders(artico) {
-	$("#idartico").append("articolo: "+artico);
-  $("#dialog_orders").attr("title","Ordini da clienti aperti");
+	$("#idartico").append("articolo: " + artico);
+	$("#dialog_orders").attr("title", "Ordini da clienti aperti");
 	$.get("ajax_request.php?opt=orders",
 		{term: artico},
 		function (data) {
-			var j=0;
-				$.each(data, function(i, value) {
+			var j = 0;
+			$.each(data, function(i, value) {
 				j++;
-				$(".list_orders").append("<tr><td><a>"+value.descri+"</a>&nbsp; </td><td align='right'>&nbsp;  <button> Ordine n."+ value.numdoc +" del "+ value.datemi + " </button></td></tr>");
-				$(".list_orders").click(function () {
-					window.open('../vendit/admin_broven.php?Update&id_tes='+ value.id_tes);
+				var ordinata = parseFloat(value.quantiord) || 0;
+				var evasa    = parseFloat(value.sum) || 0;
+				var residuo  = ordinata - evasa;
+
+				var $row = $("<tr style='cursor:pointer'>" +
+					"<td><a>" + value.descri + "</a>&nbsp;</td>" +
+					"<td align='right'>&nbsp;<button> Ordine n." + value.numdoc +
+						" del " + value.datemi + " </button></td>" +
+					"<td align='right'>&nbsp;Ordinata: <b>" + ordinata + "</b></td>" +
+					"<td align='right'>&nbsp;Evasa: " + evasa + "</td>" +
+					"<td align='right'>&nbsp;Residua: <b>" + residuo + "</b></td>" +
+					"</tr>");
+
+				// il click va legato alla singola riga, non a .list_orders
+				$row.on("click", function () {
+					window.open('../vendit/admin_broven.php?Update&id_tes=' + value.id_tes);
 				});
-				});
-				if (j==0){
-					$(".list_orders").append('<tr><td class="bg-danger">********* Non ci sono ordini *********</td></tr>');
-				}
+
+				$(".list_orders").append($row);
+			});
+			if (j == 0) {
+				$(".list_orders").append('<tr><td class="bg-danger">********* Non ci sono ordini *********</td></tr>');
+			}
 		}, "json"
 	);
 	$( function() {

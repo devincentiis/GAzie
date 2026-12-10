@@ -90,13 +90,11 @@ $keyRowFoundCli=$i.'_'.$understock[$i]['codice'];
 ?>
   </div>
 </div>
-<script src="../../library/theme/lte/plugins/datatables/jquery.dataTables.min.js"></script>
-<script src="../../library/theme/lte/plugins/datatables/dataTables.bootstrap.min.js"></script>
 <script>
 $(function () {
   $("#understock").DataTable({
     "oLanguage": {
-      "sUrl": "../../library/theme/lte/plugins/datatables/Italian.json"
+      "sUrl": "../../js/datatables_bs3/Italian.json"
     },
     "lengthMenu": [[5, 10, 20, 50, -1], [5, 10, 20, 50, "Tutti"]],
     "iDisplayLength": 10,

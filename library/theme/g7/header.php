@@ -10,15 +10,15 @@ if ( isset($maintenance) && $maintenance!=FALSE && $maintenance!=$_SESSION['user
 ?>
 <!DOCTYPE html>
 <html lang="en">
-    <head>
+  <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <meta http-equiv="content-language" content="en, it, es">
-		<meta name="mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="author" content="Antonio de Vincentiis https://www.devincentiis.it">
-		<meta name="apple-mobile-web-app-capable" content="yes">
-		<meta name="apple-mobile-web-app-title" content="<?php echo $admin_aziend['ragso1'];?>">
-		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="<?php echo $admin_aziend['ragso1'];?>">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 		<?php
 if (file_exists(DATA_DIR.'files/'.$admin_aziend['codice'].'/favicon.ico')) { // usa l'icona aziendale
     $ico=base64_encode(@file_get_contents( DATA_DIR . 'files/' . $admin_aziend['codice'] . '/favicon.ico' ));
@@ -31,15 +31,16 @@ if (file_exists(DATA_DIR.'files/'.$admin_aziend['codice'].'/favicon.ico')) { // 
 }
 		?>
     <link rel="icon" href="data:image/x-icon;base64,<?php echo $ico; ?>"  type="image/x-icon" />
-		<link rel="icon" sizes="114x114" href="data:image/x-icon;base64,<?php echo $ico114; ?>"  type="image/x-icon" />
-		<link rel="apple-touch-icon" href="data:image/x-icon;base64,<?php echo $ico114; ?>"  type="image/x-icon">
-		<link rel="apple-touch-startup-image" href="data:image/x-icon;base64,<?php echo $ico114; ?>"  type="image/x-icon">
-		<link rel="apple-touch-icon-precomposed" sizes="114x114" href="data:image/x-icon;base64,<?php echo $ico114; ?>"  type="image/x-icon" />
-    <link href="../../js/bootstrap/3.4.1/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="icon" sizes="114x114" href="data:image/x-icon;base64,<?php echo $ico114; ?>"  type="image/x-icon" />
+    <link rel="apple-touch-icon" href="data:image/x-icon;base64,<?php echo $ico114; ?>"  type="image/x-icon">
+    <link rel="apple-touch-startup-image" href="data:image/x-icon;base64,<?php echo $ico114; ?>"  type="image/x-icon">
+    <link rel="apple-touch-icon-precomposed" sizes="114x114" href="data:image/x-icon;base64,<?php echo $ico114; ?>"  type="image/x-icon" />
+    <link rel="stylesheet" href="../../js/bootstrap/3.4.1/css/bootstrap.min.css">
+    <link rel="stylesheet" href="../../js/bootstrap/bootstrap-icons/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../../<?php echo(STATIC_VERSION);?>library/theme/g7/smartmenus-master/global_search.css">
     <link rel="stylesheet" href="../../<?php echo(STATIC_VERSION);?>library/theme/lte/font-awesome/css/font-awesome.min.css">
-    <link href="../../<?php echo(STATIC_VERSION);?>js/jquery.ui/jquery-ui.css" rel="stylesheet">
-    <link href="../../<?php echo(STATIC_VERSION);?>library/theme/g7/smartmenus-master/bootstrap/jquery.smartmenus.bootstrap.css" rel="stylesheet" />
+    <link rel="stylesheet" href="../../<?php echo(STATIC_VERSION);?>js/jquery.ui/jquery-ui.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../<?php echo(STATIC_VERSION);?>library/theme/g7/smartmenus-master/bootstrap/jquery.smartmenus.bootstrap.css">
     <script src="../../js/jquery/jquery-3.8.0.min.js"></script>
     <?php
     // carico il css strutturale grandezza font, posizione, ecc
@@ -154,25 +155,6 @@ if (file_exists(DATA_DIR.'files/'.$admin_aziend['codice'].'/favicon.ico')) { // 
                         }
                     }
                 }
-            }
-        }
-
-//aggiornamento automatico della tabella gaz_menu_usage
-        if ( isset($scriptname) && isset($prev_script) && $scriptname != $prev_script && $scriptname != 'admin.php') { // aggiorno le statistiche solo in caso di cambio script
-            $result = @gaz_dbi_dyn_query("*", $gTables['menu_usage'], ' adminid="' . $admin_aziend["user_name"] . '" AND company_id="' . $admin_aziend['company_id'] . '" AND link="' . $mod_uri . '" ', ' adminid', 0, 1);
-            $value = array();
-            if (gaz_dbi_num_rows($result) == 0) {
-                $value['transl_ref'] = get_transl_referer($mod_uri);
-                $value['adminid'] = @$admin_aziend["user_name"];
-                $value['company_id'] = @$admin_aziend['company_id'];
-                $value['link'] = $mod_uri;
-                $value['click'] = 1;
-                $value['color'] = pastelColors();
-                $value['last_use'] = date('Y-m-d H:i:s');
-                gaz_dbi_table_insert('menu_usage', $value);
-            } else {
-                $usage = gaz_dbi_fetch_array($result);
-                gaz_dbi_put_query($gTables['menu_usage'], ' adminid="' . $admin_aziend["user_name"] . '" AND company_id="' . $admin_aziend['company_id'] . '" AND link="' . $mod_uri . '"', 'click', $usage['click'] + 1);
             }
         }
 

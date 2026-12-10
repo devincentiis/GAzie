@@ -384,7 +384,7 @@ if ($nessun_invio==0){// le schedine sono da inviare
 
    // Verifica se Dettaglio è presente e contiene almeno 1 elemento
 if (!empty($dettaglio)) {
-    echo "<br>\n🔍 Esiti del test:\n";
+    echo "<br>\n&#x1F50D;&#xFE0E; Esiti del test:\n";
 
     // Se è un singolo oggetto, trasformalo in array
     $esiti = is_array($dettaglio->EsitoOperazioneServizio)

@@ -66,10 +66,15 @@ if (is_array($data)) {
 
 $folderMissing = controllaEsistenzaCartelle();
 
-
 require("../../library/include/header.php");
-
 $script_transl = HeadMain();
+if ( str_contains($_SESSION['theme'],'bs5')) { // se il tema si appoggia a bootstrap 5
+  echo '<script src="../../js/datatables_bs5/datatables.min.js"></script>';
+} else {
+echo '<script src="../../js/datatables_bs3/jquery.dataTables.min.js"></script>
+      <script src="../../js/datatables_bs3/dataTables.bootstrap.min.js"></script>';
+}
+
 ?>
 <style>
 #sortable div:hover {

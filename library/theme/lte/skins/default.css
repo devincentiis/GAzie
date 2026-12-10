@@ -249,8 +249,8 @@ input[id^="search_"].ui-autocomplete-input::placeholder {
 .control-sidebar-dark, .control-sidebar-dark .control-sidebar-menu > li > a .menu-info > p {
 	color: #9d5305;
 }
-.content-header > .breadcrumb {
-	background-color: #b7b9b9;
+.content-header > div > .breadcrumb {
+	background-color: #fff9;
 }
 .tab-content{
   background-color:#fff;
