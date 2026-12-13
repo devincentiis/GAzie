@@ -482,20 +482,115 @@ function executeModulesUpdate(){// Antonio Germani 12/07/2022 - funzione per ese
 <!DOCTYPE html>
 <html>
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <meta name="author" content="Antonio De Vincentiis https://www.devincentiis.it">
-    <link rel="stylesheet" type="text/css" href="../../library/theme/g7/scheletons/default.css">
-    <link rel="shortcut icon" href="../library/images/favicon.ico">
-    <title><?php echo $msg['title'];?></title>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="author" content="Antonio De Vincentiis https://www.devincentiis.it">
+  <link rel="stylesheet" href="../../library/theme/lte/scheletons/default.css">
+  <link rel="stylesheet" href="../../js/bootstrap/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="shortcut icon" href="../../library/images/favicon.ico">
+  <title><?php echo $msg['title'];?></title>
+	<script src="../../js/jquery/jquery-3.8.0.min.js"></script>
+  <script>
+  $(function() {
+    $('#okbtn').click(function() {
+      $('#loader').toggle();
+      $('#dialog_pan').toggle();
+    });
+  });
+  </script>
+  <style>
+  .btn-db-wrapper {
+    position: relative;
+    display: inline-block;
+  }
+
+  /* Icona Bootstrap posizionata sopra il bottone */
+  .btn-db-wrapper::before {
+    content: "\F8C4"; /*codice unicode bootstrap database icon */
+    font-family: "bootstrap-icons";
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #000;
+    font-size: 18px;
+    pointer-events: none; /* Permette al clic di passare attraverso l'icona */
+    z-index: 1;
+  }
+
+  .btn-install-db {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 14px 28px 14px 48px; /* Spazio a sinistra per l'icona */
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #000;
+    background: linear-gradient(135deg, #ffba0a 0%, #ffcf48 100%);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .btn-db-wrapper:hover .btn-install-db {
+    background: linear-gradient(135deg, #ffcf48 0%, #ffba0a 100%);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+  }
+
+  /* Centra lo spinner nella pagina */
+  body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #f4f4f9;
+      font-family: Arial, sans-serif;
+      flex-direction: column;
+  }
+
+  /* Contenitore per lo spinner e il testo */
+  .loader-container {
+      text-align: center;
+  }
+
+  /* Struttura dello Spinner */
+  .spinner {
+      width: 70px;
+      height: 70px;
+      border: 12px solid #e0e0e0; /* Colore dell'anello di sfondo */
+      border-top: 12px solid #555; /* Colore della parte che gira  */
+      border-radius: 50%; /* Rende il quadrato un cerchio */
+      animation: spin 1s linear infinite; /* Applica l'animazione */
+      margin: 0 auto 15px auto;
+  }
+
+  /* Definizione del movimento di rotazione */
+  @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+  }
+
+  /* Stile del testo di attesa */
+  .loading-text {
+      color: #555;
+      font-size: 18px;
+      font-weight: bold;
+  }
+	</style>
 </head>
 <body>
-    <br /><br /><br />
     <form method="POST">
-    <input type="hidden" value="<?php echo $form['hidden_req'];?>"      name="hidden_req">
+    <input type="hidden" value="<?php echo $form['hidden_req'];?>" name="hidden_req">
     <input type="hidden" value="<?php echo $form['install_upgrade'];?>" name="install_upgrade">
-    <input type="hidden" value="<?php echo $form['lang'];?>"            name="lang">
-    <input type="hidden" value="<?php echo $table_prefix; ?>"           name="tp">
-    <table align="center">
+    <input type="hidden" value="<?php echo $form['lang'];?>" name="lang">
+    <input type="hidden" value="<?php echo $table_prefix; ?>" name="tp">
+    <div id="loader" class="loader-container" style="display:none">
+      <div class="spinner"></div>
+      <div class="loading-text">Wait...</div>
+    </div>
+    <table align="center" id="dialog_pan">
     <tbody>
         <tr>
             <td align="center"><img src="../../library/images/logo_180x180.png">
@@ -523,7 +618,7 @@ function executeModulesUpdate(){// Antonio Germani 12/07/2022 - funzione per ese
         </td>
         </tr>
         <tr>
-            <td colspan="3" class="FacetDataTD" align="center">
+            <td colspan="3" align="center">
             <strong><?php echo $msg['gi_'.$form['install_upgrade']].' GAzie '.GAZIE_VERSION ?></strong>
                 <?php
                 if ($form['install_upgrade']=='upgrade') {
@@ -534,15 +629,15 @@ function executeModulesUpdate(){// Antonio Germani 12/07/2022 - funzione per ese
             </td>
         </tr>
         <tr>
-            <td colspan="3" class="FacetDataTD" align="center">
+            <td colspan="3" align="center">
             <?php
             if (count($err)==0) {
-               echo '<input name="'.$form['install_upgrade'].'" type="submit" value="'.strtoupper($msg[$form['install_upgrade']]).'!">';
+               echo '<span class="btn-db-wrapper"><input id="okbtn" name="'.$form['install_upgrade'].'" type="submit" value="'.strtoupper($msg[$form['install_upgrade']]).'" class="btn-install-db"></span>';
             } else {
                foreach ($err as $v){
                   echo $v." <br>";
                   if ($v=='is_align'){
-                     echo '<input  onClick="location.href=\'../../modules/root/admin.php\'" name="'.$form['install_upgrade'].'" type="button" value="'.$msg['gi_is_align'].'">';
+                     echo '<span class="btn-db-wrapper"><input  onClick="location.href=\'../../modules/root/admin.php\'" name="'.$form['install_upgrade'].'" type="button" value="'.$msg['gi_is_align'].'" class="btn-install-db"></span>';
                      echo "\n <br />".$msg['gi_usr_psw']." <br />";
                   } else {
                      echo '<span class=\"btn btn-xs btn-default\"><i class=\"glyphicon glyphicon-remove\"></i></span><br /> ';

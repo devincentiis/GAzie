@@ -28,9 +28,7 @@ $admin_aziend=checkAdmin();
 <div class="panel panel-info">
   <div>
     <h3>
-      <div class="text-center">
-        <img src="../lims/lims.png"/>
-      </div>
+      <div class="text-center"><img src="../lims/lims.svg"/></div>
       <ul>
         <li>Il modulo <b>LIMS</b> è sviluppato in base alle specifiche necessità dei laboratori. </li>
         <li>Possono essere realizzati collegamenti ad-hoc con gli strumenti di analisi ed i loro software di gestione, i dispositivi di campionamento, la sensoristica.</li>

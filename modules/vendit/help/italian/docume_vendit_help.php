@@ -1,5 +1,5 @@
 <div class="panel panel-default panel-body panel-help">
-	<h3>Men&ugrave; Vendite</h3>
+	<h3><img src="../vendit/vendit.svg" height="80" /> Men&ugrave; Vendite</h3>
 	<p>Qui si raccolgono le funzioni relative alla gestione delle vendite, la quale va a integrarsi con la contabilit&agrave; generale e la contabilità di magazzino.</p>
 	<p>Per accedere agli elenchi dei corrispettivi, delle fatture, dei documenti di trasporto, dei preventivi, degli ordini, degli effetti, dei clienti, dei contratti e degli agenti, basta selezionare la voce principale relativa: <strong>Corrispettivi</strong>, <strong>Fatture</strong>, <strong>D.d.t.</strong>, <strong>Preventivi</strong>, <strong>Ordini</strong>, <strong>Effetti</strong>, <strong>Clienti</strong>, <strong>Contratti</strong>, <strong>Agenti</strong>, tralasciando le voci di men&ugrave; ulteriori che appaiono mentre il puntatore del mouse vi si sposta sopra.</p>
 </div>
@@ -62,14 +62,14 @@
 		emesso un preventivo non comporta automatismi nei confronti del
 		resto della gestione delle vendite.</p>
 	</div>
-	
+
 	<div id="Ddt" class="tab-pane fade in">
 		<p class="help-text">Da qui &egrave; possibile gestire i documenti di trasporto (DDT).
 		Per inserire un nuovo documento si deve scegliere la voce
 		<strong>Emetti D.d.t.</strong>, mentre per accedere ai documenti già
 		inseriti in precedenza, si deve selezionare la voce principale di
 		questo men&ugrave;.</p>
-	
+
 		<p class="help-text">La maschera di emissione di un DDT &egrave; praticamente uguale
 		a quella di una fattura immediata accompagnatoria.</p>
 
@@ -79,7 +79,7 @@
 		documento di trasporto di vendita</a><br></p>
 	</div>
 
-	<div id="Ordini" class="tab-pane fade in">	
+	<div id="Ordini" class="tab-pane fade in">
 	    <p class="help-text">Da qui &egrave; possibile recepire gli ordini effettuati dai
 		clienti, emettendo contestualmente delle conferme d'ordine,
 		attraverso una maschera di inserimento equivalente a quella di una
@@ -99,13 +99,13 @@
 		- <a target="_blank" title="guarda il video"
 		href="https://www.youtube.com/watch?v=xR39uw1_-Yk">evasione di un ordine</a></p>
 	</div>
-	
+
 	<div id="Effetti" class="tab-pane fade in">
 		<p class="help-text">Da qui &egrave; possibile gestire gli effetti attivi da emettere
 		a seguito di fatture di vendita che li prevedono in base al tipo di
 		pagamento. Pertanto, generalmente gli effetti attivi vengono
 		generati dalla procedura, per le fatture ancora da regolare.</p>
-	
+
 		<p class="help-text">Per emettere manualmente un nuovo effetto attivo si pu&ograve;
 		scegliere la voce <strong>Emetti effetto</strong>; per generare
 		automaticamente gli effetti derivanti dai tipi di pagamento
@@ -119,11 +119,11 @@
 		<strong>Contabilizza effetti</strong>. Per visualizzare
 		invece l'elenco degli effetti disponibili, occorre
 		selezionare la voce principale.</p>
-	
+
 		<p class="help-text">Va osservato che la contabilizzazione degli effetti pu&ograve;
 		avvenire solo per quelli che sono stati indicati in una distinta
 		effetti o in file RiBa.</p>
-	
+
 		<p class="help-text">Esempi:<br>
 		- <a target="_blank" title="guarda il video"
 		href="https://www.youtube.com/watch?v=S0Iqgfh9mZs">generazione degli
@@ -135,7 +135,7 @@
 		href="https://www.youtube.com/watch?v=tdyRsQlv9s4">contabilizzazione
 		effetti</a></p>
 	</div>
-	
+
 	<div id="Clienti" class="tab-pane fade in">
 	    <p>Da qui &egrave; possibile accedere alle anagrafiche dei clienti ed
 		eventualmente gestire delle ricevute di pagamento, quando si
@@ -152,7 +152,7 @@
 		ricevuta. L'elenco delle ricevute emesse si ottiene
 		dalla voce <strong>Ricevute di pagamento</strong>.</p>
 	</div>
-	
+
 	<div id="Contratti" class="tab-pane fade in">
 		<p>Da qui &egrave; possibile gestire dei contratti per la fornitura
 		di servizi, a cui fanno seguito delle fatture o delle ricevute di
@@ -164,7 +164,7 @@
 		si ottiene la generazione delle ricevute o delle fatture relative
 		alle scadenze previste dai contratti.</p>
 	</div>
-	
+
 	<div id="Agenti" class="tab-pane fade in">
 		<p>Da qui &egrave; possibile accedere all'elenco degli agenti di
 		vendita: attraverso la voce principale si ottiene effettivamente

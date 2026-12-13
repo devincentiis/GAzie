@@ -87,13 +87,14 @@ if (isset($_POST['Insert']) || isset($_POST['Update'])) {   //se non e' il primo
           exit;
     }
 } elseif (!isset($_POST['Insert'])) { //se e' il primo accesso per INSERT
-    $form['ritorno']=$_SERVER['HTTP_REFERER'];
-    $form['codice'] = 0;
-    $form['descri'] = '';
-    $form['ceedar'] = '';
-    $form['ceeave'] = '';
-    $form['paymov'] = '';
-    $form['annota'] = '';
+  $form['ritorno']=$_SERVER['HTTP_REFERER'];
+  $form['codice'] = 0;
+  $form['descri'] = '';
+  $form['ceedar'] = '';
+  $form['ceeave'] = '';
+  $form['paymov'] = '';
+  $form['annota'] = '';
+  $form['status'] = '';
 }
 
 require("../../library/include/header.php");

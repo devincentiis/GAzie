@@ -27,22 +27,6 @@ function get_rref_type($value) {
     if ( stristr($value, "accounting_") ) return "fa-suitcase";
 }
 
-function pulisci_rref_name($value) {
-    $value = str_replace("Gestione dei", "", $value);
-    $value = str_replace("Gestione degli", "", $value);
-    $value = str_replace("Gestione", "", $value);
-    $value = str_replace("Emissione di", "", $value);
-    $value = str_replace("Emissione", "", $value);
-    $value = str_replace("Visualizzazione e", "", $value);
-    $value = str_replace("Visualizzazione", "", $value);
-    $value = str_replace("Lista dei", "", $value);
-    $value = str_replace("Selezione e", "", $value);
-    $value = str_replace("Genera i", "", $value);
-    //$value = ucfirst($value);
-    return substr( $value, 0, 28);
-}
-
-
 // voci del menu in formato AdminLTE (treeview): restituisce il markup <li> dei figli
 function gzMenuItems($array) {
   global $admin_aziend;
@@ -441,46 +425,3 @@ function HeadMain($idScript = '', $jsArray = '', $alternative_transl = false, $c
         }
         return array_merge($strCommon + $translated_script, $gzTextOverride);
 }
-
-// codice di traduzione di una pagina del menu (es. vendit-m2-2), per le statistiche di utilizzo
-function get_transl_referer($rlink) {
-    global $gTables;
-    $clink = explode('/', $rlink);
-    $n1 = gaz_dbi_get_row($gTables['module'], 'link', end($clink));
-    if ($n1) {
-        include "../../modules/" . $clink[1] . "/menu.italian.php";
-        return $clink[1] . '-m1-' . $n1['id'];
-    }
-    $n2 = gaz_dbi_get_row($gTables['menu_module'], 'link', end($clink));
-    if ($n2) {
-        include "../../modules/" . $clink[1] . "/menu.italian.php";
-        return $clink[1] . '-m2-' . $n2['translate_key'];
-    }
-    $n3 = gaz_dbi_get_row($gTables['menu_script'], 'link', end($clink));
-    if ($n3) {
-        include "../../modules/" . $clink[1] . "/menu.italian.php";
-        return $clink[1] . '-m3-' . $n3['translate_key'];
-    }
-    // non è nel menu: provo sui file di traduzione dello script
-    include "../../modules/" . $clink[1] . "/lang.italian.php";
-    $n_scr = explode('?', end($clink));
-    if (isset($mymodtransl[$n_scr[0]])) {
-        if (isset($mymodtransl[$n_scr[0]]['title'])) {
-            return $clink[1] . '-sc-' . $n_scr[0] . '-title';
-        } elseif (isset($mymodtransl[$n_scr[0]][0])) {
-            return $clink[1] . '-sc-' . $n_scr[0] . '-0';
-        }
-        return $clink[1] . '-none-script';
-    }
-    return $clink[1] . '-none-script_menu';
-}
-
-// colore pastello casuale per la voce nelle statistiche di utilizzo
-function pastelColors() {
-    $r = dechex(round(((float) rand() / (float) getrandmax()) * 127) + 127);
-    $g = dechex(round(((float) rand() / (float) getrandmax()) * 127) + 127);
-    $b = dechex(round(((float) rand() / (float) getrandmax()) * 127) + 127);
-    return $r . $g . $b;
-}
-
-

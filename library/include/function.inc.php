@@ -655,53 +655,52 @@ class Anagrafica {
 //================================================================================
 class SelectBox {
   public $selected;
-    var $name;
+  var $name;
 
-    // assegno subito il nome della select box
-    function __construct($name) {
-        $this->name = $name;
+  // assegno subito il nome della select box
+  function __construct($name) {
+      $this->name = $name;
+  }
+
+  function setSelected($selected) {
+      $this->selected = $selected;
+  }
+
+  function addSelected($selected) {
+      $this->setSelected($selected);
+  }
+
+  function _output($query, $index1, $empty = false, $bridge = '', $index2 = '', $key = 'codice', $refresh = '', $class = false) {
+    if (!empty($refresh)) {
+      $refresh = "onchange=\"this.form.hidden_req.value='$refresh'; this.form.submit();\"";
     }
-
-    function setSelected($selected) {
-        $this->selected = $selected;
+    $cl = 'FacetSelect';
+    if ($class) {
+      $cl = $class;
     }
-
-    function addSelected($selected) {
-        $this->setSelected($selected);
+    echo "\t <select id=\"$this->name\" name=\"$this->name\" class=\"$cl\" $refresh >\n";
+    if ($empty) {
+      echo "\t\t <option value=\"\"></option>\n";
     }
-
-    function _output($query, $index1, $empty = false, $bridge = '', $index2 = '', $key = 'codice', $refresh = '', $class = false) {
-        if (!empty($refresh)) {
-            $refresh = "onchange=\"this.form.hidden_req.value='$refresh'; this.form.submit();\"";
+    $result = gaz_dbi_query($query);
+    while ($a_row = gaz_dbi_fetch_array($result)) {
+      if (isset($a_row[$index1])){
+        $selected = "";
+        if ($a_row[$key] == $this->selected) {
+          $selected = "selected";
         }
-        $cl = 'FacetSelect';
-        if ($class) {
-            $cl = $class;
+        echo "\t\t <option value=\"" . $a_row[$key] . "\" $selected >";
+        if (empty($index2)) {
+          if ( strpos( $query, 'banapp' )) echo sprintf("%'.05d\n", $a_row["codabi"])." ".sprintf("%'.05d\n", $a_row["codcab"])."  ";
+          echo substr(str_replace(['<', '>'], '',$a_row[$index1]), 0, 43) . "</option>\n";
+        } else {
+          if ( strpos( $query, 'banapp' )) echo sprintf("%'.05d\n", $a_row["codabi"])." ".sprintf("%'.05d\n", $a_row["codcab"])."  ";
+          echo substr(str_replace(['<', '>'], '',$a_row[$index1]), 0, 38) . $bridge . substr($a_row[$index2], 0, 35) . "</option>\n";
         }
-        echo "\t <select id=\"$this->name\" name=\"$this->name\" class=\"$cl\" $refresh >\n";
-        if ($empty) {
-            echo "\t\t <option value=\"\"></option>\n";
-        }
-        $result = gaz_dbi_query($query);
-        while ($a_row = gaz_dbi_fetch_array($result)) {
-          if (isset($a_row[$index1])){
-            $selected = "";
-            if ($a_row[$key] == $this->selected) {
-                $selected = "selected";
-            }
-            echo "\t\t <option value=\"" . $a_row[$key] . "\" $selected >";
-            if (empty($index2)) {
-                if ( strpos( $query, 'banapp' )) echo sprintf("%'.05d\n", $a_row["codabi"])." ".sprintf("%'.05d\n", $a_row["codcab"])."  ";
-                echo substr($a_row[$index1], 0, 43) . "</option>\n";
-            } else {
-                if ( strpos( $query, 'banapp' )) echo sprintf("%'.05d\n", $a_row["codabi"])." ".sprintf("%'.05d\n", $a_row["codcab"])."  ";
-                echo substr($a_row[$index1], 0, 38) . $bridge . substr($a_row[$index2], 0, 35) . "</option>\n";
-            }
-          }
-        }
-        echo "\t </select>\n";
+      }
     }
-
+    echo "\t </select>\n";
+  }
 }
 
 // classe per la generazione di select box dei clienti e fornitori (partner commerciali)
@@ -1933,7 +1932,7 @@ class GAzieForm {
             if ($addOption['value'] == $val) {
                 $acc .= " selected ";
             }
-            $acc .= ">" . $addOption['descri'] . "</option>\n";
+            $acc .= ">" . str_replace(['<', '>'], '',$addOption['descri']) . "</option>\n";
         }
         $acc .= "\t </select>\n";
 		if ($echo){

@@ -29,7 +29,7 @@ $admin_aziend=checkAdmin();
   <div>
     <h3>
       <div class="text-center">
-        <img src="../fourzero/fourzero.png"/>
+        <img src="../fourzero/fourzero.svg" height="80"/>
       </div>
       <ul>
         <li>Il modulo <b>Industria 4.0</b> è sviluppato in base alle specifiche necessità delle aziende. </li>

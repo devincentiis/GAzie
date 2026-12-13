@@ -39,7 +39,7 @@ $admin_aziend=checkAdmin();
   <div>
     <h3>
       <div class="text-center">
-        <img src="../hospital/hospital.png"/>
+        <img src="../hospital/hospital.svg" height="80"/>
       </div>
       <ul>
         <li>Il modulo <b>HOSPITAL</b> oltre che una base per implementare tutte le funzioni di una struttura sanitaria vuole essere un esempio di utilizzo della chiave <small><b>$_SESSION['aeskey']</b></small> per la conservazione dei dati sensibili. Attraverso la preventiva criptazione prima della conservazione sulle tabelle del database delle anagrafiche dei pazienti/ospiti e sui files dei documenti operativi provenienti dall'esterno. Il modulo si prefigge l'obiettivo di prevenire i data breach anche in caso di violazione del database e/o del filesystem, infatti i files conservati dopo l'upload ed il dump del DB sono illeggibili senza la citata chiave. Inoltre anche i documenti in uscita emessi dal modulo, ossia le lettere di ammissioni, dimissioni, cartelle cliniche, referti, ecc saranno tutti file pdf protetti da password OTP, pertanto due documenti identici se generati in tempi diversi avranno OTP diversi. Gli sviluppatori che vogliono approfondire i metodi posso vedere le funzioni presenti sul file lib.data.php. L'utilizzo della chiave <small><b>$_SESSION['aeskey']</b></small>  lo si può estendere anche in caso di sviluppo di un sistema interoperabile come lo standard HL7 CDA 2 (basato su XML).</li>

@@ -120,7 +120,10 @@ $strScript = array("admin.php" =>
     'add_item'=>"Aggiungi",
     'upd_item'=>"Modifica",
     'del_item'=>"Elimina",
-    'mov_item'=>"Sposta",
+    'mov_item'=>"Sposta"
+  ),
+  "theme_favorites_manage.php" =>
+  array("title" => "Gestione dei preferiti"
   )
 );
 

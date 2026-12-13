@@ -27,5 +27,4 @@ require("../../library/include/datlib.inc.php");
 
 $admin_aziend=checkAdmin();
 ?>
-<div class="help">
-</div>
+<div class="help text-center"><img src="../humres/humres.svg" height="80" /> </div>

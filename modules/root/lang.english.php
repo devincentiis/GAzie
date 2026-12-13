@@ -118,6 +118,9 @@ $strScript = array("admin.php" =>
       'upd_item'=>"Update item",
       'del_item'=>"Delete item",
       'mov_item'=>"Move item"
+    ),
+    "theme_favorites_manage.php" =>
+    array("title" => "Favorites manage"
     )
   );
   $errors = array(

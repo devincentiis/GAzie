@@ -506,34 +506,39 @@ if ($rslen < 18) {
                                       $res_last = gaz_dbi_dyn_query("*", $gTables['menu_usage'], " company_id='".$admin_aziend['company_id']."' AND adminid='".$admin_aziend["user_name"]."'","last_use DESC, click DESC",0,6);
                                       if (gaz_dbi_num_rows($res_last) > 0) {
                                         while ($rl = gaz_dbi_fetch_array($res_last)) {
-                                          $rlref = explode('-', $rl['transl_ref']);
-                                          switch ($rlref[1]) {
-                                            case 'm1':
-                                              require '../' . $rlref[0] . '/menu.' . $admin_aziend['lang'] . '.php';
-                                              $rlref_name = $transl[$rlref[0]]['title'];
-                                              break;
-                                            case 'm2':
-                                              require '../' . $rlref[0] . '/menu.' . $admin_aziend['lang'] . '.php';
-                                              $rlref_name = $transl[$rlref[0]]['m2'][$rlref[2]][0];
-                                              break;
-                                            case 'm3':
-                                              require '../' . $rlref[0] . '/menu.' . $admin_aziend['lang'] . '.php';
-                                              $rlref_name = $transl[$rlref[0]]['m3'][$rlref[2]][0];
-                                              break;
-                                            case 'sc':
-                                              require '../' . $rlref[0] . '/lang.' . $admin_aziend['lang'] . '.php';
-                                              $rlref_name = $strScript[$rlref[2]][$rlref[3]];
-                                              break;
-                                            default:
-                                              $rlref_name = ' ';
-                                              break;
+                                          $lkex = explode('/',$rl["link"]);
+                                          if (is_numeric($rl['transl_ref'])) { // per tradurre ho usato i dati della tabella menu_custom_data
+                                            $rlref_name = ucfirst(preg_replace('/^(nuov[oa]|emetti|inserisci)\b\s*/iu', '', trim(gaz_dbi_get_row($gTables['menu_custom_data'],'id', $rl['transl_ref'])['label'])));
+                                          } else {
+                                            $rlref = explode('-', $rl['transl_ref']);
+                                            switch ($rlref[1]) {
+                                              case 'm1':
+                                                require '../' . $rlref[0] . '/menu.' . $admin_aziend['lang'] . '.php';
+                                                $rlref_name = $transl[$rlref[0]]['title'];
+                                                break;
+                                              case 'm2':
+                                                require '../' . $rlref[0] . '/menu.' . $admin_aziend['lang'] . '.php';
+                                                $rlref_name = $transl[$rlref[0]]['m2'][$rlref[2]][1];
+                                                break;
+                                              case 'm3':
+                                                require '../' . $rlref[0] . '/menu.' . $admin_aziend['lang'] . '.php';
+                                                $rlref_name =  $transl[$rlref[0]]['m3'][$rlref[2]][1];
+                                                break;
+                                              case 'sc':
+                                                require '../' . $rlref[0] . '/lang.' . $admin_aziend['lang'] . '.php';
+                                                $rlref_name = $strScript[$rlref[2]][$rlref[3]];
+                                                break;
+                                              default:
+                                                $rlref_name = ' ';
+                                                break;
+                                            }
                                           }
                                           ?>
                                           <li>
                                             <a href="<?= ($rl["link"] != "") ? '../../modules' . $rl["link"] : " &nbsp; " ?>">
-                                              <div class="pull-left"><img src="<?= '../'.$rlref[0].'/'.$rlref[0].'.png' ?>" style="height: 20px; width:auto;" /></div>
-                                              <h4><?= (is_string($rlref_name)) ? substr($rlref_name, 0, 28) : ' - - - ' ?> <small style="top: -8px;"><i class="fa fa-clock-o"></i> <?= gaz_time_from(strtotime($rl["last_use"])); ?></small></h4>
-                                              <p><?php echo substr($rl["link"], 0, 38); ?></p>
+                                              <div class="pull-left"><img src="<?= '../'.$lkex[1].'/'.$lkex[1].'.png' ?>" style="height: 20px; width:auto;" /></div>
+                                              <h4><?= pulisci_rref_name($rlref_name) ?> <small style="top: -8px;"><i class="fa fa-clock-o"></i> <?= gaz_time_from(strtotime($rl["last_use"])); ?></small></h4>
+                                              <p><?= substr($rl["link"], 0, 38); ?></p>
                                             </a>
                                           </li>
                                         <?php

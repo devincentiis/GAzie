@@ -1,5 +1,5 @@
 <div class="panel panel-default panel-body panel-help">
-<h3>Men&ugrave; Contabilit&agrave;</h3>
+<h3><img src="../contab/contab.svg" height="80" /> Men&ugrave; Contabilit&agrave;</h3>
 <p>Qui si raccolgono le
 funzioni relative alla gestione della contabilit&agrave; generale,
 incluse le stampe periodiche. Va osservato per&ograve; che i clienti e i
@@ -57,7 +57,7 @@ sopra.</p>
 		partitario di un cliente</a>.</p>
 	</div>
 
-	
+
     <div id="Causali" class="tab-pane fade in">
 		<p class="help-text">Da qui &egrave; possibile gestire le causali usate nelle
 		scritture contabili. Le causali predefinite, riconoscibili
@@ -66,12 +66,12 @@ sopra.</p>
 		tuttavia, si possono creare altre causali, in base alla propria
 		convenienza.</p>
 	</div>
-    
-	
+
+
 	<div id="Registri" class="tab-pane fade in">
 	    <p class="help-text">Da qui &egrave; possibile ottenere la stampa dei registri IVA, o
 		«registri delle fatture».</p>
-	
+
 		<p class="help-text">Esempi: <br>- <a target="_blank" title="guarda il video"
 		href="https://www.youtube.com/watch?v=lNHfnjJx-tk">stampa del
 		registro IVA degli acquisti in prova</a><br>- <a target="_blank" title="guarda il video"

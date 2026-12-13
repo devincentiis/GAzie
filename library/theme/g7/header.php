@@ -112,60 +112,6 @@ if (file_exists(DATA_DIR.'files/'.$admin_aziend['codice'].'/favicon.ico')) { // 
       }
     </style>
         <?php
-
-        function get_transl_referer($rlink) {
-            global $gTables;
-            $clink = explode('/', $rlink);
-            $n1 = gaz_dbi_get_row($gTables['module'], 'link', end($clink));
-            if ($n1) {
-                include "../../modules/" . $clink[1] . "/menu.italian.php";
-                return $clink[1] . '-m1-' . $n1['id'];
-            } else {
-                $n2 = gaz_dbi_get_row($gTables['menu_module'], 'link', end($clink));
-                if ($n2) {
-                    include "../../modules/" . $clink[1] . "/menu.italian.php";
-                    return $clink[1] . '-m2-' . $n2['translate_key'];
-                } else {
-                    $n3 = gaz_dbi_get_row($gTables['menu_script'], 'link', end($clink));
-                    if ($n3) {
-                        include "../../modules/" . $clink[1] . "/menu.italian.php";
-                        return $clink[1] . '-m3-' . $n3['translate_key'];
-                    } else { // non l'ho trovato neanche nel m3, provo sui file di traduzione
-                        include "../../modules/" . $clink[1] . "/lang.italian.php";
-                        // tento di risalire allo script giusto
-                        $n_scr = explode('?', end($clink));
-                        if (isset($strScript[$n_scr[0]])) { // ho trovato una traduzione per lo script
-                            if (isset($strScript[$n_scr[0]]['title'])) { // ho trovato una traduzione per lo script con index specifico
-                                if (is_array($strScript[$n_scr[0]]['title'])) {
-                                    return $clink[1] . '-sc-' . $n_scr[0] . '-title-' . array_shift(array_slice($strScript[$n_scr[0]]['title'], 0, 1));
-                                } else {
-                                    return $clink[1] . '-sc-' . $n_scr[0] . '-title';
-                                }
-                            } elseif (isset($strScript[$n_scr[0]][0])) { // ho trovato una traduzione per lo script nel primo elemento
-                                if (is_array($strScript[$n_scr[0]][0])) {
-                                    return $clink[1] . '-sc-' . $n_scr[0] . '-0-' . array_shift(array_slice($strScript[$n_scr[0]][0], 0, 1));
-                                } else {
-                                    return $clink[1] . '-sc-' . $n_scr[0] . '-0';
-                                }
-                            } else { // non ho trovato nulla nemmeno sui file tipo lang.english.php
-                                return $clink[1] . '-none-script';
-                            }
-                        } else { // non c'è traduzione per questo script
-                            return $clink[1] . '-none-script_menu';
-                        }
-                    }
-                }
-            }
-        }
-
-        function pastelColors() {
-            $r = dechex(round(((float) rand() / (float) getrandmax()) * 127) + 127);
-            $g = dechex(round(((float) rand() / (float) getrandmax()) * 127) + 127);
-            $b = dechex(round(((float) rand() / (float) getrandmax()) * 127) + 127);
-
-            return $r . $g . $b;
-        }
-
         function HeadMain($idScript = '', $jsArray = '', $alternative_transl = false, $cssArray = '') {
             global $module, $admin_aziend, $radix, $gTables, $scriptname, $debug_active,$mod_uri;
             $lang_id = gaz_dbi_get_row($gTables['languages'],'title_native', ucfirst($admin_aziend['lang']))['lang_id'];

@@ -2,32 +2,54 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<title>Waith...</title>
+		<title>Wait...</title>
 		<style>
-			#loader_spinner {
-				border: 12px solid #f3f3f3;
-				border-radius: 50%;
-				border-top: 12px solid #444444;
-				width: 70px;
-				height: 70px;
-				animation: spin 1s linear infinite;
-			}
-			@keyframes spin {
-				100% {
-					transform: rotate(360deg);
-				}
-			}
-			.center {
-				position: absolute;
-				top: 0;
-				bottom: 0;
-				left: 0;
-				right: 0;
-				margin: auto;
-			}
+      /* Centra lo spinner nella pagina */
+      body {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          height: 100vh;
+          margin: 0;
+          background-color: #f4f4f9;
+          font-family: Arial, sans-serif;
+          flex-direction: column;
+      }
+
+      /* Contenitore per lo spinner e il testo */
+      .loader-container {
+          text-align: center;
+      }
+
+      /* Struttura dello Spinner */
+      .spinner {
+          width: 70px;
+          height: 70px;
+          border: 12px solid #e0e0e0; /* Colore dell'anello di sfondo */
+          border-top: 12px solid #555; /* Colore della parte che gira  */
+          border-radius: 50%; /* Rende il quadrato un cerchio */
+          animation: spin 1s linear infinite; /* Applica l'animazione */
+          margin: 0 auto 15px auto;
+      }
+
+      /* Definizione del movimento di rotazione */
+      @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+      }
+
+      /* Stile del testo di attesa */
+      .loading-text {
+          color: #555;
+          font-size: 18px;
+          font-weight: bold;
+      }
 		</style>
 	</head>
 	<body>
-		<div id="loader_spinner" class="center"/>
+    <div class="loader-container">
+      <div class="spinner"></div>
+      <div class="loading-text">Wait...</div>
+    </div>
 	</body>
 </html>

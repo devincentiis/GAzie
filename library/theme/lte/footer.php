@@ -60,55 +60,49 @@ require("../../modules/root/lang.".$admin_aziend['lang'].".php");
         <div class="tab-content">
           <!-- Home tab content -->
           <div class="tab-pane" id="control-sidebar-home-tab">
-              <ul class="control-sidebar-menu">
-                <?php
-            $result   = gaz_dbi_dyn_query("*", $gTables['menu_usage'], ' company_id="' . $admin_aziend['company_id'] . '" AND adminid="' . $admin_aziend["user_name"] . '" ', ' click DESC, last_use DESC', 0, 20);
+            <ul class="control-sidebar-menu">
+            <?php
+            $result   = gaz_dbi_dyn_query("*", $gTables['menu_usage'], ' company_id="' . $admin_aziend['company_id'] . '" AND adminid="' . $admin_aziend["user_name"] . '" ', ' click DESC, last_use DESC', 0, 10);
             if (gaz_dbi_num_rows($result) > 0) {
-                while ($r = gaz_dbi_fetch_array($result)) {
-                    $rref = explode('-', $r['transl_ref']);
-
-                    switch ($rref[1]) {
-                        case 'm1':
-                            require '../' . $rref[0] . '/menu.' . $admin_aziend['lang'] . '.php';
-                            $rref_name = $transl[$rref[0]]['title'];
-                            break;
-                        case 'm2':
-                            require '../' . $rref[0] . '/menu.' . $admin_aziend['lang'] . '.php';
-                            $rref_name = $transl[$rref[0]]['m2'][$rref[2]][0];
-                            break;
-                        case 'm3':
-                            require '../' . $rref[0] . '/menu.' . $admin_aziend['lang'] . '.php';
-                            $rref_name = $transl[$rref[0]]['m3'][$rref[2]][0];
-                            break;
-                        case 'sc':
-                            require '../' . $rref[0] . '/lang.' . $admin_aziend['lang'] . '.php';
-                            $rref_name = $strScript[$rref[2]][$rref[3]];
-                            break;
-                        default:
-                            $rref_name = 'Nome script non trovato';
-                            break;
-                    }
-                    ?>
-                  <li>
-                    <a href="<?php
-                            if ($r["link"] != "")
-                                echo '../../modules' . $r["link"];
-                            else
-                                echo "&nbsp;";
-                            ?>">
-                          <i class="menu-icon fa <?php echo get_rref_type( $r["link"] ); ?>" style="color:#<?php echo $r["color"]; ?>"></i>
-                          <div class="menu-info">
-                            <h4 class="control-sidebar-subheading">
-                                <?php
-                                    echo pulisci_rref_name( $rref_name );
-                                ?>
-                            </h4>
-                            <p><?php echo $r["click"] . ' click'; ?></p>
-                          </div>
-                    </a>
-                  </li>
-                  <?php
+              while ($r = gaz_dbi_fetch_array($result)) {
+                $lkex = explode('/',$r["link"]);
+                if (is_numeric($r['transl_ref'])) { // per tradurre ho usato i dati della tabella menu_custom_data
+                  $rref_name = ucfirst(preg_replace('/^(nuov[oa]|emetti|inserisci)\b\s*/iu', '', trim(gaz_dbi_get_row($gTables['menu_custom_data'],'id', $r['transl_ref'])['label'])));
+                } else {
+                  $rref = explode('-', $r['transl_ref']);
+                  switch ($rref[1]) {
+                    case 'm1':
+                        require '../' . $rref[0] . '/menu.' . $admin_aziend['lang'] . '.php';
+                        $rref_name = $transl[$rref[0]]['title'];
+                        break;
+                    case 'm2':
+                        require '../' . $rref[0] . '/menu.' . $admin_aziend['lang'] . '.php';
+                        $rref_name = $transl[$rref[0]]['m2'][$rref[2]][1];
+                        break;
+                    case 'm3':
+                        require '../' . $rref[0] . '/menu.' . $admin_aziend['lang'] . '.php';
+                        $rref_name = $transl[$rref[0]]['m3'][$rref[2]][1];
+                        break;
+                    case 'sc':
+                        require '../' . $rref[0] . '/lang.' . $admin_aziend['lang'] . '.php';
+                        $rref_name = $strScript[$rref[2]][$rref[3]];
+                        break;
+                    default:
+                        $rref_name = 'Nome script non trovato';
+                  }
                 }
+                ?>
+                <li>
+                  <a href="<?= $r["link"] != "" ? '../../modules' . $r["link"] : "&nbsp;" ?>">
+                    <div class="pull-left"><img src="<?= '../'.$lkex[1].'/'.$lkex[1].'.png' ?>" style="height: 20px; width:auto;" /></div>
+                    <div class="menu-info">
+                      <h4 class="control-sidebar-subheading"><?= pulisci_rref_name( $rref_name ) ?></h4>
+                      <p><?php echo $r["click"] . ' click'; ?></p>
+                    </div>
+                  </a>
+                </li>
+            <?php
+              }
             }
             ?>
                 </ul>

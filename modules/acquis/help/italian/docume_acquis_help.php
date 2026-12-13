@@ -1,5 +1,5 @@
 <div class="panel panel-default panel-body panel-help">
-<h3>Men&ugrave; Acquisti</h3>
+<h3><img src="../acquis/acquis.svg" height="80" /> Men&ugrave; Acquisti</h3>
 <p>Qui si raccolgono le funzioni
 relative alla gestione degli acquisti, la quale va a integrarsi con la
 contabilit&agrave; generale e la contabilità di magazzino, ma con meno
@@ -37,7 +37,7 @@ si tratta di documenti recepiti da fornitori.</p>
 		per beni inviati a fornitore (per reso o in conto lavorazione), ma
 		eventualmente è possibile annotare anche i DDT ricevuti da
 		fornitore, se se ne ravvisa l'opportunità.</p>
-	
+
 		<p class="help-text">&Egrave; importante tenere in considerazione che la registrazione
 		di un DDT di acquisto, comporta generalmente l'aggiornamento
 		automatico della contabilit&agrave; di magazzino, ma oltre a
@@ -99,7 +99,7 @@ si tratta di documenti recepiti da fornitori.</p>
 		questo modo, sono visibili dalla funzione
 		<strong>Bonifici-addebiti</strong>.</p>
 	</div>
-	
+
 	<div id="Debiti" class="tab-pane fade in">
 		<p>Da qui &egrave; possibile visualizzare l'elenco dei debiti verso
 		fornitori, da come risulta dalla contabilit&agrave; generale, inoltre

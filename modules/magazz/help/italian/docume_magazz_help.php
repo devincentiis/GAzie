@@ -1,5 +1,5 @@
 <div class="panel panel-default panel-body panel-help">
-<h3>Men&ugrave; Magazzino</h3>
+<h3><img src="../magazz/magazz.svg" height="80" /> Men&ugrave; Magazzino</h3>
 <p>Qui si raccolgono le
 funzioni relative alla gestione della contabilit&agrave; di magazzino,
 incluse le stampe periodiche.</p>
@@ -27,7 +27,7 @@ che appaiono mentre il puntatore del mouse vi si sposta sopra.</p>
 </ul>
 
 <div class="tab-content contenuto-help">
-	<div id="Articoli" class="tab-pane fade in active">	
+	<div id="Articoli" class="tab-pane fade in active">
 		<p class="help-text">Da qui &egrave; possibile intervenire nell'elenco degli articoli
 		di magazzino. Per inserire un nuovo articolo si deve scegliere la voce
 		<strong>Nuovo articolo di magazzino</strong>, mentre per accedere agli

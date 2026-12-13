@@ -1,5 +1,5 @@
 <div class="panel panel-default panel-body panel-help">
-<h3>Men&ugrave; Fine anno</h3>
+<h3><img src="../finann/finann.svg" height="80" /> Men&ugrave; Fine anno</h3>
 <p class="help-text">Qui si accede alle funzioni
 relative alle operazioni che si svolgono comunemente alla fine dell'anno
 di gestione. In particolare, da qui &egrave; possibile ottenere un
@@ -14,7 +14,7 @@ contabilit&agrave; generale.</p>
 </ul>
 
 <div class="tab-content contenuto-help">
-	<div id="ChiuAper" class="tab-pane fade in active">	
+	<div id="ChiuAper" class="tab-pane fade in active">
 		<p class="help-text">Da qui &egrave; possibile generare automaticamente le scritture
 		di chiusura e riapertura, nella contabilit&agrave; generale. Questa
 		operazione va fatta solo dopo che sono stati fatti gli assestamenti.
@@ -27,14 +27,14 @@ contabilit&agrave; generale.</p>
 		automatiche, le quali poi possono essere rigenerate nuovamente.</p>
 	</div>
 
-	<div id="Bilancio" class="tab-pane fade in">	
+	<div id="Bilancio" class="tab-pane fade in">
 		<p class="help-text">Da qui &egrave; si ottiene la stampa di un bilancio di verifica.</p>
 		<p class="help-text">Esempio: <br>- <a target="_blank" title="guarda il video"
 		href="https://www.youtube.com/watch?v=YpGhNKCNCJA">stampa del
 		bilancio di verifica</a></p>
 	</div>
 
-	<div id="BilancioCee" class="tab-pane fade in">	
+	<div id="BilancioCee" class="tab-pane fade in">
 		<p class="help-text">Da qui si ottiene la stampa del bilancio secondo lo schema
 		stabilito dal codice civile. Questa stampa pu&ograve; essere
 		effettuata soltanto se nel piano dei conti sono state fatte

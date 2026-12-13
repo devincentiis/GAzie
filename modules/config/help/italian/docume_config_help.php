@@ -1,5 +1,5 @@
 <div class="panel panel-default panel-body panel-help">
-	<h3>Men&ugrave; Archivi di base</h3>
+	<h3><img src="../config/config.svg" height="80" /> Men&ugrave; Archivi di base</h3>
 	<p>Qui si raccolgono le
 	funzioni relative alla gestione delle tabelle che riguardano la procedura
 	nel complesso. Tuttavia, non tutte le tabelle di codifica dei dati sono
@@ -9,7 +9,7 @@
 	&egrave; quella che descrive i dati principali dell'azienda, con
 	l'associazione ad altre tabelle, come il piano dei conti, per
 	l'esecuzione di operazioni automatiche.</p>
-	
+
 	<p>Una caratteristica importante e particolare della gestione di Gazie
 	&egrave; costituita dal modo in cui vengono numerati i documenti. Gazie
 	numera i documenti relativi alla vendita (DDT, fatture e note di
@@ -52,7 +52,7 @@
 		voce <strong>Lista aziende installate</strong>, &egrave; possibile
 		accedere all'elenco delle aziende esistenti per intervenire nei dati
 		di un'azienda non attiva.</p>
-		
+
 		<p class="help-text">La voce <strong>Crea nuova azienda</strong> consente di creare
 		una nuova azienda, condividendo il piano dei conti ed eventualmente
 		gli altri &laquo;archivi di base&raquo;.</p>
