@@ -43,4 +43,8 @@ $upgrade_db[148][]="ALTER TABLE ".$table_prefix."_camp_fitofarmaci ADD INDEX(`PR
 $upgrade_db[155][]="ALTER TABLE `".$table_prefix."_camp_uso_fitofarmaci` CHANGE `dose` `dose` DECIMAL(8,3) NOT NULL COMMENT 'unità di misura / ha'; ";
 $upgrade_db[155][]="ALTER TABLE `".$table_prefix."_camp_uso_fitofarmaci` ADD `dose_hl` DECIMAL(8,3) NOT NULL COMMENT 'unità di misura / hl' AFTER `dose`; ";
 $upgrade_db[160][]="ALTER TABLE `".$table_prefix."_XXXcamp_mov_sian` ADD `tesdoc` INT(11) NULL DEFAULT NULL COMMENT 'Riferimento al documento giustificativo quando si tratta di un movimento di magazzino creato manualmente' AFTER `id_movmag`";
+$upgrade_db[164][]="INSERT INTO `".$table_prefix."_XXXcompany_config` (`id`, `lang_id`, `description`, `var`, `val`) VALUES (NULL, '1', 'Webservice SIAN username', 'ws_sian_username', NULL), (NULL, '1', 'Webservice SIAN password', 'ws_sian_password', NULL);";
+$upgrade_db[164][]="INSERT INTO `".$table_prefix."_XXXcompany_config` (`id`, `lang_id`, `description`, `var`, `val`) VALUES (NULL, '1', 'Webservice SIAN CUAA identificativo azienda', 'ws_sian_cuaa', NULL);";
+$upgrade_db[164][]= "CREATE TABLE `".$table_prefix."_XXXsian_file_esiti` (`id` INT UNSIGNED NOT NULL AUTO_INCREMENT,`codice_file` VARCHAR(100) NOT NULL,`stato_sian` VARCHAR(40) DEFAULT NULL,`esiti_json` LONGTEXT DEFAULT NULL,`data_interrogazione` DATETIME DEFAULT NULL,`elaborato` TINYINT(1) NOT NULL DEFAULT 0, `ultimo_errore` TEXT DEFAULT NULL, PRIMARY KEY (`id`), UNIQUE KEY `uk_codice_file` (`codice_file`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;";
+
 ?>

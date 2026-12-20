@@ -63,7 +63,7 @@ if ($periodo == 1) {  // trimestre
    $incMMInizio = 3;
    $incMMFine = 2;
    $maxPeriodi = 4;
-   $dimPagina = $config->getValue('page_format');
+   $dimPagina = 'A4';
    $dimCol = 20;
 } else {
    $incMMInizio = 1;

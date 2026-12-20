@@ -23,8 +23,9 @@
  --------------------------------------------------------------------------
 */
 require('booking_template_lease.php');
-#[AllowDynamicProperties]
+//#[AllowDynamicProperties]
 class Lease extends Template{
+  public $docVars,
 	public $lang = 'en';
 	public $lang_transl = 'english';
 	function get_string_lang($string, $lang){

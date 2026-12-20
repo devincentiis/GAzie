@@ -254,22 +254,22 @@ class Received extends Template_2xA5
         $this->SetY(165);
         $this->SetFont('helvetica','',8);
         $this->Cell(40,4, 'Pagamento','LTR',0,'C',1);
-        $this->Cell(60,4, 'Castelletto    I.V.A.','LTR',0,'C',1);
+        $this->Cell(60,4, 'Castelletto    I.V.A.','LTRB',0,'C',1);
         $this->Cell(33,4, 'Totale IVA','LTR',0,'C',1);
         $this->Cell(14);
         $this->Cell(40,4, 'Pagamento','LTR',0,'C',1);
-        $this->Cell(60,4, 'Castelletto    I.V.A.','LTR',0,'C',1);
+        $this->Cell(60,4, 'Castelletto    I.V.A.','LTRB',0,'C',1);
         $this->Cell(33,4, 'Totale IVA','LTR',1,'C',1);
         $this->Cell(40,4, $this->pagame['descri'],'LR',0,'C',0,'',1);
-        $this->Cell(15,4, 'Imponibile','LR',0,'C',1);
-        $this->Cell(30,4, 'Aliquota','LR',0,'C',1);
-        $this->Cell(15,4, 'Imposta','LR',0,'C',1);
+        $this->Cell(15,4, 'Imponibile','LRB',0,'C',1);
+        $this->Cell(30,4, 'Aliquota','LRB',0,'C',1);
+        $this->Cell(15,4, 'Imposta','LRB',0,'C',1);
         $this->Cell(33,4, gaz_format_number($totivafat),'LBR',0,'C');
         $this->Cell(14);
         $this->Cell(40,4, $this->pagame['descri'],'LR',0,'C',0,'',1);
-        $this->Cell(15,4, 'Imponibile','LR',0,'C',1);
-        $this->Cell(30,4, 'Aliquota','LR',0,'C',1);
-        $this->Cell(15,4, 'Imposta','LR',0,'C',1);
+        $this->Cell(15,4, 'Imponibile','LRB',0,'C',1);
+        $this->Cell(30,4, 'Aliquota','LRB',0,'C',1);
+        $this->Cell(15,4, 'Imposta','LRB',0,'C',1);
         $this->Cell(33,4, gaz_format_number($totivafat),'LBR',1,'C');
         $this->Cell(40,4, 'Bolli(tratte)','LTR',0,'C',1);
         $this->Cell(60,4);
@@ -308,6 +308,12 @@ class Received extends Template_2xA5
                 } else {
                    $this->Cell(100,4,'','LR',1);
                  }
+        }
+
+        // linee verticali delle colonne del castelletto IVA fino al fondo del riquadro (y=180), nelle due copie
+        $x_cast = $this->getMargins()['left'];
+        foreach ([55, 85, 202, 232] as $dx) {
+            $this->Line($x_cast + $dx, 173, $x_cast + $dx, 180);
         }
 
         //stampo i totali

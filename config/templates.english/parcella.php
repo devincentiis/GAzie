@@ -163,13 +163,14 @@ class Parcella extends Template
         //stampo il castelletto
         $this->SetY(212);
         $this->Cell(62,6,'Pagamento','LTR',0,'C',1);
-        $this->Cell(68,6,'Castelletto I.V.A.','LTR',0,'C',1);
+        $this->Cell(68,6,'Castelletto I.V.A.','LTRB',0,'C',1);
         $this->Cell(56,6,'T O T A L E  P A R C E L L A','LTR',1,'C',1);
         $this->SetFont('helvetica','',8);
         $this->Cell(62,6,$this->pagame['descri'],'LBR',0,'L');
-        $this->Cell(18,4,'Imponibile','LR',0,'C',1);
-        $this->Cell(32,4,'Aliquota','LR',0,'C',1);
-        $this->Cell(18,4,'Imposta','LR',1,'C',1);
+        $this->Cell(18,4,'Imponibile','LRB',0,'C',1);
+        $this->Cell(32,4,'Aliquota','LRB',0,'C',1);
+        $this->Cell(18,4,'Imposta','LRB',1,'C',1);
+        $y_cast = $this->GetY(); // inizio delle righe del castelletto IVA
         $this->docVars->setTotal();
         foreach ($this->docVars->cast as $key => $value) {
                 if ($this->tesdoc['id_tes'] > 0) {
@@ -296,7 +297,11 @@ class Parcella extends Template
            $this->Cell(62, 6, '','LR',1);
            $this->Cell(62, 6, '','LRB',1);
         }
-        $this->Cell(130,6, 'Date di Scadenza e Importo Rate','LTR',0,'C',1);
+        // linee verticali delle colonne del castelletto IVA fino al fondo del riquadro
+        $x_cast = $this->getMargins()['left'] + 62;
+        $this->Line($x_cast + 18, $y_cast, $x_cast + 18, $this->GetY());
+        $this->Line($x_cast + 50, $y_cast, $x_cast + 50, $this->GetY());
+        $this->Cell(130,6, 'Date di Scadenza e Importo Rate','LTRB',0,'C',1);
         $this->Cell(56, 6, 'Totale dei riporti','LTR',1,'C',1);
         $this->Cell(32, 6, $ratpag['giorno']['0'].'-'.$ratpag['mese']['0'].'-'.$ratpag['anno']['0'],'LR',0,'C');
         $this->Cell(33, 6, $ratpag['giorno']['1'].'-'.$ratpag['mese']['1'].'-'.$ratpag['anno']['1'],'LR',0,'C');

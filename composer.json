@@ -3,14 +3,27 @@
     "description": "GAzie Gestione Aziendale",
     "type": "project",
     "require": {
-        "phpseclib/phpseclib": "^3.0.8",
-        "phpoffice/phpspreadsheet": "^1.17.1",
-        "ddeboer/imap":"1.18.0",
-        "phpmailer/phpmailer": "^6.5",
-        "tecnickcom/tcpdf": "^6.6",
-        "setasign/fpdi": "^2.0",
-        "dg/mysql-dump":"^1.5",
-        "paragonie/ciphersweet":"^4",
-        "composer/pcre":"^3.3"
+        "phpseclib/phpseclib": "^4.0",
+        "phpoffice/phpspreadsheet": "^5.12",
+        "ddeboer/imap": "1.18.0",
+        "phpmailer/phpmailer": "^7.5",
+        "tecnickcom/tcpdf": "^7.0",
+        "dg/mysql-dump": "^1.6",
+        "paragonie/ciphersweet": "^4.0",
+        "composer/pcre": "^3.4"
+    },
+    "scripts": {
+        "tc-lib-pdf-fonts": [
+            "@php vendor/tecnickcom/tc-lib-pdf-font/util/build_fonts.php"
+        ],
+        "post-install-cmd": [
+            "@tc-lib-pdf-fonts"
+        ],
+        "post-update-cmd": [
+            "@tc-lib-pdf-fonts"
+        ],
+        "post-autoload-dump": [
+            "@tc-lib-pdf-fonts"
+        ]
     }
 }

@@ -231,8 +231,15 @@ if ((isset($_POST['Insert'])) || ( isset($_POST['Update']))) {   //se non e' il 
     $form['portos'] = $_POST['portos'];
     $form['imball'] = $_POST['imball'];
     $form['destin'] = $_POST['destin'];
-    $form['id_des'] = substr($_POST['id_des'], 3);
+    $form['id_des'] = intval($_POST['id_des']);
     $form['id_des_same_company'] = intval($_POST['id_des_same_company']);
+    if ($form['hidden_req'] == 'id_des_same_company') { // se viene scelta una destinazione interna azzero quella di un eventuale partner
+        $form['id_des'] = 0;
+        $form['search']['id_des'] = '';
+        $form['hidden_req'] = '';
+    } elseif ($form['hidden_req'] == 'id_des' || $form['hidden_req'] == 'change_id_des') {
+        $form['hidden_req'] = '';
+    }
 
     /** inizio modifica FP 09/01/2016
      * modifica piede DDT
@@ -2057,6 +2064,19 @@ $(function () {
     $("#datemi").change(function () {
       this.form.submit();
     });
+    $("#search_id_des").autocomplete({
+      html: true,
+      source: "../../modules/root/search.php",
+      minLength: 2,
+      open: function(event, ui) {
+        $(".ui-autocomplete").css("z-index", 1000);
+      },
+      select: function(event, ui) {
+        $("#search_id_des").val(ui.item.value);
+        $("#id_des").val(ui.item.id);
+        $(this).closest("form").submit();
+      }
+    });
     $('#numdoc').keyup(function(){
         this.value = this.value.replace(/[^\d]/g, '');
     });
@@ -2104,9 +2124,6 @@ function printPdf(urlPrintDoc){
     <input type="hidden" value="<?php echo $form['numrat']; ?>" name="numrat">
     <input type="hidden" value="<?php echo $form['change_pag']; ?>" name="change_pag">
     <input type="hidden" value="<?php echo $form['listin']; ?>" name="listin">
-    <input type="hidden" value="<?php echo $form['destin']; ?>" name="destin">
-    <input type="hidden" value="<?php echo $form['id_des']; ?>" name="id_des">
-    <input type="hidden" value="<?php echo $form['id_des_same_company']; ?>" name="id_des_same_company">
     <input type="hidden" value="<?php echo $form['gross_weight']; ?>" name="gross_weight">
     <input type="hidden" value="<?php echo $form['banapp']; ?>" name="banapp">
     <input type="hidden" value="<?php echo $form['net_weight']; ?>" name="net_weight">
@@ -3038,10 +3055,24 @@ if (count($form['rows']) > 0) {
 	?>
 	<div class="form-row">
 		<div class="col-sm-12 col-md-6">
-			<div class="form-group col-sm-12 col-md-6">
+			<?php
+			if ($form['tipdoc'] != 'DDR' && $form['tipdoc'] != 'DDL') { // sui DDT emessi la destinazione è nel pannello del trasporto
+			?>
+			<div class="form-group col-sm-12">
+				<label for="destin" class="col-form-label"><?php echo isset($script_transl['destin_doc']) ? $script_transl['destin_doc'] : 'Destinazione'; ?></label>
+				<div>
+				<?php
+				$select_destin = new selectPartner('id_des');
+				$select_destin->selectDestin($form['clfoco'],
+				['id_des'=>'id_des','destin'=>'destin','id_des_same_company'=>'id_des_same_company'],
+				['id_des'=>$form['id_des'],'destin'=>$form['destin'],'id_des_same_company'=>$form['id_des_same_company']],
+				isset($form['search']['id_des']) ? $form['search']['id_des'] : '');
+				?>
+				</div>
 			</div>
-			<div class="form-group col-sm-12 col-md-6">
-			</div>
+			<?php
+			}
+			?>
 		</div>
 		<div class="col-sm-12 col-md-6">
 			<div class="form-group col-sm-12 col-md-6">
@@ -3096,50 +3127,31 @@ if (count($form['rows']) > 0) {
 	<?php
 	if ($form['tipdoc'] == 'DDR' || $form['tipdoc'] == 'DDL' ) { // per i documenti emessi stampo il form per i dati relativi al trasporto
 	?>
-	<div class="panel panel-default">
+	<style>
+	#transport_panel .input-with-select {display: flex; align-items: center;}
+	#transport_panel .input-with-select input[type=text] {flex: 1 1 auto; min-width: 0; width: 100%;}
+	#transport_panel .input-with-select select {flex: 0 0 20px; margin-left: 2px;}
+	#transport_panel .destin_box textarea, #transport_panel .destin_box input[type=text], #transport_panel .destin_box select {max-width: 100%;}
+	</style>
+	<div class="panel panel-default" id="transport_panel">
 		<div class="container-fluid">
-			 <div class="form-row">
+			<div class="form-row clearfix">
 				<div class="col-sm-12 col-md-6">
-					<div class="form-group col-sm-12 col-md-6">
-						<label for="net_weight" class="col-form-label"><?php echo $script_transl['net']; ?></label>
-						<input type="text" class="form-control col-lg-2" id="net_weight" name="net_weight" value="<?php echo $form['net_weight']; ?>">
-					</div>
-					<div class="form-group col-sm-12 col-md-6">
-						<label for="units" class="col-form-label"><?php echo $script_transl['units']; ?></label>
-						<input type="text" class="form-control col-lg-2" id="units" name="units" value="<?php echo $form['units']; ?>">
-					</div>
-				</div>
-				<div class="col-sm-12 col-md-6">
-					<div class="form-group col-sm-12 col-md-6">
-						<label for="volume" class="col-form-label"><?php echo $script_transl['volume']; ?></label>
-						<input type="text" class="form-control col-lg-2" id="volume" name="volume" value="<?php echo $form['volume']; ?>">
-					</div>
 					<div class="form-group col-sm-12 col-md-6">
 						<label for="imball" class="col-form-label"><?php echo $script_transl['imball']; ?></label>
-						<div><input type="text" name="imball" value="<?php echo $form['imball']; ?>" maxlength="50"/>
+						<div class="input-with-select"><input type="text" name="imball" value="<?php echo $form['imball']; ?>" maxlength="50"/>
 						<?php
 						$select_spediz = new SelectValue("imballo");
 						$select_spediz->output('imball', 'imball');
 						?>
 						</div>
 					</div>
-				</div>
-				<div class="col-sm-12 col-md-6">
 					<div class="form-group col-sm-12 col-md-6">
 						<label for="spediz" class="col-form-label"><?php echo $script_transl['spediz']; ?></label>
-						<div><input type="text" name="spediz" value="<?php echo $form['spediz']; ?>" maxlength="50"/>
+						<div class="input-with-select"><input type="text" name="spediz" value="<?php echo $form['spediz']; ?>" maxlength="50"/>
 						<?php
 						$select_spediz = new SelectValue("spedizione");
 						$select_spediz->output('spediz', 'spediz');
-						?>
-						</div>
-					</div>
-					<div class="form-group col-sm-12 col-md-6">
-						<label for="portos" class="col-form-label"><?php echo $script_transl['portos']; ?></label>
-						<div><input type="text" name="portos" value="<?php echo $form['portos']; ?>" maxlength="50"/>
-						<?php
-						$select_spediz = new SelectValue("porto");
-						$select_spediz->output('portos', 'portos');
 						?>
 						</div>
 					</div>
@@ -3156,14 +3168,26 @@ if (count($form['rows']) > 0) {
 						</div>
 					</div>
 					<div class="form-group col-sm-12 col-md-6">
-						<label for="vettor" class="col-form-label"><?php echo $script_transl['initra']; ?></label>
+						<label for="portos" class="col-form-label"><?php echo $script_transl['portos']; ?></label>
+						<div class="input-with-select"><input type="text" name="portos" value="<?php echo $form['portos']; ?>" maxlength="50"/>
+						<?php
+						$select_spediz = new SelectValue("porto");
+						$select_spediz->output('portos', 'portos');
+						?>
+						</div>
+					</div>
+				</div>
+			</div><!-- chiude form-row  -->
+			<div class="form-row clearfix">
+				<div class="col-sm-12 col-md-6">
+					<div class="form-group col-sm-12 col-md-6">
+						<label for="giotra" class="col-form-label"><?php echo $script_transl['initra']; ?></label>
 						<div>
 					<?php
 					echo "		<input class=\"FacetText\" type=\"text\" name=\"giotra\" value=\"" . $form['giotra'] . "\" maxlength=2 size=2 >
 							<input class=\"FacetText\" type=\"text\" name=\"mestra\" value=\"" . $form['mestra'] . "\" maxlength=2 size=2 >
 							<input class=\"FacetText\" type=\"text\" name=\"anntra\" value=\"" . $form['anntra'] . "\" maxlength=4 size=4 >
 							<a href=\"#\" onClick=\"cal.showCalendar('anchor','" . $form['mestra'] . "/" . $form['giotra'] . "/" . $form['anntra'] . "'); return false;\" title=\" cambia la data! \" name=\"anchor\" id=\"anchor\" class=\"btn btn-default btn-xs\">\n";
-		//echo "<img border=\"0\" src=\"../../library/images/cal.png\"></A>$script_transl[31]";
 		echo '					<i class="glyphicon glyphicon-calendar"></i>
 							</a> '.$script_transl['iniore'];
 		// select dell'ora
@@ -3175,7 +3199,7 @@ if (count($form['rows']) > 0) {
 			echo "\t\t <option value=\"" . sprintf('%02d', $counter) . "\" $selected >" . sprintf('%02d', $counter) . "</option>\n";
 		}
 		echo "\t </select>\n ";
-		// select dell'ora
+		// select dei minuti
 		echo "\t <select name=\"mintra\" class=\"FacetText\" >\n";
 		for ($counter = 0; $counter <= 59; $counter++) {
 			$selected = "";
@@ -3184,9 +3208,38 @@ if (count($form['rows']) > 0) {
 			echo "\t\t <option value=\"" . sprintf('%02d', $counter) . "\" $selected >" . sprintf('%02d', $counter) . "</option>\n";
 		}
 		echo "				\t</select>";
-
 					?>
 						</div>
+					</div>
+					<div class="form-group col-sm-12 col-md-6 destin_box">
+						<label for="destin" class="col-form-label"><?php echo isset($script_transl['destin_doc']) ? $script_transl['destin_doc'] : 'Destinazione'; ?></label>
+						<div>
+						<?php
+						$select_destin = new selectPartner('id_des');
+						$select_destin->selectDestin($form['clfoco'],
+						['id_des'=>'id_des','destin'=>'destin','id_des_same_company'=>'id_des_same_company'],
+						['id_des'=>$form['id_des'],'destin'=>$form['destin'],'id_des_same_company'=>$form['id_des_same_company']],
+						isset($form['search']['id_des']) ? $form['search']['id_des'] : '');
+						?>
+						</div>
+					</div>
+				</div>
+				<div class="col-sm-12 col-md-6">
+					<div class="form-group col-sm-12 col-md-6">
+						<label for="units" class="col-form-label"><?php echo $script_transl['units']; ?></label>
+						<input type="text" class="form-control" id="units" name="units" value="<?php echo $form['units']; ?>">
+					</div>
+					<div class="form-group col-sm-12 col-md-6">
+						<label for="volume" class="col-form-label"><?php echo $script_transl['volume']; ?></label>
+						<input type="text" class="form-control" id="volume" name="volume" value="<?php echo $form['volume']; ?>">
+					</div>
+				</div>
+			</div><!-- chiude form-row  -->
+			<div class="form-row clearfix">
+				<div class="col-sm-12 col-md-6">
+					<div class="form-group col-sm-12 col-md-6">
+						<label for="net_weight" class="col-form-label"><?php echo $script_transl['net']; ?></label>
+						<input type="text" class="form-control" id="net_weight" name="net_weight" value="<?php echo $form['net_weight']; ?>">
 					</div>
 				</div>
 			</div><!-- chiude form-row  -->
@@ -3212,6 +3265,10 @@ if (count($form['rows']) > 0) {
 	<?php
 } else { // non ho righi  sul corpo
 	?>
+    <input type="hidden" value="<?php echo $form['destin']; ?>" name="destin">
+    <input type="hidden" value="<?php echo $form['id_des']; ?>" name="id_des">
+    <input type="hidden" value="<?php echo $form['id_des_same_company']; ?>" name="id_des_same_company">
+    <input type="hidden" value="<?php echo isset($form['search']['id_des']) ? $form['search']['id_des'] : ''; ?>" name="search[id_des]">
     <input type="hidden" value="<?php echo $form['spediz']; ?>" name="spediz">
     <input type="hidden" value="<?php echo $form['portos']; ?>" name="portos">
     <input type="hidden" value="<?php echo $form['imball']; ?>" name="imball">

@@ -22,8 +22,6 @@
     Fifth Floor Boston, MA 02110-1335 USA Stati Uniti.
  --------------------------------------------------------------------------
 */
-use tecnickcom\tcpdf\tcpdf;
-use setasign\Fpdi\Tcpdf\Fpdi;
 require("../../library/include/datlib.inc.php");
 $gTables['calendar'] = $table_prefix . "_calendar";
 $admin_aziend=checkAdmin();
@@ -45,7 +43,7 @@ $period = new DatePeriod($begin, $interval, $end);
 $start_easter=false;
 $count_easter=0;
 
-class calPdf extends Fpdi {
+class calPdf extends \TCPDF {
 
   private $azienda = [];
   private $clfoco = false;

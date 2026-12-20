@@ -30,11 +30,10 @@
   --------------------------------------------------------------------------
  */
 
-require('../../library/tcpdf/tcpdf.php');
-require('../../library/tcpdf/tcpdi.php');
-#[AllowDynamicProperties]
-class Template extends TCPDI {
 
+//#[AllowDynamicProperties]
+class Template extends TCPDF {
+public $docVars,
     function setVars(&$docVars, $Template = '') {
         $this->docVars = & $docVars;
         $this->gaz_path = '../../';

@@ -2,7 +2,6 @@ body {
   font-family : Arial, Tahoma, Verdana, Helvetica;
   background-attachment : fixed;
   font-size: 14px;
-	padding-bottom: 70px;
 }
 
 html body.adminlte-gazie.sidebar-mini.sidebar-collapse form div.wrapper header.main-header nav.navbar.navbar-static-top div.navbar-custom-menu ul.nav.navbar-nav li.dropdown.user.user-menu.open ul.dropdown-menu li.user-footer div.pull-right input.btn.btn-default.btn-flat {

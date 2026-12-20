@@ -24,6 +24,9 @@
  */
 require("../../library/include/datlib.inc.php");
 $admin_aziend = checkAdmin();
+// primo esempio di utilizzo della moderna libreria tc-lib-pdf, al posto del monolitico TCPDF6, TCPDF 7 è un layer du tc-lib-pdf
+use Com\Tecnick\Pdf\Tcpdf;
+use Com\Tecnick\Pdf\Encrypt\Encrypt;
 
 if (strlen($_GET['dp'])<4){
   exit;
@@ -36,30 +39,12 @@ if (strlen($_GET['dp'])<4){
   $rs_cf=gaz_dbi_query("SELECT AES_DECRYPT(FROM_BASE64(custom_field),'".$_SESSION['aes_key']."') AS custom_field FROM ".$gTables['tesbro']." WHERE id_tes = ".$tesbro['id_tes']);
   $doc=gaz_dbi_fetch_array($rs_cf);
   $cf_array=json_decode(hex2bin($doc['custom_field']),true);
+  $regime=strtolower($strScript['admin_admission.php']['regime_value'][$tesbro['tipdoc_buf']]);
   foreach ($cf_array['tutor'] as $k=>$v ) { // rivalorizzo con gli indici di immissione
     $patient['tutor_'.$k]=$v;
   }
 }
 
-use setasign\Fpdi\Tcpdf\Fpdi;
-
-class TemplateProgettazione extends Fpdi {
-  public $numPages;
-  public $_tplIdx;
-
-  function clearHeadFoot() {
-    $this->print_header = false;
-    $this->print_footer = false;
-  }
-}
-$psw=substr($_GET['dp'],0,4);
-$pdf = new TemplateProgettazione();
-$pdf->SetProtection(['print', 'copy','modify'],$psw,'1233',0,null);
-$pdf->setCreator($admin_aziend['ragso1'].' '.$admin_aziend['ragso2']);
-$pdf->setAuthor($admin_aziend['user_firstname'].' '.$admin_aziend['user_lastname']);
-$pdf->setTitle('Ammissione');
-$pdf->SetSubject('ID');
-$pdf->numPages = $pdf->setSourceFile('./templates/TemplateAmmissioneDimissione.pdf');
 if ($patient['sexper']=='F'){
   $admindes='è stata ammessa';
   if ($tesbro['tipdoc']=='HDI'){
@@ -75,61 +60,80 @@ if ($patient['sexper']=='F'){
   $titpers='il Signor';
   $dborn='nato il';
 }
-$regime=strtolower($strScript['admin_admission.php']['regime_value'][$tesbro['tipdoc_buf']]);
 
-if ($pdf->numPages >= 1) {
-  for ($i = 1; $i <= $pdf->numPages; $i++) {
-    $pdf->_tplIdx = $pdf->importPage($i);
-    $specs = $pdf->getTemplateSize($pdf->_tplIdx);
-    // stabilisco se portrait-landscape
-    if ($specs['height'] > $specs['width']){ //portrait
-      $pl='P';
-      $w=210;
-      $h=297;
-    } else { //landscape
-      $pl='L';
-      $w=297;
-      $h=210;
-    }
-    $pdf->clearHeadFoot();
-    $pdf->AddPage($pl);
-    $pdf->useTemplate($pdf->_tplIdx,NULL,NULL,$w,$h, FALSE);
-    $pdf->SetFont('times','',10);
-    $pdf->SetXY(157,48);
-    $pdf->Cell(30,5,gaz_format_date($tesbro['datemi']),0,1,'L',0,'',1);
-    $pdf->SetXY(120,98);
-    $pdf->Cell(70,5,$admin_aziend['citspe'].' ('.$admin_aziend['prospe'].') - '.$admin_aziend['ragso1'].' '.$admin_aziend['ragso2'] ,0,0,'L',0,'',1);
-    $pdf->SetFont('times','B',10);
-    $pdf->SetXY(35,108);
-    if ($tesbro['tipdoc']=='HAD') {
-      $pdf->Cell(120,5,'Ammissione paziente in regime '.$regime.'.',0,0,'L',0,'',1);
-    } elseif ($tesbro['tipdoc']=='HDI'){
-      $pdf->Cell(120,5,'Dimissione paziente dal regime '.$regime.'.',0,0,'L',0,'',1);
-    }
-    $pdf->SetXY(70,118);
-    $pdf->SetFont('times','',10);
-    $pdf->Cell(65,5,gaz_format_date($tesbro['datemi']),0,0,'L',0,'',1);
-    $pdf->SetFont('times','B',10);
-    $pdf->Cell(70,5,$admindes,0,0,'L',0,'',1);
-    $pdf->SetFont('times','',10);
-    $pdf->SetXY(18,133);
-    if ($tesbro['tipdoc']=='HAD') {
-      $pdf->Cell(64,5,'in regime '.$regime.' della Struttura di ' ,0,0,'C',0,'',4);
-    } elseif ($tesbro['tipdoc']=='HDI'){
-      $pdf->Cell(64,5,'dal regime '.$regime.' della Struttura di ' ,0,0,'C',0,'',4);
-    }
-    $pdf->Cell(126,5,$admin_aziend['citspe'].' ('.$admin_aziend['prospe'].') - '.$admin_aziend['ragso1'].' '.$admin_aziend['ragso2'] ,0,0,'L',0,'',1);
-    $pdf->SetXY(18,143);
-    $pdf->Cell(20,5,$titpers,0,0,'L',0,'',1);
-    $pdf->Cell(5);
-    $pdf->Cell(130,5,$patient['first_name'].' '.$patient['last_name'] ,0,0,'L',0,'',1);
-    $pdf->SetXY(18,153);
-    $pdf->Cell(20,5,$dborn,0,0,'L',0,'',1);
-    $pdf->Cell(5);
-    $pdf->Cell(85,5,gaz_format_date($patient['birth_date']),0,0,'L',0,'',1);
-    $pdf->Cell(65,5,$patient['birth_place'].' ('.$patient['birth_prov_code'].')' ,0,0,'L',0,'',1);
+if ($tesbro['tipdoc']=='HAD') {
+  $amm_dim = 'Ammissione paziente in regime '.$regime.'.';
+  $str_reg = 'in regime '.$regime;
+} elseif ($tesbro['tipdoc']=='HDI'){
+  $amm_dim = 'Dimissione paziente dal regime  '.$regime.'.';
+  $str_reg = 'dal regime '.$regime;
+}
+
+
+
+$psw=substr($_GET['dp'],0,4);
+
+$encrypt = new Encrypt(
+  enabled: true,
+  mode: 4, // 0=RC4-40, 1=RC4-128, 2=AES-128, 3=AES-256 R5, 4=AES-256 R6 (PDF 2.0, consigliato)
+  permissions: ['print', 'copy','modify'], // Azioni CONSENTITE all'utente (es. solo stampa; copia e modifica bloccate)
+  user_pass: $psw,                        // Password per aprire il PDF (stringa vuota = apertura libera)
+  owner_pass: $psw     // Password master per sbloccare tutte le restrizioni
+);
+
+$pdf = (new \Com\Tecnick\Pdf\Tcpdf( unit: 'mm', isunicode: true, subsetfont: false, compress: true, mode: '', objEncrypt: $encrypt ))
+  ->setCreator($admin_aziend['ragso1'].' '.$admin_aziend['ragso2'])
+  ->setAuthor($admin_aziend['user_firstname'].' '.$admin_aziend['user_lastname'])
+  ->setTitle('Ammissione')
+  ->setSubject('ID');
+
+$pdf->setPDFFilename($admin_aziend['ragso1'].'_'.$admin_aziend['ragso2'].'_AmmissioneOspite.pdf');
+
+$fonts = [
+    'titolo'  => $pdf->font->insert($pdf->pon, 'times', 'B', 10),
+    'normale' => $pdf->font->insert($pdf->pon, 'times', '', 10),
+    'nota'    => $pdf->font->insert($pdf->pon, 'times', 'I',10),
+];
+// registra il PDF sorgente (da file locale o da stringa binaria)
+// Nota: setImportSourceFile verifica che il percorso sia nelle allowedPaths;
+// setImportSourceData bypassa il controllo dei percorsi locali.
+$sourceId = $pdf->setImportSourceData(file_get_contents('./templates/TemplateAmmissioneDimissione.pdf'));
+$pageCount = $pdf->getSourcePageCount($sourceId);
+
+// Cicla sulle pagine, importale e aggiungo testo
+for ($i = 1; $i <= $pageCount; $i++) {
+
+  // Importa la pagina i-esima e crea una pagina di destinazione con le stesse dimensioni
+  $tpl = $pdf->importPage($sourceId, $i);
+  $page = $pdf->addPage([
+    'width'  => $pdf->toUnit($tpl->getWidth()),
+    'height' => $pdf->toUnit($tpl->getHeight()),
+  ]);
+
+  // Posiziona il contenuto del PDF originale come sfondo (x=0, y=0)
+  $pdf->useImportedPage($tpl, 0, 0);
+
+  // Scrivi sopra la pagina importata
+  if ($i === 1) { // solo sulla prima pagina
+    $pdf->page->addContent($fonts['normale']['out']);
+    $pdf->addTextCell(txt: gaz_format_date($tesbro['datemi']), posx: 157, posy: 50, width: 30, drawcell:false);
+    $pdf->addTextCell(txt: gaz_format_date($tesbro['datemi']), posx: 90, posy: 119, width: 30, drawcell:false);
+    $pdf->addTextCell(txt: $admin_aziend['citspe'].' ('.$admin_aziend['prospe'].')', posx: 116, posy: 51, width: 30, styles: ['all' => ['lineColor' =>'#ffffff','fillColor'=>'#ffffff']], drawcell:true);
+    $pdf->addTextCell(txt: $admin_aziend['ragso1'].' '.$admin_aziend['ragso2'], posx: 134, posy: 98, width: 70, drawcell:false);
+    $pdf->addTextCell(txt: $str_reg.' della struttura di  '.$admin_aziend['citspe'].' ('.$admin_aziend['prospe'].') ', posx: 23, posy: 133, width: 120, drawcell:false);
+    $pdf->addTextCell(txt: $titpers.'    '.$patient['first_name'].' '.$patient['last_name'], posx: 21, posy: 142, width: 120, drawcell:false);
+    $pdf->addTextCell(txt: $dborn, posx: 21, posy:154, width: 30, drawcell:false);
+    $pdf->addTextCell(txt: (strlen($patient['birth_date']) == 10 ? gaz_format_date($patient['birth_date']) : ''), posx: 38, posy:154, width: 70, drawcell:false);
+    $pdf->addTextCell(txt: (strlen($patient['birth_place']) > 2 ? $patient['birth_place'].' ('.$patient['birth_prov_code'].')' : ''), posx: 121, posy:154, width: 70, drawcell:false);
+    $pdf->page->addContent($fonts['titolo']['out']);
+    $pdf->addTextCell(txt: ( $tesbro['tipdoc'] == 'HAD' ? 'Ammissione paziente in regime ' : 'Dimissione paziente dal regime ' ).$regime.'.', posx: 35, posy: 109, width: 120, drawcell:false);
+    $pdf->addTextCell(txt: $admindes , posx: 130, posy: 119, width: 120, drawcell:false);
+    $pdf->page->addContent($fonts['nota']['out']);
   }
 }
+
+$rawPdf = $pdf->getOutPDFString();
+$pdf->renderPDF($rawPdf);
 // aggiorno il database per tracciare la stampa
 $sn=basename($_SERVER['REQUEST_URI']);
 gaz_dbi_query("INSERT INTO ".$gTables['hospital_pdflog']." (url,adminid) VALUES ('".$sn."', '".$_SESSION['user_name']."' )");

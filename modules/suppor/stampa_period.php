@@ -86,8 +86,7 @@ if ( file_exists($file) ) {
    $pdf->setVars($admin_aziend,$title);
    $pdf->SetTopMargin(32);
    $pdf->SetFooterMargin(20);
-   $config = new Config;
-   $pdf->AddPage('P',$config->getValue('page_format'));
+   $pdf->AddPage('P');
    $pdf->SetFillColor(hexdec(substr($admin_aziend['colore'],0,2)),hexdec(substr($admin_aziend['colore'],2,2)),hexdec(substr($admin_aziend['colore'],4,2)));
    $row = gaz_dbi_fetch_array($result);
    $html = file_get_contents( $file );

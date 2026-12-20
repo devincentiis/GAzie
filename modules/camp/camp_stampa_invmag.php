@@ -109,8 +109,7 @@ $pdf = new Report_template('L','mm','A4',true,'UTF-8',false,true);
 $pdf->setVars($admin_aziend,$title);
 $pdf->SetTopMargin(42);
 $pdf->SetFooterMargin(20);
-$config = new Config;
-$pdf->AddPage('L',$config->getValue('page_format'));
+$pdf->AddPage('L');
 $pdf->SetFont('helvetica','',7);
 if (sizeof($result) > 0) {
   while (list($key, $row) = each($result)) {

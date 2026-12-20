@@ -28,20 +28,20 @@ require("../../library/include/datlib.inc.php");
 $admin_aziend=checkAdmin();
 
 if (!ini_get('safe_mode')){ //se me lo posso permettere...
-    ini_set('memory_limit','128M');
+  ini_set('memory_limit','128M');
 }
 
 if (!isset($_GET['ri']) ||
-    !isset($_GET['rf']) ||
-    !isset($_GET['ci']) ||
-    !isset($_GET['cf']) ||
-    !isset($_GET['ai']) ||
-    !isset($_GET['af'])) {
-    header("Location: select_schart.php");
-    exit;
+  !isset($_GET['rf']) ||
+  !isset($_GET['ci']) ||
+  !isset($_GET['cf']) ||
+  !isset($_GET['ai']) ||
+  !isset($_GET['af'])) {
+  header("Location: select_schart.php");
+  exit;
 }
 if (empty($_GET['af'])){
-$_GET['af'] = 'zzzzzzzzzzzzzzzzz';
+  $_GET['af'] = 'zzzzzzzzzzzzzzzzz';
 }
 $gazTimeFormatter->setPattern('dd MMMM yyyy');
 $luogo_data=$admin_aziend['citspe'].", lì ";
@@ -119,7 +119,6 @@ $aRiportare = array('top'=>array(array('lun' => 222,'nam'=>$script_transl['top']
 $pdf = new Report_template();
 $pdf->setVars($admin_aziend,$title);
 $pdf->SetTopMargin(51);
-$config = new Config;
 $gForm = new magazzForm();
 $pdf->SetFont('helvetica','',7);
 $ctrlArtico = "";
@@ -157,7 +156,7 @@ while ($mv = gaz_dbi_fetch_array($result)) {
                               );
     $pdf->setItemGroup($item_head);
     $pdf->setRiporti('');
-    $pdf->AddPage('L',$config->getValue('page_format'));
+    $pdf->AddPage('L');
   }
   if (!empty($mv['image'])){
     $pdf->Image('@'.$mv['image'], 250, 22, 10, 0,'', '','', true, 300, '', false, false, 0, false, false, false);

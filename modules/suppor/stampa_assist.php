@@ -46,7 +46,7 @@ $where = $sql;
 
 $result = gaz_dbi_dyn_query($gTables['assist'].".*,
 		".$gTables['anagra'].".ragso1, ".$gTables['anagra'].".telefo, ".$gTables['anagra'].".cell, ".$gTables['anagra'].".fax, ".$gTables['clfoco'].".codice ",  $gTables['assist'].
-		" LEFT JOIN ".$gTables['clfoco']." ON ".$gTables['assist'].".clfoco = ".$gTables['clfoco'].".codice". 
+		" LEFT JOIN ".$gTables['clfoco']." ON ".$gTables['assist'].".clfoco = ".$gTables['clfoco'].".codice".
 		" LEFT JOIN ".$gTables['anagra'].' ON '.$gTables['clfoco'].'.id_anagra = '.$gTables['anagra'].'.id',
 		$where, "id", $limit, $passo);
 
@@ -54,13 +54,11 @@ $pdf = new Report_template();
 $pdf->setVars($admin_aziend,$title);
 $pdf->SetTopMargin(32);
 $pdf->SetFooterMargin(20);
-$config = new Config;
-
 $row = gaz_dbi_fetch_array($result);
 
 $html = '';
 if ( $row['stato']=='aperto') {
-$pdf->AddPage('P',$config->getValue('page_format'));
+$pdf->AddPage('P');
 $pdf->SetFillColor(hexdec(substr($admin_aziend['colore'],0,2)),hexdec(substr($admin_aziend['colore'],2,2)),hexdec(substr($admin_aziend['colore'],4,2)));
 $html .= "<span style=\"font-family: arial,helvetica,sans-serif; font-size:12px;\">";
 $html .= "Nome Tecnico : <b>".$row["tecnico"]."</b><br/>";
@@ -101,7 +99,7 @@ $html .= "</span>
 			";
 } else {
     $intervento = str_pad($row["id"], 6, '0', STR_PAD_LEFT);
-    $pdf->AddPage('P',$config->getValue('page_format'));
+    $pdf->AddPage('P');
     $pdf->SetFillColor(hexdec(substr($admin_aziend['colore'],0,2)),hexdec(substr($admin_aziend['colore'],2,2)),hexdec(substr($admin_aziend['colore'],4,2)));
     $html .= "<span style=\"font-family: arial,helvetica,sans-serif; font-size:12px;\">";
     $html .= <<<END
@@ -243,31 +241,31 @@ $pdf->Output();
 ?>
 
 <!--
-Array ( [0] => 4 [id] => 4 
-        [1] => 1 [idinstallazione] => 1 
-        [2] => ASS [tipo] => ASS 
-        [3] => 4 [codice] => 103000012 
-        [4] => amministratore [utente] => amministratore 
-        [5] => 2017-04-16 [data] => 2017-04-16 
-        [6] => Andrea [tecnico] => Andrea 
-        [7] => rimozione cpu [oggetto] => rimozione cpu 
-        [8] => ciccop [descrizione] => ciccop 
-        [9] => [soluzione] => 
-        [10] => 08:00 [ora_inizio] => 08:00 
-        [11] => 12:30 [ora_fine] => 12:30 
-        [12] => [info_agg] => 
-        [13] => 103000012 [clfoco] => 103000012 
-        [14] => 4.50 [ore] => 4.50 
-        [15] => [codart] => 
-        [16] => [prezzo] => 
-        [17] => [codeart] => 
-        [18] => 0 [ripetizione] => 0 
-        [19] => [ogni] => 
-        [20] => effettuato [stato] => effettuato 
-        [21] => [note] => 
-        [22] => Delta [ragso1] => Delta 
-        [23] => [telefo] => 
-        [24] => [cell] => 
-        [25] => [fax] => 
+Array ( [0] => 4 [id] => 4
+        [1] => 1 [idinstallazione] => 1
+        [2] => ASS [tipo] => ASS
+        [3] => 4 [codice] => 103000012
+        [4] => amministratore [utente] => amministratore
+        [5] => 2017-04-16 [data] => 2017-04-16
+        [6] => Andrea [tecnico] => Andrea
+        [7] => rimozione cpu [oggetto] => rimozione cpu
+        [8] => ciccop [descrizione] => ciccop
+        [9] => [soluzione] =>
+        [10] => 08:00 [ora_inizio] => 08:00
+        [11] => 12:30 [ora_fine] => 12:30
+        [12] => [info_agg] =>
+        [13] => 103000012 [clfoco] => 103000012
+        [14] => 4.50 [ore] => 4.50
+        [15] => [codart] =>
+        [16] => [prezzo] =>
+        [17] => [codeart] =>
+        [18] => 0 [ripetizione] => 0
+        [19] => [ogni] =>
+        [20] => effettuato [stato] => effettuato
+        [21] => [note] =>
+        [22] => Delta [ragso1] => Delta
+        [23] => [telefo] =>
+        [24] => [cell] =>
+        [25] => [fax] =>
         [26] => 103000012 )
 -->

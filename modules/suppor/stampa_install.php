@@ -45,40 +45,39 @@ $file = "../../config/templates/report_install.php";
 
 if ( file_exists($file) ) {
    $result = gaz_dbi_dyn_query($gTables['instal'].".*,
-		".$gTables['anagra'].".ragso1, ".$gTables['anagra'].".ragso2, ".$gTables['anagra'].".indspe, 
-      ".$gTables['anagra'].".capspe, ".$gTables['anagra'].".telefo, ".$gTables['anagra'].".cell, 
+		".$gTables['anagra'].".ragso1, ".$gTables['anagra'].".ragso2, ".$gTables['anagra'].".indspe,
+      ".$gTables['anagra'].".capspe, ".$gTables['anagra'].".telefo, ".$gTables['anagra'].".cell,
       ".$gTables['anagra'].".citspe, ".$gTables['anagra'].".prospe, ".$gTables['anagra'].".fax,
       ".$gTables['clfoco'].".codice ",  $gTables['instal'].
-		" LEFT JOIN ".$gTables['clfoco']." ON ".$gTables['instal'].".clfoco = ".$gTables['clfoco'].".codice". 
+		" LEFT JOIN ".$gTables['clfoco']." ON ".$gTables['instal'].".clfoco = ".$gTables['clfoco'].".codice".
 		" LEFT JOIN ".$gTables['anagra'].' ON '.$gTables['clfoco'].'.id_anagra = '.$gTables['anagra'].'.id',
 		$where, "id", $limit, $passo);
-		
+
    $pdf = new Report_template();
    $pdf->setVars($admin_aziend,$title);
    $pdf->SetTopMargin(32);
    $pdf->SetFooterMargin(20);
-   $config = new Config;
-   $pdf->AddPage('P',$config->getValue('page_format'));
+   $pdf->AddPage('P');
    $pdf->SetFillColor(hexdec(substr($admin_aziend['colore'],0,2)),hexdec(substr($admin_aziend['colore'],2,2)),hexdec(substr($admin_aziend['colore'],4,2)));
    $row   = gaz_dbi_fetch_array($result);
    $html = file_get_contents( $file );
-   
+
    //cerca i tag per compilare le variabili
    $var = "row";
    $content = getTextBetweenTags($var, $html);
    foreach( $content as $item )
-   {     
+   {
       $html = str_replace ( "<".$var.">".$item."</".$var.">", $row[$item], $html );
    }
-   
+
    $var = "admin_aziend";
    $content = getTextBetweenTags($var, $html);
    foreach( $content as $item )
    {
       $html = str_replace ( "<".$var.">".$item."</".$var.">", $admin_aziend[$item], $html );
    }
-   
-   
+
+
    $pdf->writeHTMLCell(0, 20, '', '', $html, 0, 1, 0, true, '', true);
    $pdf->Output();
 } else {

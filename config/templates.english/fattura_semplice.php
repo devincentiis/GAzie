@@ -389,13 +389,14 @@ class FatturaSemplice extends Template {
         //stampo il castelletto
         $this->SetY(212);
         $this->Cell(62, 6, 'Payment', 'LTR', 0, 'C', 1);
-        $this->Cell(68, 6, 'I.V.A. Details', 'LTR', 0, 'C', 1);
+        $this->Cell(68, 6, 'I.V.A. Details', 'LTRB', 0, 'C', 1);
         $this->Cell(56, 6, 'I N V O I C E   T O T A L', 'LTR', 1, 'C', 1);
         $this->SetFont('helvetica', '', 8);
         $this->Cell(62, 6, $this->pagame['descri'], 'LBR', 0, 'L');
-        $this->Cell(18, 4, 'Taxable', 'LR', 0, 'C', 1);
-        $this->Cell(32, 4, 'Rate', 'LR', 0, 'C', 1);
-        $this->Cell(18, 4, 'Tax', 'LR', 1, 'C', 1);
+        $this->Cell(18, 4, 'Taxable', 'LRB', 0, 'C', 1);
+        $this->Cell(32, 4, 'Rate', 'LRB', 0, 'C', 1);
+        $this->Cell(18, 4, 'Tax', 'LRB', 1, 'C', 1);
+        $y_cast = $this->GetY(); // inizio delle righe del castelletto IVA
         $this->docVars->setTotal();
         foreach ($this->docVars->cast as $key => $value) {
             if ($this->tesdoc['id_tes'] > 0) {
@@ -527,7 +528,11 @@ class FatturaSemplice extends Template {
         if ($this->pagame['incaut'] > 1 || $this->pagame['tippag'] == 'C') {
             $this->docVars->open_drawer();
         }
-        $this->Cell(130, 6, 'Expiry Dates and Rate Amount', 'LTR', 0, 'C', 1);
+        // linee verticali delle colonne del castelletto IVA fino al fondo del riquadro
+        $x_cast = $this->getMargins()['left'] + 62;
+        $this->Line($x_cast + 18, $y_cast, $x_cast + 18, $this->GetY());
+        $this->Line($x_cast + 50, $y_cast, $x_cast + 50, $this->GetY());
+        $this->Cell(130, 6, 'Expiry Dates and Rate Amount', 'LTRB', 0, 'C', 1);
         $this->Cell(56, 6, 'Total carry-overs', 'LTR', 1, 'C', 1);
         $this->Cell(32, 6, $ratpag['giorno']['0'] . '-' . $ratpag['mese']['0'] . '-' . $ratpag['anno']['0'], 'LR', 0, 'C');
         $this->Cell(33, 6, $ratpag['giorno']['1'] . '-' . $ratpag['mese']['1'] . '-' . $ratpag['anno']['1'], 'LR', 0, 'C');

@@ -78,8 +78,7 @@ $pdf = new Report_template();
 $pdf->setVars($admin_aziend,$title);
 $pdf->SetTopMargin(39);
 $pdf->SetFooterMargin(20);
-$config = new Config;
-$pdf->AddPage('P',$config->getValue('page_format'));
+$pdf->AddPage('P');
 
 $totmovpre =0.00;
 $totmovsuc =0.00;

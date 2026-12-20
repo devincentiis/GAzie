@@ -138,9 +138,9 @@ class PreventivoFornitore extends Template
         $this->Cell(56,6, 'T O T A L E','LTR',1,'C',1);
         $this->SetFont('helvetica', '', 8);
         $this->Cell(62,6, $this->pagame['descri'],1,0,'C');
-        $this->Cell(25,4, 'Imponibile','LR',0,'C',1);
-        $this->Cell(18,4, 'Aliquota','LR',0,'C',1);
-        $this->Cell(25,4, 'Imposta','LR',1,'C',1);
+        $this->Cell(25,4, 'Imponibile','LRB',0,'C',1);
+        $this->Cell(18,4, 'Aliquota','LRB',0,'C',1);
+        $this->Cell(25,4, 'Imposta','LRB',1,'C',1);
         $this->docVars->setTotal();
         $totimpmer = $this->docVars->totimpmer;
         $speseincasso = $this->docVars->speseincasso;

@@ -1,0 +1,1512 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="icqrfWSOlio"
+	targetNamespace="http://cooperazione.sian.it/wsTOAST/services" xmlns="http://schemas.xmlsoap.org/wsdl/"
+	xmlns:egov="http://www.cnipa.it/schemas/2003/eGovIT/Busta1_0/"
+	xmlns:http="http://schemas.xmlsoap.org/wsdl/http/" xmlns:mime="http://schemas.xmlsoap.org/wsdl/mime/"
+	xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:soapenc="http://schemas.xmlsoap.org/soap/encoding/"
+	xmlns:tns="http://cooperazione.sian.it/wsTOAST/services" xmlns:tns2="http://cooperazione.sian.it/schema/icqrfWSOlio"
+	xmlns:tns3="http://cooperazione.sian.it/schema/SoapAutenticazione"
+	xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+
+	<types>
+
+		<xsd:schema targetNamespace="http://cooperazione.sian.it/schema/SoapAutenticazione">
+
+			<xsd:element name="SOAPAutenticazione" type="tns3:SOAPAutenticazione" />
+
+			<xsd:complexType name="SOAPAutenticazione">
+
+				<xsd:sequence>
+
+					<xsd:element name="username" type="xsd:string" />
+
+					<xsd:element name="password" type="xsd:string" />
+
+					<xsd:element name="nomeServizio" type="xsd:string" />
+
+				</xsd:sequence>
+
+			</xsd:complexType>
+
+		</xsd:schema>
+
+		<xsd:schema xmlns:tns2="http://cooperazione.sian.it/schema/icqrfWSOlio"
+			xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+			attributeFormDefault="unqualified"
+			elementFormDefault="qualified" 
+			targetNamespace="http://cooperazione.sian.it/schema/icqrfWSOlio">
+
+			<xsd:simpleType name="Char1Type">
+				<xsd:restriction base="xsd:string">
+					<xsd:minLength value="1" />
+					<xsd:maxLength value="1" />
+				</xsd:restriction>
+			</xsd:simpleType>
+
+			<xsd:simpleType name="Char2Type">
+				<xsd:restriction base="xsd:string">
+					<xsd:minLength value="1" />
+					<xsd:maxLength value="2" />
+				</xsd:restriction>
+			</xsd:simpleType>
+
+			<xsd:simpleType name="Char3Type">
+				<xsd:restriction base="xsd:string">
+					<xsd:minLength value="1" />
+					<xsd:maxLength value="3" />
+				</xsd:restriction>
+			</xsd:simpleType>
+			
+			<xsd:simpleType name="FlagType">
+				<xsd:restriction base="xsd:string">
+					<xsd:enumeration value="" />
+					<xsd:enumeration value="X" />
+					<xsd:enumeration value="B" />     <xsd:enumeration value="W" />     </xsd:restriction>
+			</xsd:simpleType>
+			
+			<xsd:simpleType name="FlagStatoType">
+				<xsd:restriction base="xsd:string">
+					<xsd:enumeration value="A" />   <xsd:enumeration value="C" />    <xsd:enumeration value="CU" />  </xsd:restriction>
+			</xsd:simpleType>
+			
+			<xsd:simpleType name="FlagTipoSilos">
+				<xsd:restriction base="xsd:string">
+					<xsd:enumeration value="" />
+					<xsd:enumeration value="1" />
+					<xsd:enumeration value="2" />
+					<xsd:enumeration value="3" />
+					<xsd:enumeration value="4" />
+					<xsd:enumeration value="5" />
+					<xsd:enumeration value="6" />
+				</xsd:restriction>
+			</xsd:simpleType>
+			
+			<xsd:simpleType name="FlagOperazione">
+				<xsd:restriction base="xsd:string">
+					<xsd:enumeration value="0" />   <xsd:enumeration value="1" />  <xsd:enumeration value="2" />  </xsd:restriction>
+			</xsd:simpleType>
+			
+			<xsd:simpleType name="FlagStatoDittaType">
+				<xsd:restriction base="xsd:string">
+					<xsd:enumeration value="IT" />
+					<xsd:enumeration value="CE" />
+					<xsd:enumeration value="NE" />
+				</xsd:restriction>
+			</xsd:simpleType>
+			
+			<xsd:simpleType name="TipoRecoType">
+				<xsd:restriction base="xsd:string">
+					<xsd:enumeration value="I" />
+					<xsd:enumeration value="C" />
+				</xsd:restriction>
+			</xsd:simpleType>
+
+			<xsd:simpleType name="Varchar10MaxType">
+				<xsd:restriction base="xsd:string">
+					<xsd:maxLength value="10" />
+				</xsd:restriction>
+			</xsd:simpleType>
+
+			<xsd:simpleType name="Varchar20MaxType">
+				<xsd:restriction base="xsd:string">
+					<xsd:maxLength value="20" />
+				</xsd:restriction>
+			</xsd:simpleType>
+			
+			<xsd:simpleType name="Varchar13Type">
+				<xsd:restriction base="xsd:string">
+					<xsd:maxLength value="13" />
+				</xsd:restriction>
+			</xsd:simpleType>
+			
+			<xsd:simpleType name="Varchar50MaxType">
+				<xsd:restriction base="xsd:string">
+					<xsd:maxLength value="50" />
+				</xsd:restriction>
+			</xsd:simpleType>
+
+			<xsd:simpleType name="Varchar80MaxType">
+				<xsd:restriction base="xsd:string">
+					<xsd:maxLength value="80" />
+				</xsd:restriction>
+			</xsd:simpleType>
+
+			<xsd:simpleType name="Varchar300MaxType">
+				<xsd:restriction base="xsd:string">
+					<xsd:maxLength value="300" />
+				</xsd:restriction>
+			</xsd:simpleType>
+			
+			<xsd:simpleType name="Varchar150MaxType">
+				<xsd:restriction base="xsd:string">
+					<xsd:maxLength value="150" />
+				</xsd:restriction>
+			</xsd:simpleType>
+
+			<xsd:simpleType name="Varchar4000MaxType">
+				<xsd:restriction base="xsd:string">
+					<xsd:maxLength value="4000" />
+				</xsd:restriction>
+			</xsd:simpleType>
+
+			<xsd:simpleType name="Numero4Type">
+				<xsd:restriction base="xsd:integer">
+					<xsd:totalDigits value="4" />
+				</xsd:restriction>
+			</xsd:simpleType>
+			
+			<xsd:simpleType name="Numero10Type">
+				<xsd:restriction base="xsd:integer">
+					<xsd:totalDigits value="10" />
+				</xsd:restriction>
+			</xsd:simpleType>
+			
+			<xsd:simpleType name="Numero13Type">
+				<xsd:restriction base="xsd:integer">
+					<xsd:totalDigits value="13" />
+				</xsd:restriction>
+			</xsd:simpleType>
+			
+			<xsd:simpleType name="Numero2Type">
+				<xsd:restriction base="xsd:integer">
+					<xsd:totalDigits value="2" />
+				</xsd:restriction>
+			</xsd:simpleType>
+		  
+			<xsd:simpleType name="DataType">
+				<xsd:restriction base="xsd:string">
+					<xsd:maxLength value="8" /> 
+				</xsd:restriction>
+			</xsd:simpleType>
+					
+			<xsd:simpleType name="DataOraType">
+				<xsd:restriction base="xsd:string">
+					<xsd:maxLength value="17" /> 
+				</xsd:restriction>
+			</xsd:simpleType>
+			
+			<xsd:simpleType name="CodiceFiscalePersonaFisicaType">
+				<xsd:restriction base="xsd:string">
+					<xsd:pattern value="[A-Za-z]{6}[0-9]{2}[A-Za-z]{1}[0-9]{2}[A-Za-z0-9]{5}" />
+				</xsd:restriction>
+			</xsd:simpleType>
+
+			<xsd:simpleType name="CodiceFiscalePersonaGiuridicaType">
+				<xsd:restriction base="xsd:string">
+					<xsd:pattern value="[0-9]{11}" />
+				</xsd:restriction>
+			</xsd:simpleType>
+			
+			<xsd:simpleType name="TipoGiacenzaType">
+				<xsd:restriction base="xsd:string">
+					<xsd:enumeration value="SF" />   <xsd:enumeration value="CO" />  <xsd:enumeration value="SA" />  <xsd:enumeration value="OL" />  </xsd:restriction>
+			</xsd:simpleType>
+
+			<xsd:element name="EsitoResponseType">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="0" name="Esito" nillable="false" type="tns2:Char2Type"/>
+						<xsd:element minOccurs="0" name="Message" nillable="false" type="tns2:Varchar4000MaxType"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+
+			<xsd:complexType name="CUAAType">
+				<xsd:choice>
+					<xsd:element name="CodiceFiscalePersonaFisica" type="tns2:CodiceFiscalePersonaFisicaType"/>
+					<xsd:element name="CodiceFiscalePersonaGiuridica" type="tns2:CodiceFiscalePersonaGiuridicaType"/>
+				</xsd:choice>
+			</xsd:complexType>
+			
+			<xsd:complexType name="ArrayOfOperazioni">
+				<xsd:sequence>
+					<xsd:element minOccurs="0" maxOccurs="unbounded" name="OperazioneDettaglioInput" type="tns2:OperazioneType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="OperazioniInput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="1" name="idRichiesta" type="tns2:Varchar150MaxType" /> 
+						<xsd:element minOccurs="1" ref="tns2:RichiestaOperazioniInput"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			
+			<xsd:element name="RichiestaOperazioniInput" type="tns2:ArrayOfOperazioni"/>
+			
+			<xsd:element name="OperazioneDettaglioInput" type="tns2:OperazioneType" />
+			<xsd:complexType name="OperazioneType">
+				<xsd:sequence>
+					<xsd:element minOccurs="1" name="Cuaa" nillable="false" type="tns2:CUAAType"/>
+					<xsd:element minOccurs="1" name="IdStabilimento" nillable="false" type="tns2:Numero10Type"/>
+					<xsd:element minOccurs="1" name="NumeOper" nillable="false" type="tns2:Numero10Type"/>
+					<xsd:element minOccurs="1" name="DataOper" 	 nillable="false" type="tns2:DataType"/>
+					<xsd:element minOccurs="1" name="NumeDocuGiust" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="DataDocuGiust" 	 nillable="true" type="tns2:DataType"/>
+					<xsd:element minOccurs="1" name="CodiOper" 	 nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="CodiSoggFcto" nillable="true" type="tns2:Numero10Type"/>
+					<xsd:element minOccurs="1" name="CodiSoggComm" nillable="true" type="tns2:Numero10Type"/>
+					<xsd:element minOccurs="1" name="QntaCariOlve" nillable="true" type="tns2:Numero13Type"/>
+					<xsd:element minOccurs="1" name="QntaScarOlve" nillable="true" type="tns2:Numero13Type"/>
+					<xsd:element minOccurs="1" name="CodiceSilos" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="CodiceSilosDest" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="IdStabilimentoDest" nillable="true" type="tns2:Numero10Type"/>
+					<xsd:element minOccurs="1" name="DescCateOlio" nillable="true" type="tns2:Numero2Type"/>
+					<xsd:element minOccurs="1" name="DescCateOlioFineOper" nillable="true" type="tns2:Numero2Type"/>
+					<xsd:element minOccurs="1" name="DescOrigOlioMacr" nillable="true" type="tns2:Numero2Type"/>
+					<xsd:element minOccurs="1" name="DescOrigOlioSpec" nillable="true" type="tns2:Varchar80MaxType"/>
+					<xsd:element minOccurs="1" name="DescOrigOlioMacrFineOper" nillable="true" type="tns2:Numero2Type"/>				
+					<xsd:element minOccurs="1" name="DescOrigOlioSpecFineOper" nillable="true" type="tns2:Varchar80MaxType"/>
+					<xsd:element minOccurs="1" name="QntaCariSans" nillable="true" type="tns2:Numero13Type"/>
+					<xsd:element minOccurs="1" name="QntaScarSans" nillable="true" type="tns2:Numero13Type"/>
+					<xsd:element minOccurs="1" name="QntaCariOlioSfus" nillable="true" type="tns2:Numero13Type"/>
+					<xsd:element minOccurs="1" name="QntaScarOlioSfus" nillable="true" type="tns2:Numero13Type"/>
+					<xsd:element minOccurs="1" name="QntaCariOlioConf" nillable="true" type="tns2:Numero13Type"/>
+					<xsd:element minOccurs="1" name="QntaScarOlioConf" nillable="true" type="tns2:Numero13Type"/>
+					<xsd:element minOccurs="1" name="QntaPerdLavo" nillable="true" type="tns2:Numero13Type"/>
+					<xsd:element minOccurs="1" name="LottOlio" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="1" name="DescNote" nillable="true" type="tns2:Varchar300MaxType"/>
+					<xsd:element minOccurs="1" name="FlagLavoContTerz" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="1" name="FlagIndiPrimSpre" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="1" name="FlagIndiPrimSpreFineOper" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="1" name="FlagIndiEstrFred" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="1" name="FlagIndiEstrFredFineOper" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="1" name="FlagBiol" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="1" name="FlagBiolFineOper" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="1" name="FlagConv" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="1" name="FlagConvFineOper" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="1" name="FlagNonEtic" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="1" name="FlagNonEticFineOper" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="1" name="DataRaccOliv" nillable="true" type="tns2:DataOraType"/>
+					<xsd:element minOccurs="1" name="DataMoliOliv" nillable="true" type="tns2:DataOraType"/>
+					<xsd:element minOccurs="1" name="Annata" nillable="true" type="tns2:Numero4Type"/>
+					<xsd:element minOccurs="1" name="SeriCollDal" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="SeriCollAl" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="CapaConf" nillable="true" type="tns2:Numero13Type"/>
+					<xsd:element minOccurs="1" name="DataCert" 	 nillable="true" type="tns2:DataType"/>
+					<xsd:element minOccurs="1" name="NumeCert" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="TipoRecoInvi" 	 nillable="false" type="tns2:TipoRecoType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:complexType name="ArrayOfErrori">
+				<xsd:sequence>
+					<xsd:element minOccurs="0" maxOccurs="unbounded" name="Errore" type="tns2:ErroreType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:complexType name="ErroreType">
+				<xsd:sequence>
+					<xsd:element minOccurs="1" name="NumeProg" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="CampoErrore" nillable="false" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="1" name="CodiceErrore" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="DescrizioneErrore" 	 nillable="false" type="tns2:Varchar80MaxType"/>
+					<xsd:element minOccurs="1" name="FlagErrore" nillable="false" type="tns2:FlagType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:complexType name="ArrayOfEsitiElabOperazioni"> 
+				<xsd:sequence>
+					<xsd:element minOccurs="0" maxOccurs="unbounded" name="DettaglioEsitiElabOperazioni" type="tns2:EsitiElabOperazioniType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+				
+			<xsd:complexType name="ElencoEsitiElabOperazioni" >
+				<xsd:sequence>
+					<xsd:element minOccurs="0" name="Esiti" nillable="false" type="tns2:ArrayOfEsitiElabOperazioni"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:complexType name="EsitiElabOperazioniType">
+				<xsd:sequence>
+					<xsd:element minOccurs="1" name="idRichiesta"  nillable="false" type="tns2:Varchar20MaxType" /> 
+					<xsd:element minOccurs="1" name="DataInvio" nillable="false" type="tns2:DataType"/>
+					<xsd:element minOccurs="0" name="DataElab" nillable="false" type="tns2:DataType"/>
+					<xsd:element minOccurs="1" name="Esito" nillable="false" type="tns2:Varchar50MaxType"/>
+					<xsd:element minOccurs="0" name="DettaglioErrori" nillable="false" type="tns2:ArrayOfErrori"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="DomandaResponse" type="tns2:DomandaResponseType" />
+			<xsd:complexType name="DomandaResponseType">
+				<xsd:sequence>
+					<xsd:element minOccurs="1" name="Esito" nillable="false" type="tns2:Char1Type"/>
+					<xsd:element minOccurs="1" name="Message" nillable="false" type="tns2:Varchar4000MaxType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="InputGetOperSiRO" type="tns2:InputGetOperSiROType" />
+			<xsd:complexType name="InputGetOperSiROType">
+				<xsd:sequence>
+					<xsd:element minOccurs="1" name="DataInizioRicerca" nillable="false" type="tns2:DataType"/>
+					<xsd:element minOccurs="1" name="DataFineRicerca" nillable="false" type="tns2:DataType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="OutputGetOperSiRO" type="tns2:OutputGetOperSiROType" />
+			<xsd:complexType name="OutputGetOperSiROType">
+				<xsd:sequence>
+					<xsd:element minOccurs="0" name="ElencoEsitiElabOperazioni" nillable="false" type="tns2:ElencoEsitiElabOperazioni"/> 
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="InputVisureRegistro">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="1" name="Cuaa" nillable="false" type="tns2:CUAAType"/>
+						<xsd:element minOccurs="1" name="IdStabilimento" nillable="false" type="tns2:Varchar10MaxType"/>
+						<xsd:element minOccurs="0" name="NumeOper" nillable="true" type="tns2:Numero10Type"/>
+						<xsd:element minOccurs="1" name="DataOper" 	 nillable="false" type="tns2:DataType"/>
+						<xsd:element minOccurs="0" name="CodiOper" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			
+			<xsd:element name="OutputVisureRegistro">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="1" name="Cuaa" nillable="false" type="tns2:CUAAType"/>
+						<xsd:element minOccurs="1" name="IdStabilimento" nillable="false" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="1" name="NumeOper" nillable="false" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="1" name="DataOper" 	 nillable="false" type="tns2:DataType"/>
+						<xsd:element minOccurs="1" name="NumeDocuGiust" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+						<xsd:element minOccurs="0" name="DataDocuGiust" 	 nillable="true" type="tns2:DataType"/>
+						<xsd:element minOccurs="1" name="CodiOper" 	 nillable="false" type="tns2:Varchar10MaxType"/>
+						<xsd:element minOccurs="0" name="CodiSoggFcto" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="CodiSoggComm" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="QntaCariOlve" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="QntaScarOlve" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="CodiceSilos" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+						<xsd:element minOccurs="0" name="CodiceSilosDest" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+						<xsd:element minOccurs="0" name="IdStabilimentoDest" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="DescCateOlio" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="DescCateOlioFineOper" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="DescOrigOlioMacr" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="DescOrigOlioSpec" nillable="true" type="tns2:Varchar80MaxType"/>
+						<xsd:element minOccurs="0" name="DescOrigOlioMacrFineOper" nillable="true" type="tns2:Varchar20MaxType"/>				
+						<xsd:element minOccurs="0" name="DescOrigOlioSpecFineOper" nillable="true" type="tns2:Varchar80MaxType"/>
+						<xsd:element minOccurs="0" name="QntaCariSans" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="QntaScarSans" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="QntaCariOlioSfus" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="QntaScarOlioSfus" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="QntaCariOlioConf" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="QntaScarOlioConf" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="QntaPerdLavo" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="LottOlio" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="DescNote" nillable="true" type="tns2:Varchar300MaxType"/>
+						<xsd:element minOccurs="0" name="FlagLavoContTerz" nillable="true" type="tns2:FlagType"/>
+						<xsd:element minOccurs="0" name="FlagIndiPrimSpre" nillable="true" type="tns2:FlagType"/>
+						<xsd:element minOccurs="0" name="FlagIndiPrimSpreFineOper" nillable="true" type="tns2:FlagType"/>
+						<xsd:element minOccurs="0" name="FlagIndiEstrFred" nillable="true" type="tns2:FlagType"/>
+						<xsd:element minOccurs="0" name="FlagIndiEstrFredFineOper" nillable="true" type="tns2:FlagType"/>
+						<xsd:element minOccurs="0" name="FlagBiol" nillable="true" type="tns2:FlagType"/>
+						<xsd:element minOccurs="0" name="FlagBiolFineOper" nillable="true" type="tns2:FlagType"/>
+						<xsd:element minOccurs="0" name="FlagConv" nillable="true" type="tns2:FlagType"/>
+						<xsd:element minOccurs="0" name="FlagConvFineOper" nillable="true" type="tns2:FlagType"/>
+						<xsd:element minOccurs="0" name="FlagNonEtic" nillable="true" type="tns2:FlagType"/>
+						<xsd:element minOccurs="0" name="FlagNonEticFineOper" nillable="true" type="tns2:FlagType"/>
+						<xsd:element minOccurs="0" name="DataRaccOliv" nillable="true" type="tns2:DataOraType"/>
+						<xsd:element minOccurs="0" name="DataMoliOliv" nillable="true" type="tns2:DataOraType"/>
+						<xsd:element minOccurs="0" name="Annata" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="SeriCollDal" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+						<xsd:element minOccurs="0" name="SeriCollAl" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+						<xsd:element minOccurs="0" name="CapaConf" nillable="true" type="tns2:Varchar20MaxType"/>
+						<xsd:element minOccurs="0" name="DataCert" 	 nillable="true" type="tns2:DataType"/>
+						<xsd:element minOccurs="0" name="NumeCert" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			
+			<xsd:element name="OutputTrasmissione">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="1" name="Codice" nillable="false" type="tns2:Char3Type"/>
+						<xsd:element minOccurs="1" name="IdTrasmissione" nillable="false" type="tns2:Varchar50MaxType"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			
+			<xsd:element name="InputTrasmissione">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="1" name="IdTrasmissione" nillable="false" type="tns2:Varchar50MaxType"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			
+			<xsd:complexType name="ArrayOfSoggettiInput">
+				<xsd:sequence>
+					<xsd:element minOccurs="0" maxOccurs="unbounded" name="DatiSoggetto" type="tns2:SoggettoTypeInput"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="SoggettiInput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="1" name="idRichiesta" type="tns2:Varchar150MaxType" /> 
+						<xsd:element minOccurs="1" ref="tns2:ElencoSoggettiInput"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			
+			<xsd:element name="ElencoSoggettiInput" type="tns2:ArrayOfSoggettiInput"/>
+			
+			<xsd:element name="DatiSoggettoInput"  type="tns2:SoggettoTypeInput"/>
+			
+			<xsd:complexType name="SoggettoTypeInput">
+				<xsd:sequence>
+					<xsd:element minOccurs="1" name="Cuaa" nillable="false" type="tns2:CUAAType"/>
+					<xsd:element minOccurs="1" name="IdStabilimento" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="StatoDitta" nillable="false" type="tns2:FlagStatoDittaType"/>
+					<xsd:element minOccurs="0" name="IdenFiscaleSoggetto" nillable="true" type="tns2:CUAAType" />
+					<xsd:element minOccurs="1" name="CodiSogg" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="DenoSoggetto" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="1" name="Indirizzo" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="CodiceNazione" nillable="true" type="tns2:Char2Type"/>
+					<xsd:element minOccurs="0" name="CodiceIstatProvincia" nillable="true" type="tns2:Char3Type"/>
+					<xsd:element minOccurs="0" name="CodiceIstatComune" nillable="true" type="tns2:Char3Type"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="OutputGetSogg">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="1" name="Cuaa" nillable="false" type="tns2:CUAAType"/>
+						<xsd:element minOccurs="1" name="CodiSogg" nillable="false" type="tns2:Varchar10MaxType"/>
+						<xsd:element minOccurs="1" ref="tns2:EsitoResponseType" />
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			
+			<xsd:complexType name="ArrayOfSilosInput">
+				<xsd:sequence>
+					<xsd:element minOccurs="0" maxOccurs="unbounded" name="DatiSilosInput" type="tns2:SilosTypeInput"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="SilosInput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="1" name="idRichiesta" type="tns2:Varchar150MaxType" /> 
+						<xsd:element minOccurs="1" ref="tns2:RichiestaSilosInput"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			
+			<xsd:element name="RichiestaSilosInput" type="tns2:ArrayOfSilosInput"/>
+			
+			<xsd:element name="DatiSilosInput" type="tns2:SilosTypeInput"/>
+			
+			<xsd:complexType name="SilosTypeInput">
+				<xsd:sequence>
+					<xsd:element minOccurs="1" name="Cuaa" nillable="false" type="tns2:CUAAType"/>
+					<xsd:element minOccurs="1" name="IdStabilimento" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="CodiceSilos" 	 nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="CapaSilos" nillable="true" type="tns2:Varchar13Type"/>
+					<xsd:element minOccurs="0" name="FlagAffitto" nillable="false" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="CodiceFiscaleLocatore" nillable="true" type="tns2:CUAAType"/>
+					<xsd:element minOccurs="0" name="DataFineContratto" nillable="true" type="tns2:DataType"/>
+					<xsd:element minOccurs="1" name="GiacenzaIniz" nillable="false" type="tns2:Varchar13Type"/>
+					<xsd:element minOccurs="1" name="DataGiacenzaIniz" nillable="true" type="tns2:DataType"/>
+					<xsd:element minOccurs="0" name="DescCateOlio" nillable="true" type="tns2:Numero2Type"/>
+					<xsd:element minOccurs="0" name="DescOrigOlioMacr" nillable="true" type="tns2:Numero2Type"/>
+					<xsd:element minOccurs="1" name="DescOrigOlioSpec" nillable="true" type="tns2:Varchar80MaxType"/>
+					<xsd:element minOccurs="1" name="FlagIndiPrimSpre" nillable="false" type="tns2:FlagType"/>
+					<xsd:element minOccurs="1" name="FlagIndiEstrFred" nillable="false" type="tns2:FlagType"/>
+					<xsd:element minOccurs="1" name="FlagBiol" nillable="false" type="tns2:FlagType"/>
+					<xsd:element minOccurs="1" name="FlagConv" nillable="false" type="tns2:FlagType"/>
+					<xsd:element minOccurs="1" name="TipologiaRecipiente" nillable="true" type="tns2:FlagTipoSilos"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="OutputGetSilo">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="1" name="Cuaa" nillable="false" type="tns2:CUAAType"/>
+						<xsd:element minOccurs="1" name="IdStabilimento" nillable="false" type="tns2:Varchar10MaxType"/>
+						<xsd:element minOccurs="1" name="CodiceSilos" 	 nillable="false" type="tns2:Varchar10MaxType"/>
+						<xsd:element minOccurs="1" ref="tns2:EsitoResponseType" />
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			
+			<xsd:element name="InputCuaa">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element  name="Cuaa" minOccurs="1" maxOccurs="1" nillable="false"  type="tns2:CUAAType" /> 
+						<xsd:element  name="codiceSoggettoDA" minOccurs="1" maxOccurs="1" nillable="false"  type="xsd:integer" /> 
+						<xsd:element  name="codiceSoggettoA" minOccurs="1" maxOccurs="1" nillable="false"  type="xsd:integer" /> 
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			
+			<xsd:element name="InputVisureSilos">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="1" name="Cuaa" nillable="false" type="tns2:CUAAType"/>
+						<xsd:element minOccurs="1" name="IdStabilimento" nillable="false" type="tns2:Varchar10MaxType"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+
+			<xsd:element name="ElencoSilosOutput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="0" maxOccurs="unbounded" name="DatiSilosOutput" type="tns2:SilosTypeOutput"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			
+			<xsd:complexType name="SilosTypeOutput">
+				<xsd:sequence>
+					<xsd:element minOccurs="1" name="Cuaa" nillable="false" type="tns2:CUAAType"/>
+					<xsd:element minOccurs="1" name="CodiceSilos" 	 nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="CapaSilos" nillable="true" type="tns2:Varchar13Type"/>
+					<xsd:element minOccurs="1" name="Giacenza" nillable="false" type="tns2:Varchar13Type"/>
+					<xsd:element minOccurs="0" name="FlagAffitto" nillable="false" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="CodiceFiscaleLocatore" nillable="true" type="tns2:CUAAType"/>
+					<xsd:element minOccurs="0" name="DataFineContratto" nillable="true" type="tns2:DataType"/>
+					<xsd:element minOccurs="1" name="DataApertura" nillable="true" type="tns2:DataType"/>
+					<xsd:element minOccurs="0" name="StatoRecipiente" nillable="true" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="1" name="TipologiaRecipiente" nillable="true" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="DataChiusura" nillable="true" type="tns2:DataType"/>
+					<xsd:element minOccurs="0" name="CausaleChiusura" nillable="true" type="tns2:DataType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="ElencoSoggettiOutput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="0" maxOccurs="unbounded" name="DatiSoggetto" type="tns2:SoggettoTypeOutput"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+				
+			<xsd:complexType name="SoggettoTypeOutput">
+				<xsd:sequence>
+					<xsd:element minOccurs="1" name="Cuaa" nillable="false" type="tns2:CUAAType"/>
+					<xsd:element minOccurs="1" name="StatoDitta" nillable="false" type="tns2:FlagStatoDittaType"/>
+					<xsd:element minOccurs="0" name="IdenFiscaleSoggetto" nillable="true" type="tns2:CUAAType" />
+					<xsd:element minOccurs="1" name="CodiSogg" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="DenoSoggetto" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="1" name="Indirizzo" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="Comune" nillable="true" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="CodiceIstatComune" nillable="true" type="tns2:Char3Type"/>
+					<xsd:element minOccurs="0" name="Provincia" nillable="true" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="CodiceIstatProvincia" nillable="true" type="tns2:Char3Type"/>
+					<xsd:element minOccurs="0" name="Nazione" nillable="true" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="CodiceNazione" nillable="true" type="tns2:Char2Type"/>
+					<xsd:element minOccurs="0" name="Stato" nillable="true" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="StatoValidazione" nillable="true" type="tns2:Varchar150MaxType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="InputElenchi" type="tns2:InputElenchiType" />
+			<xsd:complexType name="InputElenchiType">
+				<xsd:sequence>
+					<xsd:element minOccurs="1" name="Cuaa" nillable="false" type="tns2:CUAAType"/>
+					<xsd:element minOccurs="1" name="IdStabilimento" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="DataInizioRicerca" nillable="false" type="tns2:DataType"/>
+					<xsd:element minOccurs="1" name="DataFineRicerca" nillable="false" type="tns2:DataType"/>
+					<xsd:element minOccurs="0" name= "StatoOperazioni" nillable="true" type="tns2:FlagOperazione"/>
+				</xsd:sequence>
+			</xsd:complexType>
+				
+			<xsd:element name="ElencoMovimentiOutput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="0" maxOccurs="unbounded" name="DatiMovimenti" type="tns2:MovimentiTypeOutput"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			 
+			<xsd:complexType name="MovimentiTypeOutput">
+				<xsd:sequence>
+					<xsd:element minOccurs="0" name="DescrizioneErrore" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="NumeOper" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="DataOper" 	 nillable="false" type="tns2:DataType"/>
+					<xsd:element minOccurs="0" name="CodiOper" 	 nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="DescrizioneOperazione" 	 nillable="false" type="tns2:Varchar80MaxType"/>
+					<xsd:element minOccurs="0" name="NumeDocuGiust" 	 nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="DataDocuGiust" 	 nillable="false" type="tns2:DataType"/>
+					<xsd:element minOccurs="0" name="IdStabilimentoProvDest" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="CodiSoggFcto" nillable="true" type="tns2:Varchar10MaxType"/> 
+					<xsd:element minOccurs="0" name="IdenFiscaleFcto" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="DenoFcto" nillable="true" type="tns2:Varchar80MaxType"/>
+					<xsd:element minOccurs="0" name="ValidazioneFcto" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="CodiSoggComm" nillable="true" type="tns2:Varchar10MaxType"/> 
+					<xsd:element minOccurs="0" name="IdenFiscaleComm" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="DenoComm" nillable="true" type="tns2:Varchar80MaxType"/>
+					<xsd:element minOccurs="0" name="ValidazioneComm" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="DescCateOlio" nillable="false" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="DescOrigOlio" nillable="false" type="tns2:Varchar80MaxType"/>
+					<xsd:element minOccurs="0" name="QntaCariOlve" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="QntaScarOlve" nillable="true" type="tns2:Varchar20MaxType"/> 
+					<xsd:element minOccurs="0" name="PercSansMoli" nillable="true" type="tns2:Char3Type"/> 
+					<xsd:element minOccurs="0" name="QntaCariSans" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="QntaScarSans" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="QntaCariOlioSfus" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="QntaScarOlioSfus" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="CodiceSilos" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="GiacenzaIniz" nillable="true" type="tns2:Varchar13Type"/>
+					<xsd:element minOccurs="0" name="GiacenzaFine" nillable="true" type="tns2:Varchar13Type"/>
+					<xsd:element minOccurs="0" name="QntaCariOlioConf" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="QntaScarOlioConf" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="LottOlio" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="FlagNonEtic" nillable="true" type="tns2:FlagType"/> 
+					<xsd:element minOccurs="0" name="QntaPerdLavo" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="FlagLavoContTerz" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagIndiPrimSpre" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagIndiEstrFred" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagBiol" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagConv" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="DataRaccOliv" nillable="true" type="tns2:DataOraType"/>
+					<xsd:element minOccurs="0" name="DataMoliOliv" nillable="true" type="tns2:DataOraType"/>
+					<xsd:element minOccurs="0" name="Annata" nillable="true" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="SeriCollDal" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="SeriCollAl" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="CapaConf" nillable="true" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="DataCert" 	 nillable="true" type="tns2:DataType"/>
+					<xsd:element minOccurs="0" name="NumeCert" 	 nillable="true" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="DescNote" nillable="true" type="tns2:Varchar300MaxType"/>
+					<xsd:element minOccurs="0" name="Warning" nillable="true" type="tns2:Varchar300MaxType"/>
+					<xsd:element minOccurs="0" name="DataInse" 	 nillable="false" type="tns2:DataType"/>
+					<xsd:element minOccurs="0" name="DataAggi" 	 nillable="false" type="tns2:DataType"/>
+					<xsd:element minOccurs="0" name="GiorniRitardo" 	 nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="StatoOperazione" nillable="true" type="tns2:Varchar20MaxType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="ElencoSerbatoiOutput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="0" maxOccurs="unbounded" name="DatiSerbatoi" type="tns2:SerbatoiTypeOutput"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		 
+			<xsd:complexType name="SerbatoiTypeOutput">
+				<xsd:sequence>
+					<xsd:element minOccurs="0" name="DescrizioneErrore" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="NumeroRecipiente" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="CapaRecipiente" nillable="false" type="tns2:Varchar13Type"/>
+					<xsd:element minOccurs="0" name="Stato" 	 nillable="false" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="DataApertura" 	 nillable="false" type="tns2:DataType"/>
+					<xsd:element minOccurs="0" name="DataInizioAttivita" 	 nillable="false" type="tns2:DataType"/>
+					<xsd:element minOccurs="0" name="FlagReciCumu" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="TipologiaRecipiente" nillable="true" type="tns2:FlagTipoSilos"/>
+					<xsd:element minOccurs="0" name="FlagAffitto" nillable="false" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="CodiceFiscaleLocatore" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="DataFineContratto" nillable="true" type="tns2:DataType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+				
+			<xsd:element name="ElencoAnagraficheOutput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="0" maxOccurs="unbounded" name="DatiAnagrafiche" type="tns2:AnagraficheTypeOutput"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		 
+			<xsd:complexType name="AnagraficheTypeOutput">
+				<xsd:sequence>
+					<xsd:element minOccurs="0" name="DescrizioneErrore" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="StatoDitta" nillable="false" type="tns2:FlagStatoDittaType"/>
+					<xsd:element minOccurs="0" name="IdenFiscaleSoggetto" nillable="true" type="tns2:Varchar20MaxType" />
+					<xsd:element minOccurs="0" name="CodiSogg" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="DenoSoggetto" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="Indirizzo" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="Comune" nillable="true" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="CodiceIstatComune" nillable="true" type="tns2:Char3Type"/>
+					<xsd:element minOccurs="0" name="Provincia" nillable="true" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="CodiceIstatProvincia" nillable="true" type="tns2:Char3Type"/>
+					<xsd:element minOccurs="0" name="Nazione" nillable="true" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="CodiceNazione" nillable="true" type="tns2:Char2Type"/>
+					<xsd:element minOccurs="0" name="StatoSoggetto" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="StatoValidazione" nillable="true" type="tns2:Varchar50MaxType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="ElencoFileUploadOutput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="0" maxOccurs="unbounded" name="DatiFileUpload" type="tns2:FileUploadTypeOutput"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		 
+			<xsd:complexType name="FileUploadTypeOutput">
+				<xsd:sequence>
+					<xsd:element minOccurs="0" name="DescrizioneErrore" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="CodiceFileUpload" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="DataInvio" 	 nillable="false" type="tns2:DataType"/>
+					<xsd:element minOccurs="0" name="StatoFile" nillable="false" type="tns2:Varchar20MaxType"/> 
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="InputElencoErroriEsiti" type="tns2:InputElencoErroriEsitiType" />
+			<xsd:complexType name="InputElencoErroriEsitiType">
+				<xsd:sequence>
+					<xsd:element minOccurs="1" name="Cuaa" nillable="false" type="tns2:CUAAType"/>
+					<xsd:element minOccurs="1" name="IdStabilimento" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="CodiceFileUpload" nillable="false" type="tns2:Varchar150MaxType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+		 
+			<xsd:element name="ElencoErroriEsitiOutput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="0" maxOccurs="unbounded" name="DatiErroriEsiti" type="tns2:ElencoErroriEsitiTypeOutput"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		 
+			<xsd:complexType name="ElencoErroriEsitiTypeOutput">
+				<xsd:sequence>
+					<xsd:element minOccurs="0" name="DescrizioneErrore" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="NumeroRecord" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="NumeroCampo" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="NumeroOperazione" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="DataOperazione" 	 nillable="false" type="tns2:DataType"/>
+					<xsd:element minOccurs="0" name="CodiceOperazione" 	 nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="CodiceErroreFile" 	 nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="DescrizioneErroreFile" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="TipoErrore" nillable="false" type="tns2:Varchar80MaxType"/> 
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="InputIsOperatoreDOP" type="tns2:InputIsOperatoreDOPType" />
+			<xsd:complexType name="InputIsOperatoreDOPType">
+				<xsd:sequence>
+					<xsd:element minOccurs="1" name="Cuaa" nillable="false" type="tns2:CUAAType"/>
+					<xsd:element minOccurs="1" name="CodiceDOP" nillable="false" type="tns2:Varchar10MaxType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="IsOperatoreDOPOutput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="0" maxOccurs="unbounded" name="DatiIsOperatoreDOPOutput" type="tns2:IsOperatoreDOPType"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			
+			<xsd:complexType name="IsOperatoreDOPType">
+				<xsd:sequence>	
+					<xsd:element minOccurs="0" name="DescrizioneErrore" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="FlagOperatore" nillable="false" type="tns2:FlagType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="InputElencoStabilimenti">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element  name="Cuaa" minOccurs="1" maxOccurs="1" nillable="false"  type="tns2:CUAAType" /> 
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+
+			<xsd:element name="ElencoStabilimentiOutput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="0" maxOccurs="unbounded" name="DatiStabilimenti" type="tns2:StabilimentiTypeOutput"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		 
+			<xsd:complexType name="StabilimentiTypeOutput">
+				<xsd:sequence>
+					<xsd:element minOccurs="0" name="DescrizioneErrore" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="IdStabilimento" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="DenoStabilimento" nillable="false" type="tns2:Varchar150MaxType"/> 
+					<xsd:element minOccurs="0" name="Indirizzo" nillable="false" type="tns2:Varchar150MaxType"/> 
+					<xsd:element minOccurs="0" name="Comune" nillable="true" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="Provincia" nillable="true" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="Regione" nillable="true" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="Frantoio" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="Confezionatore" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="TrasformatoreOliveTavola" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="CommercianteSansa" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="CommercianteOlio" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="Sansificio" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="CommercianteOlive" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="Raffineria" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="CommercianteOlioSenzaStabilimento" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="CommercianteOliveSenzaStabilimento" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="CommercianteSansaSenzaStabilimento" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="DataInizioAttivita" 	 nillable="false" type="tns2:DataType"/>
+					<xsd:element minOccurs="0" name="Stato" nillable="true" type="tns2:Varchar150MaxType"/>  
+					<xsd:element minOccurs="0" name="DataChiuUffi" nillable="true" type="tns2:DataType"/>
+					<xsd:element minOccurs="0" name="FlagLavoContTerz" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagAffitto" nillable="false" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="CodiceFiscaleLocatore" nillable="true" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="DataFineContratto" nillable="true" type="tns2:DataType"/>			
+					<xsd:element minOccurs="0" name="PercentualeSansa" nillable="true" type="tns2:Varchar10MaxType"/>	
+					<xsd:element minOccurs="0" name="DichiarazioneArt8EstrFred" nillable="true" type="tns2:FlagType"/>		
+					<xsd:element minOccurs="0" name="DichiarazioneArt8PrimFred" nillable="true" type="tns2:FlagType"/>				
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="InputWSGiacenzaTotale">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element  name="Cuaa" minOccurs="1" maxOccurs="1" nillable="false"  type="tns2:CUAAType" /> 
+						<xsd:element minOccurs="1" name="IdStabilimento" nillable="false" type="tns2:Varchar10MaxType"/>
+						<xsd:element minOccurs="1" name="DataGiacenza" nillable="false" type="tns2:DataType"/>
+						<xsd:element minOccurs="1" name="TipoGiacenza" nillable="false" type="tns2:TipoGiacenzaType"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+
+			<xsd:element name="WSGiacenzaTotaleOutput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="0" maxOccurs="unbounded" name="GiacenzaTotaleOutput" type="tns2:GiacenzaTotaleOutputType"/>
+					</xsd:sequence>
+				</xsd:complexType>			
+			</xsd:element>
+		 
+			<xsd:complexType name="GiacenzaTotaleOutputType">
+				<xsd:sequence>
+					<xsd:element minOccurs="0" name="DescrizioneErrore" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="TipoGiacenza" nillable="false" type="tns2:TipoGiacenzaType"/>
+					<xsd:element minOccurs="0" name="DescCateOlio" nillable="false" type="tns2:Varchar50MaxType"/>
+					<xsd:element minOccurs="0" name="DescOrigOlio" nillable="false" type="tns2:Varchar80MaxType"/>
+					<xsd:element minOccurs="0" name="DescOrigSpec" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0"  name="FlagLavoContTerz" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagIndiPrimSpre" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagIndiEstrFred" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagBiol" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagConv" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagEtic" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="Giacenza" nillable="true" type="tns2:Varchar20MaxType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+
+			<xsd:element name="InputWSGiacenzaSilos">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element  name="Cuaa" minOccurs="1" maxOccurs="1" nillable="false"  type="tns2:CUAAType" /> 
+						<xsd:element minOccurs="1" name="IdStabilimento" nillable="false" type="tns2:Varchar10MaxType"/>
+						<xsd:element minOccurs="1" name="DataGiacenza" nillable="false" type="tns2:DataType"/>
+						<xsd:element minOccurs="1" name="IdSilos" nillable="false" type="tns2:Varchar10MaxType"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+
+			<xsd:element name="WSGiacenzaSilosOutput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="0" maxOccurs="unbounded" name="GiacenzaSilosOutput" type="tns2:GiacenzaSilosOutputType"/>
+					</xsd:sequence>
+				</xsd:complexType>			
+			</xsd:element>
+		 
+			<xsd:complexType name="GiacenzaSilosOutputType">
+				<xsd:sequence>
+					<xsd:element minOccurs="0" name="DescrizioneErrore" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="IdSilos" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="DescCateOlio" nillable="false" type="tns2:Varchar50MaxType"/>
+					<xsd:element minOccurs="0" name="DescOrigOlio" nillable="false" type="tns2:Varchar80MaxType"/>
+					<xsd:element minOccurs="0" name="DescOrigSpec" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0"  name="FlagLavoContTerz" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagIndiPrimSpre" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagIndiEstrFred" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagBiol" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagConv" nillable="true" type="tns2:FlagType"/>					
+					<xsd:element minOccurs="0" name="GiacenzaKG" nillable="true" type="tns2:Varchar20MaxType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+
+			<xsd:element name="InputWSGiacenzaLotto">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element  name="Cuaa" minOccurs="1" maxOccurs="1" nillable="false"  type="tns2:CUAAType" /> 
+						<xsd:element minOccurs="1" name="IdStabilimento" nillable="false" type="tns2:Varchar10MaxType"/>
+						<xsd:element minOccurs="1" name="DataGiacenza" nillable="false" type="tns2:DataType"/>
+						<xsd:element minOccurs="1" name="IdLotto" nillable="false" type="tns2:Varchar20MaxType"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+
+			<xsd:element name="WSGiacenzaLottoOutput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="0" maxOccurs="unbounded" name="GiacenzaLottoOutput" type="tns2:GiacenzaLottoOutputType"/>
+					</xsd:sequence>
+				</xsd:complexType>			
+			</xsd:element>
+		 
+			<xsd:complexType name="GiacenzaLottoOutputType">
+				<xsd:sequence>
+					<xsd:element minOccurs="0" name="DescrizioneErrore" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="IdLotto" nillable="false" type="tns2:Varchar20MaxType"/>
+					<xsd:element minOccurs="0" name="DescCateOlio" nillable="false" type="tns2:Varchar50MaxType"/>
+					<xsd:element minOccurs="0" name="DescOrigOlio" nillable="false" type="tns2:Varchar80MaxType"/>
+					<xsd:element minOccurs="0" name="DescOrigSpec" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0"  name="FlagLavoContTerz" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagIndiPrimSpre" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagIndiEstrFred" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagBiol" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="FlagConv" nillable="true" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="GiacenzaL" nillable="true" type="tns2:Varchar20MaxType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+
+			<xsd:element name="WSCampagnaOlivicolaOutput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="0" name="DescrizioneErrore" nillable="false" type="tns2:Varchar150MaxType"/>
+						<xsd:element minOccurs="0" name="CampagnaAperta" nillable="false" type="tns2:Varchar10MaxType"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			
+			<xsd:element name="WSIncarichiOperatoreDOPOutput">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element minOccurs="0" maxOccurs="unbounded" name="IncarichiOperatoreDOPOutput" type="tns2:IncarichiOperatoreDOPOutputType"/>
+					</xsd:sequence>
+				</xsd:complexType>			
+			</xsd:element>
+
+			<xsd:complexType name="IncarichiOperatoreDOPOutputType">
+				<xsd:sequence>
+					<xsd:element minOccurs="0" name="DescrizioneErrore" nillable="false" type="tns2:Varchar150MaxType"/>
+					<xsd:element minOccurs="0" name="CodiceDOP" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="0" name="Olivicoltore" nillable="false" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="Frantoio" nillable="false" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="Confezionatore" nillable="false" type="tns2:FlagType"/>
+					<xsd:element minOccurs="0" name="Intermediario" nillable="false" type="tns2:FlagType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+
+			<xsd:element name="InputWSAttivaChiusuraCampagna" type="tns2:InputWSAttivaChiusuraCampagnaType" />
+			<xsd:complexType name="InputWSAttivaChiusuraCampagnaType">
+				<xsd:sequence>
+					<xsd:element minOccurs="1" name="Cuaa" nillable="false" type="tns2:CUAAType"/>
+					<xsd:element minOccurs="1" name="IdStabilimento" nillable="false" type="tns2:Varchar10MaxType"/>
+					<xsd:element minOccurs="1" name="Anno" nillable="false" type="tns2:Numero4Type"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			
+			<xsd:element name="WSAttivaChiusuraCampagnaOutput" type="tns2:WSAttivaChiusuraCampagnaOutputType" />
+			<xsd:complexType name="WSAttivaChiusuraCampagnaOutputType">
+				<xsd:sequence>
+					<xsd:element minOccurs="1" name="Esito" nillable="false" type="tns2:Char2Type"/>
+					<xsd:element minOccurs="1" name="Messaggio" nillable="false" type="tns2:Varchar4000MaxType"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			</xsd:schema>
+		</types>
+
+	<message name="intestazione">
+		<part element="tns3:SOAPAutenticazione" name="header" />
+	</message>
+
+	<message name="richiesta_OperSiRO_Msg">
+		<part element="tns2:OperazioniInput" name="body" />
+	</message>
+
+	<message name="risposta_OperSiRO_Msg">
+		<part element="tns2:DomandaResponse" name="body" />
+	</message>
+				
+	<message name="richiesta_GetOperSiRO_Msg">
+		<part element="tns2:InputGetOperSiRO" name="body" />
+	</message>
+
+	<message name="risposta_GetOperSiRO_Msg">
+		<part element="tns2:OutputGetOperSiRO" name="body" />
+	</message>
+	
+	<message name="richiesta_SoggSiRO_Msg">
+		<part element="tns2:SoggettiInput" name="body" />
+	</message>
+	
+	<message name="risposta_SoggSiRO_Msg">
+		<part element="tns2:DomandaResponse" name="body" />
+	</message>
+	
+	<message name="richiesta_GetSoggSiRO_Msg">
+		<part element="tns2:InputGetOperSiRO" name="body" />
+	</message>
+	
+	<message name="risposta_GetSoggSiRO_Msg">
+		<part element="tns2:OutputGetOperSiRO" name="body" />
+	</message>
+	
+	<message name="richiesta_SiloSiRO_Msg">
+		<part element="tns2:SilosInput" name="body" />
+	</message>
+	
+	<message name="risposta_SiloSiRO_Msg">
+		<part element="tns2:DomandaResponse" name="body" />
+	</message>
+	
+	<message name="richiesta_GetSiloSiRO_Msg">
+		<part element="tns2:InputGetOperSiRO" name="body" />
+	</message>
+	
+	<message name="risposta_GetSiloSiRO_Msg">
+		<part element="tns2:OutputGetOperSiRO" name="body" />
+	</message>
+	
+	<message name="richiesta_VisSoggSiRO_Msg">
+		<part element="tns2:InputCuaa" name="body" />
+	</message>
+	
+	<message name="risposta_VisSoggSiRO_Msg">
+		<part element="tns2:ElencoSoggettiOutput" name="body" />
+	</message>
+	
+	<message name="richiesta_VisSiloSiRO_Msg">
+		<part element="tns2:InputVisureSilos" name="body" />
+	</message>
+	
+	<message name="risposta_VisSiloSiRO_Msg">
+		<part element="tns2:ElencoSilosOutput" name="body" />
+	</message>
+	
+	<message name="richiesta_WSElencoMovimenti_Msg">
+		<part element="tns2:InputElenchi" name="body" />
+	</message>
+	<message name="risposta_WSElencoMovimenti_Msg">
+		<part element="tns2:ElencoMovimentiOutput" name="body" />
+	</message>
+	
+	<message name="richiesta_WSElencoSerbatoi_Msg">
+		<part element="tns2:InputVisureSilos" name="body" />
+	</message>
+	<message name="risposta_WSElencoSerbatoi_Msg">
+		<part element="tns2:ElencoSerbatoiOutput" name="body" />
+	</message>
+	
+	<message name="richiesta_WSElencoAnagrafiche_Msg">
+		<part element="tns2:InputVisureSilos" name="body" />
+	</message>
+	<message name="risposta_WSElencoAnagrafiche_Msg">
+		<part element="tns2:ElencoAnagraficheOutput" name="body" />
+	</message>
+	
+	<message name="richiesta_WSElencoFileUpload_Msg">
+		<part element="tns2:InputElenchi" name="body" />
+	</message>
+	<message name="risposta_WSElencoFileUpload_Msg">
+		<part element="tns2:ElencoFileUploadOutput" name="body" />
+	</message>
+	
+	<message name="richiesta_WSElencoEsiti_Msg">
+		<part element="tns2:InputElencoErroriEsiti" name="body" />
+	</message>
+	<message name="risposta_WSElencoEsiti_Msg">
+		<part element="tns2:ElencoErroriEsitiOutput" name="body" />
+	</message>
+	
+	<message name="richiesta_WSIsOperatoreDOP_Msg">
+		<part element="tns2:InputIsOperatoreDOP" name="body" />
+	</message>
+	<message name="risposta_WSIsOperatoreDOP_Msg">
+		<part element="tns2:IsOperatoreDOPOutput" name="body" />
+	</message>
+	<message name="richiesta_WSElencoStabilimenti_Msg">
+		<part element="tns2:InputElencoStabilimenti" name="body" />
+	</message>
+	<message name="risposta_WSElencoStabilimenti_Msg">
+		<part element="tns2:ElencoStabilimentiOutput" name="body" />
+	</message>
+	<message name="richiesta_WSGiacenzaTotale_Msg">
+		<part element="tns2:InputWSGiacenzaTotale" name="body" />
+	</message>
+	<message name="risposta_WSGiacenzaTotale_Msg">
+		<part element="tns2:WSGiacenzaTotaleOutput" name="body" />
+	</message>
+	<message name="richiesta_WSGiacenzaSilos_Msg">
+		<part element="tns2:InputWSGiacenzaSilos" name="body" />
+	</message>
+	<message name="risposta_WSGiacenzaSilos_Msg">
+		<part element="tns2:WSGiacenzaSilosOutput" name="body" />
+	</message>
+	<message name="richiesta_WSGiacenzaLotto_Msg">
+		<part element="tns2:InputWSGiacenzaLotto" name="body" />
+	</message>
+	<message name="risposta_WSGiacenzaLotto_Msg">
+		<part element="tns2:WSGiacenzaLottoOutput" name="body" />
+	</message>	
+	<message name="richiesta_WSCampagnaOlivicola_Msg">
+		<part element="tns2:InputVisureSilos" name="body" />
+	</message>
+	<message name="risposta_WSCampagnaOlivicola_Msg">
+		<part element="tns2:WSCampagnaOlivicolaOutput" name="body" />
+	</message>	
+	<message name="richiesta_WSIncarichiOperatoreDOP_Msg">
+		<part element="tns2:InputIsOperatoreDOP" name="body" />
+	</message>
+	<message name="risposta_WSIncarichiOperatoreDOP_Msg">
+		<part element="tns2:WSIncarichiOperatoreDOPOutput" name="body" />
+	</message>	
+
+	<message name="richiesta_WSAttivaChiusuraCampagna_Msg">
+		<part element="tns2:InputWSAttivaChiusuraCampagna" name="body" />
+	</message>
+	<message name="risposta_WSAttivaChiusuraCampagna_Msg">
+		<part element="tns2:WSAttivaChiusuraCampagnaOutput" name="body" />
+	</message>
+						
+	<portType name="InterService">
+
+		<operation name="OperSiRO">
+			<input message="tns:richiesta_OperSiRO_Msg" />
+			<output message="tns:risposta_OperSiRO_Msg" />
+		</operation>
+		
+		<operation name="GetOperSiRO">
+			<input message="tns:richiesta_GetOperSiRO_Msg" />
+			<output message="tns:risposta_GetOperSiRO_Msg" />
+		</operation>
+		
+		<operation name="SoggSiRO">
+			<input message="tns:richiesta_SoggSiRO_Msg" />
+			<output message="tns:risposta_SoggSiRO_Msg" />
+		</operation>
+		
+		<operation name="GetSoggSiRO">
+			<input message="tns:richiesta_GetSoggSiRO_Msg" />
+			<output message="tns:risposta_GetSoggSiRO_Msg" />
+		</operation>
+		
+		<operation name="SiloSiRO">
+			<input message="tns:richiesta_SiloSiRO_Msg" />
+			<output message="tns:risposta_SiloSiRO_Msg" />
+		</operation>
+		
+		<operation name="GetSiloSiRO">
+			<input message="tns:richiesta_GetSiloSiRO_Msg" />
+			<output message="tns:risposta_GetSiloSiRO_Msg" />
+		</operation>
+		
+		<operation name="VisSoggSiRO">
+			<input message="tns:richiesta_VisSoggSiRO_Msg" />
+			<output message="tns:risposta_VisSoggSiRO_Msg" />
+		</operation>
+		
+		<operation name="VisSiloSiRO">
+			<input message="tns:richiesta_VisSiloSiRO_Msg" />
+			<output message="tns:risposta_VisSiloSiRO_Msg" />
+		</operation>
+
+		<operation name="WSElencoMovimenti">
+			<input message="tns:richiesta_WSElencoMovimenti_Msg" />
+			<output message="tns:risposta_WSElencoMovimenti_Msg" />
+		</operation>
+
+		<operation name="WSElencoSerbatoi">
+			<input message="tns:richiesta_WSElencoSerbatoi_Msg" />
+			<output message="tns:risposta_WSElencoSerbatoi_Msg" />
+		</operation>
+
+		<operation name="WSElencoAnagrafiche">
+			<input message="tns:richiesta_WSElencoAnagrafiche_Msg" />
+			<output message="tns:risposta_WSElencoAnagrafiche_Msg" />
+		</operation>
+
+		<operation name="WSElencoFileUpload">
+			<input message="tns:richiesta_WSElencoFileUpload_Msg" />
+			<output message="tns:risposta_WSElencoFileUpload_Msg" />
+		</operation>
+
+		<operation name="WSElencoEsiti">
+			<input message="tns:richiesta_WSElencoEsiti_Msg" />
+			<output message="tns:risposta_WSElencoEsiti_Msg" />
+		</operation>
+
+		<operation name="WSIsOperatoreDOP">
+			<input message="tns:richiesta_WSIsOperatoreDOP_Msg" />
+			<output message="tns:risposta_WSIsOperatoreDOP_Msg" />
+		</operation>
+
+	    <operation name="WSElencoStabilimenti">
+			<input message="tns:richiesta_WSElencoStabilimenti_Msg" />
+			<output message="tns:risposta_WSElencoStabilimenti_Msg" />
+		</operation>
+
+	    <operation name="WSGiacenzaTotale">
+			<input message="tns:richiesta_WSGiacenzaTotale_Msg" />
+			<output message="tns:risposta_WSGiacenzaTotale_Msg" />
+		</operation>	
+
+	    <operation name="WSGiacenzaSilos">
+			<input message="tns:richiesta_WSGiacenzaSilos_Msg" />
+			<output message="tns:risposta_WSGiacenzaSilos_Msg" />
+		</operation>	
+
+		<operation name="WSGiacenzaLotto">
+			<input message="tns:richiesta_WSGiacenzaLotto_Msg" />
+			<output message="tns:risposta_WSGiacenzaLotto_Msg" />
+		</operation>
+
+		<operation name="WSCampagnaOlivicola">
+			<input message="tns:richiesta_WSCampagnaOlivicola_Msg" />
+			<output message="tns:risposta_WSCampagnaOlivicola_Msg" />
+		</operation>
+
+		<operation name="WSIncarichiOperatoreDOP">
+			<input message="tns:richiesta_WSIncarichiOperatoreDOP_Msg" />
+			<output message="tns:risposta_WSIncarichiOperatoreDOP_Msg" />
+		</operation>
+
+		<operation name="WSAttivaChiusuraCampagna">
+			<input message="tns:richiesta_WSAttivaChiusuraCampagna_Msg" />
+			<output message="tns:risposta_WSAttivaChiusuraCampagna_Msg" />
+		</operation>
+
+	</portType>
+
+	<binding name="InterscambioSOAPBinding" type="tns:InterService">
+
+		<soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http" />
+
+		<operation name="OperSiRO">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+		
+		<operation name="GetOperSiRO">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="SoggSiRO">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="GetSoggSiRO">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="SiloSiRO">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="GetSiloSiRO">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>		
+
+		<operation name="VisSoggSiRO">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>		
+
+		<operation name="VisSiloSiRO">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="WSElencoMovimenti">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="WSElencoSerbatoi">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="WSElencoAnagrafiche">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="WSElencoFileUpload">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="WSElencoEsiti">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="WSIsOperatoreDOP">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="WSElencoStabilimenti">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="WSGiacenzaTotale">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="WSGiacenzaSilos">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="WSGiacenzaLotto">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="WSIncarichiOperatoreDOP">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="WSCampagnaOlivicola">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+		<operation name="WSAttivaChiusuraCampagna">
+			<soap:operation />
+			<input>
+				<soap:header message="tns:intestazione" part="header" use="literal" />
+				<soap:body parts="body" use="literal" />
+			</input>
+			<output>
+				<soap:body parts="body" use="literal" />
+			</output>
+		</operation>
+
+	</binding>
+
+	<service name="icqrfWSOlio">
+
+		<port binding="tns:InterscambioSOAPBinding" name="icqrfWSOlio">
+			<soap:address location="https://cooptest.sian.it/wsTOAST/services/icqrfWSOlio" />
+		</port>
+
+	</service>
+
+</definitions>

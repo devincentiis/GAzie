@@ -91,15 +91,14 @@ $pdf = new Report_template();
 $pdf->setVars($admin_aziend,$title);
 $pdf->SetTopMargin(45);
 $pdf->SetFooterMargin(10);
-$config = new Config;
 $pdf->SetFont('helvetica','',7);
-$pdf->AddPage('L',$config->getValue('page_format'));
+$pdf->AddPage('L');
 $ctrlWorker='';
 $ctrl_id=0;
 while ($mv = gaz_dbi_fetch_array($result)) {
     if ($ctrlWorker!=$mv['id_staff']) {
 		if ($pdf->getY()>160){
-			$pdf->AddPage('L',$config->getValue('page_format'));
+			$pdf->AddPage('L');
 		}
 		$y=$pdf->getY();
 		$init_y=$y;

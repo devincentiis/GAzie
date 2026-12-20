@@ -41,6 +41,59 @@ for($xl=1; $xl<=3; $xl++){
 }
 $points_expiry = gaz_dbi_get_row($gTables['company_config'], 'var', 'points_expiry')['val'];
 
+// Caricamento funzioni
+
+require_once(__DIR__ . '/vr_conflicts.inc.php');
+// Prefissi tabelle ricavati da GAzie
+$azTables = substr(
+    $gTables['rental_events'],
+    0,
+    -strlen('rental_events')
+);
+$genTables = substr(
+    $gTables['admin'],
+    0,
+    -strlen('admin')
+);
+// Controllo conflitti a partire da oggi
+$vrCheck = getIcalOverbookingConflicts(
+    $link,
+    $azTables,
+    $genTables,
+    date('Y-m-d')
+);
+$vrConflicts = array();
+$vrWarnings = array();
+$vrCheckError = '';
+
+if ($vrCheck === false) {
+
+    $vrCheckError = 'MySQL errno: ' . mysqli_errno($link) .
+        ' - ' . mysqli_error($link);
+
+} else {
+
+    $vrConflicts = $vrCheck['conflicts'] ?? array();
+    $vrWarnings = $vrCheck['warnings'] ?? array();
+}
+
+// Mostra il popup una sola volta per sessione
+$vrShowPopup = (($vrCheckError !== '' || !empty($vrConflicts) || !empty($vrWarnings)) && empty($_SESSION['vr_report_booking_popup_shown']));
+if ($vrShowPopup) {
+    $_SESSION['vr_report_booking_popup_shown'] = true;
+}
+
+$vrEsc = function($value) {
+    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+};
+
+$vrFormatDate = function($value) {
+    $value = substr((string)$value, 0, 10);
+    $date = DateTime::createFromFormat('!Y-m-d', $value);
+
+    return $date ? $date->format('d/m/Y') : $value;
+};
+
 function getDayNameFromDayNumber($day_number) {
     return ucfirst(utf8_encode(strftime('%A', mktime(0, 0, 0, 3, 19+$day_number, 2017))));
 }
@@ -226,8 +279,20 @@ $search_fields = [
     => "numdoc = %d",
     'auxil'  // leggi: 'tipo' (per compatibilità con link menù esistenti)
     => "tipdoc LIKE '%s'",
-    'anno'
-    => "YEAR(datemi) = %d",
+    'anno' => "(
+		('%1\$s' = 'future' AND EXISTS (
+			SELECT 1
+			FROM " . $gTables['rental_events'] . " AS re_future
+			WHERE re_future.id_tesbro = " . $gTables['tesbro'] . ".id_tes
+			  AND re_future.type = 'ALLOGGIO'
+			  AND re_future.`end` >= CURDATE()
+		))
+		OR ('%1\$s' = 'all')
+		OR (
+			'%1\$s' REGEXP '^[0-9]{4}$'
+			AND YEAR(datemi) = CAST('%1\$s' AS UNSIGNED)
+		)
+	)",
     'cliente'
     => $partner_select ? "clfoco = '%s'" : "ragso1 LIKE '%%%1\$s%%' OR ragso2 LIKE '%%%1\$s%%'",
     'giorno'
@@ -256,7 +321,7 @@ $vacation_url_user=$res['val'];// carico l'url per la pagina front-end utente
 }
 
 .Tlarge td .btn,
-.Tlarge td a { 
+.Tlarge td a {
   max-width: 100%;
   white-space: normal;
   box-sizing: border-box;
@@ -264,6 +329,110 @@ $vacation_url_user=$res['val'];// carico l'url per la pagina front-end utente
   font-size: 11px;
   line-height: 1.1;
   padding: 2px 6px;
+}
+
+.vr-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0,0,0,0.55);
+}
+
+.vr-modal {
+    width: 100%;
+    max-width: 760px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #fff;
+    color: #333;
+    border-radius: 10px;
+    padding: 22px;
+    box-shadow: 0 8px 35px rgba(0,0,0,0.35);
+}
+
+.vr-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 12px;
+    margin-bottom: 15px;
+}
+
+.vr-modal-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.vr-modal-close {
+    border: 0;
+    background: transparent;
+    font-size: 28px;
+    cursor: pointer;
+    color: #666;
+}
+
+.vr-modal-summary {
+    margin-bottom: 18px;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.vr-conflict-card,
+.vr-warning-card {
+    border: 1px solid #ddd;
+    border-left: 5px solid #c62828;
+    border-radius: 5px;
+    padding: 13px;
+    margin-bottom: 12px;
+    background: #fffafa;
+}
+
+.vr-warning-card {
+    border-left-color: #e69500;
+    background: #fffaf0;
+}
+
+.vr-conflict-title {
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.vr-conflict-period {
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #555;
+}
+
+.vr-detail {
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 5px;
+}
+
+.vr-modal-error {
+    color: #b71c1c;
+    background: #fff0f0;
+    padding: 12px;
+    border-radius: 5px;
+}
+
+.vr-modal-footer {
+    text-align: right;
+    margin-top: 18px;
+}
+
+.vr-modal-footer button {
+    padding: 9px 22px;
+    border: 0;
+    border-radius: 5px;
+    background: #444;
+    color: white;
+    cursor: pointer;
 }
 
 </style>
@@ -301,20 +470,40 @@ if (!isset($_GET['auxil'])){
 }else{
 	$auxil=$_GET['auxil'];
 }
-if (count($_GET)<=1){
-	// ultimo documento
-	$rs_last = gaz_dbi_dyn_query('seziva, YEAR(datemi) AS yearde', $gTables['tesbro'], "tipdoc LIKE '".substr($auxil,0,3)."'", 'datemi DESC, id_tes DESC', 0, 1);
-	$last = gaz_dbi_fetch_array($rs_last);
-	if ($last) {
-		$default_where=['sezione' => $last['seziva'], 'tipo' => 'F%', 'anno'=>$last['yearde']];
-        $_GET['anno']=$last['yearde'];
-	} else {
-		$default_where= ['auxil' => 'VOR'];
-	}
+if (empty($_GET)) {
+
+    // Primo accesso: recupero l'ultima sezione utilizzata
+    $rs_last = gaz_dbi_dyn_query(
+        'seziva, YEAR(datemi) AS yearde',
+        $gTables['tesbro'],
+        "tipdoc LIKE '".substr($auxil,0,3)."'",
+        'datemi DESC, id_tes DESC',
+        0,
+        1
+    );
+
+    $last = gaz_dbi_fetch_array($rs_last);
+
+    if ($last) {
+        $default_where = [
+            'sezione' => $last['seziva'],
+            'tipo' => 'F%'
+        ];
+    } else {
+        $default_where = ['auxil' => 'VOR'];
+    }
+
+    // Nuovo filtro predefinito
+    $_GET['anno'] = 'future';
 
 } else {
-   $default_where= ['auxil' => 'VOR'];
+    $default_where = ['auxil' => 'VOR'];
 }
+// Se manca il filtro anno, applico quello predefinito
+if (!isset($_GET['anno']) || $_GET['anno'] === '') {
+    $_GET['anno'] = 'future';
+}
+
 $ts = new TableSorter(
     isset($_GET["destinaz"]) ? $tesbro_e_destina :
 	(!$partner_select && isset($_GET["cliente"]) ? $tesbro_e_partners : $gTables['tesbro']),
@@ -1291,7 +1480,86 @@ function printPdf(urlPrintDoc, urlPdfFirma = null) {
 <div align="center" class="FacetFormHeaderFont"><?php echo $script_transl['title_value'][substr($tipo,0,2).'R']; ?></div>
 <?php
 $ts->output_navbar();
-?>
+
+ if ($vrShowPopup): ?>
+<div class="vr-modal-overlay" onclick="if(event.target===this)this.remove()">
+  <div class="vr-modal" role="dialog" aria-modal="true">
+
+    <div class="vr-modal-header">
+      <h2>Controllo disponibilità</h2>
+      <button class="vr-modal-close" onclick="this.closest('.vr-modal-overlay').remove()">&times;</button>
+    </div>
+
+    <?php
+    $n = count($vrConflicts);
+    echo '<div class="vr-modal-summary">'.$n.' '.($n === 1 ? 'conflitto rilevato' : 'conflitti rilevati').'</div>';
+    ?>
+
+    <?php if ($vrCheckError): ?>
+      <div class="vr-modal-error"><?php echo $vrEsc($vrCheckError); ?></div>
+    <?php endif; ?>
+
+    <?php foreach ($vrConflicts as $i => $c): ?>
+      <div class="vr-conflict-card">
+
+        <div class="vr-conflict-title">
+          <strong>Conflitto <?php echo $i+1; ?>:</strong>
+          <?php echo $vrEsc($c['code'] === 'ICAL_OVERBOOKING' ? 'Possibile doppia prenotazione' : $c['label']); ?>
+        </div>
+
+        <div class="vr-conflict-period">
+          Alloggio <?php echo $vrEsc($c['house_code']); ?> |
+          <?php echo $vrEsc($vrFormatDate($c['start'])); ?> –
+          <?php echo $vrEsc($vrFormatDate($c['end'])); ?>
+        </div>
+
+        <?php
+        $fields = array(
+          'booking'   => $c['code'] === 'ICAL_OVERBOOKING' ? '1. Prenotazione già registrata in GAzie' : 'Prenotazione',
+          'booking_a' => 'Prenotazione A',
+          'booking_b' => 'Prenotazione B',
+          'ical'      => $c['code'] === 'ICAL_OVERBOOKING' ? '2. Possibile seconda occupazione rilevata su' : 'Evento iCal',
+          'pause'     => 'PAUSA'
+        );
+
+        foreach ($fields as $key => $label):
+          if (empty($c[$key]) || !is_array($c[$key])) continue;
+          $d = $c[$key];
+        ?>
+          <div class="vr-detail">
+            <strong><?php echo $label; ?>:</strong>
+            <?php
+            echo $vrEsc($key === 'ical'
+              ? ($d['provider'] ?? '')
+              : ($d['title'] ?? ''));
+            ?>
+            <?php if ($key !== 'ical' && !empty($d['provider'])): ?>
+              — <?php echo $vrEsc($d['provider']); ?>
+            <?php endif; ?>
+            <?php if (!empty($d['id_tesbro'])): ?>
+              (Documento <?php echo $vrEsc($d['id_tesbro']); ?>)
+            <?php endif; ?>
+          </div>
+        <?php endforeach; ?>
+
+        <?php if (!empty($c['reason'])): ?>
+          <div class="vr-detail"><strong>Motivo:</strong> <?php echo $vrEsc($c['reason']); ?></div>
+        <?php endif; ?>
+
+      </div>
+    <?php endforeach; ?>
+
+    <?php foreach ($vrWarnings as $w): ?>
+      <div class="vr-warning-card">
+        <strong><?php echo $vrEsc($w['facility_name'] ?? 'Avviso'); ?></strong>
+        <div class="vr-detail"><?php echo $vrEsc($w['message'] ?? ''); ?></div>
+      </div>
+    <?php endforeach; ?>
+
+  </div>
+</div>
+<?php endif; ?>
+
 <form method="GET" id="report_form" class="clean_get">
 <!-- inizio div per dialog -->
 <div style="display:none" id="dialog_payment" title="Pagamenti">
@@ -1522,7 +1790,30 @@ $ts->output_navbar();
 			                </select>
                         <?php
                     } else {
-                        gaz_flt_disp_select("anno", "YEAR(datemi) as anno", $gTables["tesbro"], $where_select, "anno DESC");
+                        $annoSelezionato = isset($anno) ? (string)$anno : 'future';
+						echo '<select class="form-control input-sm" name="anno" onchange="this.form.submit()">';
+						$opzioni = array(
+							'future' => 'In corso e da svolgere'
+						);
+						$rs_anni = gaz_dbi_dyn_query(
+							'DISTINCT YEAR(datemi) AS anno',
+							$gTables['tesbro'],
+							$where_select,
+							'anno DESC'
+						);
+						while ($r_anno = gaz_dbi_fetch_array($rs_anni)) {
+							if (intval($r_anno['anno']) > 0) {
+								$opzioni[(string)$r_anno['anno']] = $r_anno['anno'];
+							}
+						}
+						$opzioni['all'] = 'Tutti gli anni';
+						foreach ($opzioni as $valore => $descrizione) {
+							$selected = ($annoSelezionato === (string)$valore) ? ' selected' : '';
+							echo '<option value="' . htmlspecialchars($valore, ENT_QUOTES) . '"' .
+								 $selected . '>' . htmlspecialchars((string)$descrizione) .
+								 '</option>';
+						}
+						echo '</select>';
                     }
                 ?>
             </td>
@@ -1645,7 +1936,8 @@ $ts->output_navbar();
 
             $r['id_agent']=0;
             $row_artico = gaz_dbi_get_row($gTables['artico'], 'codice', $r['house_code']);
-            $art_group_custom = gaz_dbi_get_row($gTables['artico_group'], 'id_artico_group', $row_artico['id_artico_group'])['custom_field'];
+            $group = gaz_dbi_get_row($gTables['artico_group'], 'id_artico_group', $row_artico['id_artico_group']);
+            $art_group_custom = $group['custom_field'] ?? '';
             $artico_custom_field=$row_artico['custom_field'];
             if ($datahouse = json_decode($artico_custom_field, TRUE)) { // se esiste un json nel custom field dell'alloggio
               if (is_array($datahouse['vacation_rental']) && isset($datahouse['vacation_rental']['agent'])){
@@ -1880,7 +2172,7 @@ $ts->output_navbar();
                 echo " style=\"cursor:pointer;\" onclick=\"point('". $r['id'] ."','".$r['user_points']."','".addslashes($r['ragso1'])." ".addslashes($r['ragso2'])."','".$r['id_tes']."','".$r['expired']."','".$r['expiry_points_date']."')\"";
                 echo ">".$pointlevelname[$lev]." <i class=\"glyphicon glyphicon-gift\" title=\"Punti: ".$r['user_points']." - Scadenza: ".$r['expiry_points_date']."\"></i></a>";
               }
-			 
+
 				$chatStatus = user_has_app($r['id']);
 				if ($chatStatus !== null) {
 					$btnClass = ($chatStatus > 0)
@@ -2188,7 +2480,7 @@ if (isset($_SESSION['print_queue']['idDoc']) && !empty($_SESSION['print_queue'][
 ?>
 <script>
   $(document).ready(function() {
-	  
+
 	$('#chatModal').on('hidden.bs.modal', function () {// svuota la modal chat in chiusura
 		$('#chatFrame').attr('src', '');
 	});

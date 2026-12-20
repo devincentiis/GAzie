@@ -635,7 +635,8 @@ function create_XML_invoice($testata, $gTables, $rows = 'rigdoc', $dest = false,
       if ($XMLvars->regime_fiscale=='RF02') {
         $XMLvars->Causale[]= "Operazione effettuata ai sensi dell'art.1 comma 100 Legge 244/2007. Compenso non assoggettato a ritenuta d'acconto ai sensi dell'art.27 del DL 98 del 06.07.2011";
       } elseif ($XMLvars->regime_fiscale=='RF19') {
-        $XMLvars->Causale[]= "Operazione effettuata ai sensi dell'art.1 commi da 54 a 89 Legge 190/2014 e successive modifiche. Compenso non assoggettato a ritenuta d'acconto ai sensi dall'art.1 comma 67 Legge n.190/2014";
+        $XMLvars->Causale[]= "Operazione effettuata in regime forfettario ai sensi degli artt. da 232 a 243 del D.Lgs.19 giugno 2026, n. 117. IVA non applicata ai sensi dell'art. 234, comma 1, lett. a), del medesimo decreto";
+        $XMLvars->Causale[]= "Compenso non soggetto a ritenuta d'acconto ai sensi dell'art.235, comma 4, del D.Lgs. 117/2026, in quanto relativo a reddito soggetto a imposta sostitutiva";
       }
       // inizializzo 2.2.1.15 RiferimentoAmministrazione
       $XMLvars->RiferimentoAmministrazione=false;

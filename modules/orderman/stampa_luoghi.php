@@ -35,41 +35,40 @@ if (!ini_get('safe_mode')){ //se me lo posso permettere...
 
 $luogo_data=$admin_aziend['citspe'].", lì ";
 $now = new DateTime();
- 
+
 require("../../config/templates/report_template_qc.php");
 $title = array('luogo_data'=>$luogo_data,
                'title'=>"SITUAZIONE LUOGHI DI PRODUZIONE al ".$now->format('d-m-Y'),
                'hile'=>array(array('lun' => 15,'nam'=>'ID luogo'),
 							array('lun' => 50,'nam'=>'Descrizione produzione'),
                              array('lun' => 50,'nam'=>'Note'),
-                             array('lun' => 80,'nam'=>'Immagine')                             
+                             array('lun' => 80,'nam'=>'Immagine')
                             )
               );
 // Antonio Germani carico la tabella campi
 $res = gaz_dbi_dyn_query ('*', $gTables['campi']);
-// fine carico tabella campi			
+// fine carico tabella campi
 	// Antonio Germani Inserisco superficie e coltura
 $pdf = new Report_template('L','mm','A4',true,'UTF-8',false,true);
 $pdf->setVars($admin_aziend,$title);
 $pdf->SetTopMargin(42);
 $pdf->SetFooterMargin(20);
-$config = new Config;
-$pdf->AddPage('L',$config->getValue('page_format'));
+$pdf->AddPage('L');
 $pdf->SetFont('helvetica','',7);
 $pdf->setJPEGQuality(15);
 $n="";
-if ($res->num_rows>0) { 
+if ($res->num_rows>0) {
   while ($b_row = $res->fetch_assoc()) {
 	  if ($n>0){// evita la pagina bianca alla fine del ciclo while
       $pdf->AddPage(); // manda alla pagina successiva
 	  }$n=1;
       $pdf->Cell(15,3,$b_row['codice'],1);
       $pdf->Cell(50,3,$b_row['descri'],1);
-	  
+
 	  $pdf->Cell(50,3,substr($b_row["annota"],0,50),1);
-		if (strlen($b_row['image'])>0){		      
+		if (strlen($b_row['image'])>0){
 			$pdf->Image('@'.$b_row['image'], $x='', $y='', $w=80, $h=0, $type='', $link='', $align='', $resize=true, $dpi=300, $palign='', $ismask=false, $imgmask=false, $border=0, $fitbox=false, $hidden=false, $fitonpage=false);
-		}        
+		}
   }
 }
 $pdf->Output();

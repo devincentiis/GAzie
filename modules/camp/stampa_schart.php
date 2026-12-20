@@ -127,7 +127,6 @@ $aRiportare = array('top'=>array(array('lun' => 251,'nam'=>$script_transl['top']
 $pdf = new Report_template();
 $pdf->setVars($admin_aziend,$title);
 $pdf->SetTopMargin(51);
-$config = new Config;
 $gForm = new magazzForm();
 $pdf->SetFont('helvetica','',7);
 $ctrlArtico = "";
@@ -163,7 +162,7 @@ while ($mv = gaz_dbi_fetch_array($result)) {
            $pdf->setItemGroup($item_head,$mv['image'],$mv['web_url']);
         }
         $pdf->setRiporti('');
-        $pdf->AddPage('L',$config->getValue('page_format'));
+        $pdf->AddPage('L');
       }
 
       // passo tutte le variabili al metodo in modo da non costringere lo stesso a fare le query per ricavarsele

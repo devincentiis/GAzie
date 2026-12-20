@@ -154,13 +154,14 @@ class OrdineFornitore extends Template
         $this->SetFont('helvetica', '', 9);
         $this->SetY(218);
         $this->Cell(62,6, 'Pagamento','LTR',0,'C',1);
-        $this->Cell(68,6, 'Castelletto    I.V.A.','LTR',0,'C',1);
+        $this->Cell(68,6, 'Castelletto    I.V.A.','LTRB',0,'C',1);
         $this->Cell(56,6, 'T O T A L E','LTR',1,'C',1);
         $this->Cell(62,6, $this->pagame['descri'],'LR',0,'C');
         $this->SetFont('helvetica', '', 8);
-        $this->Cell(18,4, 'Imponibile','LR',0,'C',1);
-        $this->Cell(32,4, 'Aliquota','LR',0,'C',1);
-        $this->Cell(18,4, 'Imposta','LR',1,'C',1);
+        $this->Cell(18,4, 'Imponibile','LRB',0,'C',1);
+        $this->Cell(32,4, 'Aliquota','LRB',0,'C',1);
+        $this->Cell(18,4, 'Imposta','LRB',1,'C',1);
+        $y_cast = $this->GetY(); // inizio delle righe del castelletto IVA
         $this->docVars->setTotal($this->tesdoc['traspo']);
         foreach ($this->docVars->cast as $key => $value) {
                 if ($this->tesdoc['id_tes'] > 0) {
@@ -246,6 +247,10 @@ class OrdineFornitore extends Template
         $this->SetFont('helvetica','',9);
         $this->Cell(62, 6,'Spedizione','LTR',1,'C',1);
         $this->Cell(62, 6,$this->tesdoc['spediz'],'LBR',1,'C');
+        // linee verticali delle colonne del castelletto IVA fino al fondo del riquadro
+        $x_cast = $this->getMargins()['left'] + 62;
+        $this->Line($x_cast + 18, $y_cast, $x_cast + 18, $this->GetY());
+        $this->Line($x_cast + 50, $y_cast, $x_cast + 50, $this->GetY());
         $this->Cell(72, 6,'Porto','LTR',0,'C',1);
         $this->Cell(29, 6,'Peso netto','LTR',0,'C',1);
         $this->Cell(29, 6,'Peso lordo','LTR',0,'C',1);

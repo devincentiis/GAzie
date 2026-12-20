@@ -125,8 +125,7 @@ $pdf->setVars($admin_aziend,$title);
 $pdf->SetTopMargin(42);
 $pdf->SetleftMargin(6);
 $pdf->SetFooterMargin(20);
-$config = new Config;
-$pdf->AddPage('L',$config->getValue('page_format'));
+$pdf->AddPage('L');
 $pdf->SetFont('helvetica','',9);
 if (sizeof($result) > 0 AND $type=="di campagna") {
 	foreach($result as $key => $row)	{

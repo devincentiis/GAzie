@@ -24,10 +24,16 @@
   --------------------------------------------------------------------------
  */
 //*** ITALIAN LANGUAGE ***
-use setasign\Fpdi\Tcpdf\Fpdi;
-#[AllowDynamicProperties]
-class Template extends Fpdi  {
-
+//use setasign\Fpdi\Tcpdf\Fpdi;
+//#[AllowDynamicProperties]
+class Template extends TCPDF  {
+//class Template extends Fpdi  {
+public $docVars, $lang, $lang_transl, $gaz_path, $rigbro, $aliiva, $tesdoc, $testat, $pagame, $banapp, $banacc, $logo, $logo_level, $link,
+       $intesta1, $intesta2, $intesta1bis, $intesta3, $intesta4, $codici, $sedelegale, $colore, $decimal_quantity, $decimal_price, $perbollo,
+       $codice_partner, $descri_partner, $cod_univoco, $pec_cliente, $cliente1, $cliente2, $cliente3, $cliente4, $cliente4b, $cliente5,
+       $clientetel, $agente, $status, $alloggio, $adult, $child, $checkinout, $extras, $clientSedeLegale, $pers_title, $fiscal_rapresentative,
+       $c_Attenzione, $min, $ora, $day, $month, $year, $withoutPageGroup, $efattura, $descriptive_last_row, $descriptive_last_ddt,
+       $layout_pos_logo_on_doc, $iban,$giorno, $mese, $anno, $nomemese, $sconto, $trasporto, $tipdoc, $show_artico_composit;
     function setVars(&$docVars, $Template = '') {
         $this->docVars = & $docVars;
         $this->gaz_path = '../../';

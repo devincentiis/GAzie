@@ -1,0 +1,33 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "b236e1eef162b7415cc5b5d5c9b53994",
+    "packages": [
+        {
+            "name": "tecnickcom/tc-font-mirror",
+            "version": "2.5.0",
+            "dist": {
+                "type": "zip",
+                "url": "https://github.com/tecnickcom/tc-font-mirror/archive/refs/tags/2.5.0.zip"
+            },
+            "type": "library",
+            "autoload": {
+                "classmap": [
+                    "."
+                ]
+            }
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {},
+    "prefer-stable": true,
+    "prefer-lowest": false,
+    "platform": {},
+    "platform-dev": {},
+    "plugin-api-version": "2.6.0"
+}

@@ -284,16 +284,16 @@ if ((isset($_POST['Insert'])) or ( isset($_POST['Update']))) {   //se non e' il 
                 $move = false;
                 $mt = substr($_FILES['docfile_' . $next_row]['name'], -3);
                 $prefix = $admin_aziend['adminid'] . '_' . $admin_aziend['company_id'] . '_' . $next_row;
-                if (($mt == 'png' || $mt == 'peg' || $mt == 'jpg' || $mt == 'pdf') && $_FILES['docfile_' . $next_row]['size'] > 1000) { //se c'e' un nuovo documento nel buffer
-                    foreach (glob( DATA_DIR . 'files/tmp/' . $prefix . '_*.*') as $fn) {// prima cancello eventuali precedenti file temporanei
-                        unlink($fn);
-                    }
-                    $move = move_uploaded_file($_FILES['docfile_' . $next_row]['tmp_name'], DATA_DIR . 'files/tmp/' . $prefix . '_' . $_FILES['docfile_' . $next_row]['name']);
-                    $form['rows'][$next_row]['extdoc'] = $_FILES['docfile_' . $next_row]['name'];
+                if (($mt == 'png' || $mt == 'jpg' || $mt == 'pdf') && $_FILES['docfile_' . $next_row]['size'] > 1000) { //se c'e' un nuovo documento nel buffer
+                  if ($_FILES['docfile_' . $next_row]['size'] > 2000000) $msg .= "56+"; // troppo grande
+                  foreach (glob( DATA_DIR . 'files/tmp/' . $prefix . '_*.*') as $fn) {// prima cancello eventuali precedenti file temporanei
+                    unlink($fn);
+                  }
+                  $move = move_uploaded_file($_FILES['docfile_' . $next_row]['tmp_name'], DATA_DIR . 'files/tmp/' . $prefix . '_' . $_FILES['docfile_' . $next_row]['name']);
+                  $form['rows'][$next_row]['extdoc'] = $_FILES['docfile_' . $next_row]['name'];
                 }
                 if (!$move) {
-                    $msg .= '56+';
-
+                  $msg .= '56+';
                 }
             }
             $form['rows'][$next_row]['status'] = substr($v['status'], 0, 10);
@@ -2602,7 +2602,7 @@ foreach ($form['rows'] as $k => $v) {
                         <div class="form-group">
                           <div>';
 
-                echo '<input type="file" onchange="this.form.submit();" name="docfile_' . $k . '">
+                echo '<input type="file" onchange="this.form.submit();" name="docfile_' . $k . '" accept=".pdf, .jpg, .png">
                             <label>File: </label><input type="text" name="rows[' . $k . '][extdoc]" value="' . $form['rows'][$k]['extdoc'] . '" >
 			</div>
 		     </div>
@@ -2646,7 +2646,7 @@ foreach ($form['rows'] as $k => $v) {
                         <div class="form-group">
                           <div>';
 
-                echo '<input type="file" onchange="this.form.submit();" name="docfile_' . $k . '">
+                echo '<input type="file" onchange="this.form.submit();" name="docfile_' . $k . '" accept=".pdf, .jpg, .png">
                             <label>File: </label><input type="text" name="rows[' . $k . '][extdoc]" value="' . $form['rows'][$k]['extdoc'] . '" >
 			</div>
 		     </div>

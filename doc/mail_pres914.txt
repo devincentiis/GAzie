@@ -1,0 +1,14 @@
+Titolo:
+Santa Lucia.
+
+Presentazione:
+Eccovi la versione 9.14 che per consuetudine avrei dovuto rilasciare il 27 gennaio in occasione del 23° compleanno ma a causa della entrata in vigore del nuovo Testo Unico dell'IVA a partire dal 1° gennaio ho scelto di anticipare ad oggi.
+Per ottemperare alle nuove disposizioni di legge basta aggiungere su Archivi di base -> Aliquote IVA quelle con Natura Nx.x con descrizioni ai riferimenti normativi diverse dalle precedenti.
+Sconsiglio vivamente di modificare le voci esistenti per evitare di perdere lo storico; l'aggiornamento automatico prevede che la relativa tabella del database venga popolata da nuove voci aggiornate al DM 10/2026 e che potrete comunque personalizzare in base alle esigenze e dopo consulto con il vostro consulente fiscale. Ricordo che questo riguarda soprattutto la fatturazione attiva, laddove non venga applicata l'IVA e diventa più stringente l'indicazione del riferimento normativo. Esorto, altresì, a ricontrollare l'anagrafica aziendale sul tab "Contabilità" alle voci "Aliquota IVA spese (preminente)" e "Aliquota IVA dei bolli", in particolare quest'ultimo (ex.Art.15) è certamente da cambiare per il 2027. Una volta che tutto è allineato potrete eliminare le vecchie aliquote che non prevedevano l'addebito dell'IVA se non erano mai state usate e che pertanto non potranno mai più esserle. La loro cancellazione snellirà il menù a tendina per la scelta delle stesse nei vari form che ne fanno uso. In ogni caso il programma non consentirà l'eliminazione delle vecchie aliquote se utilizzate almeno una volta. Riepilogando in sintesi: dal 1 gennaio 2027 dovrete prestare attenzione alle nuove fatture emesse senza applicazione dell'imposta, in esse dovrete indicare il giusto e nuovo riferimento normativo, oltre al giusto valore Nx.x rimasto inalterato.
+Tralasciamo l'aggiornamento delle librerie tramite composer ed il solito debug che ha corretto piccoli e sporadici malfunzionamenti della precedente e passiamo alle novità.
+Andrea Biasi ha condiviso le sue apprezzatissime nuove fuzionalità sulla barra del menù: le ricerche globali e la gestione dei preferiti. Le ricerche globali possono essere personalizzate cliccando sul bottone in alto a destra.
+Di Antonio Germani sono i miglioramenti ed il debug dei moduli Vacation rental e Registro di campagna.
+Agli utenti amministratori ho dato la possibilità di gestire le voci di menù, quindi inserirne di nuove, eliminarle, modificarle, spostarle e tradurle; e sono pienamente operativi sul tema di default (lte). Questa opportunità faciliterà gli sviluppatori nel collegare gli script personalizzati al menù senza interferire con lo sviluppo sovrascrivendo gli originali.
+Nel modulo magazzino ho aggiunto la nuova funzionalità per esportare i listini e gli inventari sia in formato pdf che come foglio di calcolo (xls).
+
+Antonio de Vincentiis, Montesilvano, 13 dicembre 2026

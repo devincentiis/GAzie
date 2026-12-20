@@ -62,9 +62,8 @@ $pdf = new Report_template();
 $pdf->setVars($admin_aziend,$title);
 $pdf->SetTopMargin(39);
 $pdf->SetFooterMargin(22);
-$config = new Config;
 $pdf->SetFont('helvetica','',7);
-$pdf->AddPage('P',$config->getValue('page_format'));
+$pdf->AddPage('P');
 $pdf->SetFillColor(hexdec(substr($admin_aziend['colore'],0,2)),hexdec(substr($admin_aziend['colore'],2,2)),hexdec(substr($admin_aziend['colore'],4,2)));
 $ctrl_mas = 0;
 $max_y = 0;
@@ -79,7 +78,7 @@ while ($row = gaz_dbi_fetch_array($result)) {
                $cm_a=trim($row['ceeave']);
             }
             if (isset($note[1])){ // ma se ho una nota del mastro precedente la devo stampare
-                $pdf->AddPage('P',$config->getValue('page_format'));
+                $pdf->AddPage('P');
                 $pdf->Cell(135);
                 $pdf->SetFont('helvetica','',7);
                 $pdf->MultiCell(51,4,$note[1],1,'L',true);
@@ -173,7 +172,7 @@ while ($row = gaz_dbi_fetch_array($result)) {
         }
     } else {
            $pdf->Cell(135,1,'','T');
-           $pdf->AddPage('P',$config->getValue('page_format'));
+           $pdf->AddPage('P');
            if (isset($note[1])){
                $y=$pdf->GetY();
                $pdf->Cell(135);

@@ -70,7 +70,7 @@ class DocContabVars {
             $this->child_age = " (anni: ". implode(", ", $ages). ")";
           }
         }
-		
+
 
         $this->layout_pos_logo_on_doc = $company['val'];
 

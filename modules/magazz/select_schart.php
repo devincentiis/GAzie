@@ -26,168 +26,166 @@ require("../../library/include/datlib.inc.php");
 $admin_aziend=checkAdmin();
 $msg='';
 
-function getMovements($cm_ini,$cm_fin,$art_ini,$art_fin,$date_ini,$date_fin)
-    {
-        global $gTables,$admin_aziend;
-        $m=array();
-        if ($art_fin=='') {
-              $art_fin='zzzzzzzzzzzzzzz';
-        }
-        if ( $_POST['ric']=="" ) $_POST['ric']="%%";
-        $where=" catmer BETWEEN ".$cm_ini." AND ".$cm_fin." AND".
-               " artico BETWEEN '".$art_ini."' AND '".$art_fin."' AND".
-               " datreg BETWEEN ".$date_ini." AND ".$date_fin." AND (".
-               $gTables['artico'].".descri like '".$_POST['ric']."' OR ".
-               $gTables['artico'].".codice like '".$_POST['ric']."')";
-		$what=$gTables['movmag'].".*, ".
-              $gTables['caumag'].".codice, ".$gTables['caumag'].".descri AS descau, ".
-              $gTables['warehouse'].".name AS desmag, ".
-              $gTables['clfoco'].".codice, ".
-			  $gTables['lotmag'].".identifier, ".
-              $gTables['orderman'].".id AS id_orderman, ".$gTables['orderman'].".description AS desorderman, ".
-              $gTables['anagra'].".ragso1, ".$gTables['anagra'].".ragso2, ".
-              $gTables['artico'].".codice, ".$gTables['artico'].".descri AS desart, ".$gTables['artico'].".unimis, ".$gTables['artico'].".scorta, ".$gTables['artico'].".image, ".$gTables['artico'].".catmer ";
-        $table=$gTables['movmag']." LEFT JOIN ".$gTables['caumag']." ON ".$gTables['movmag'].".caumag = ".$gTables['caumag'].".codice
-               LEFT JOIN ".$gTables['warehouse']." ON ".$gTables['movmag'].".id_warehouse = ".$gTables['warehouse'].".id
-               LEFT JOIN ".$gTables['clfoco']." ON ".$gTables['movmag'].".clfoco = ".$gTables['clfoco'].".codice
-               LEFT JOIN ".$gTables['anagra']." ON ".$gTables['anagra'].".id = ".$gTables['clfoco'].".id_anagra
-               LEFT JOIN ".$gTables['orderman']." ON ".$gTables['movmag'].".id_orderman = ".$gTables['orderman'].".id
-               LEFT JOIN ".$gTables['artico']." ON ".$gTables['movmag'].".artico = ".$gTables['artico'].".codice
-			   LEFT JOIN ".$gTables['lotmag']." ON ".$gTables['movmag'].".id_lotmag = ".$gTables['lotmag'].".id";
-        $rs=gaz_dbi_dyn_query ($what, $table,$where,"catmer ASC, artico ASC, datreg ASC, operat DESC, id_mov ASC");
-        while ($r = gaz_dbi_fetch_array($rs)) {
-            $m[] = $r;
-        }
-        return $m;
-    }
-function getExtremeValue($table_name,$min_max='MIN')
-    {
-        $rs=gaz_dbi_dyn_query ($min_max.'(codice) AS value',$table_name);
-        $data=gaz_dbi_fetch_array($rs);
-        return $data['value'];
-    }
+function getMovements($cm_ini,$cm_fin,$art_ini,$art_fin,$date_ini,$date_fin) {
+  global $gTables,$admin_aziend;
+  $m=[];
+  if ($art_fin=='') { $art_fin='zzzzzzzzzzzzzzz'; }
+  if ( $_POST['ric']=="" ) $_POST['ric']="%%";
+  $where=" catmer BETWEEN ".$cm_ini." AND ".$cm_fin." AND".
+    " artico BETWEEN '".$art_ini."' AND '".$art_fin."' AND".
+    " datreg BETWEEN ".$date_ini." AND ".$date_fin." AND (".
+    $gTables['artico'].".descri like '".$_POST['ric']."' OR ".
+    $gTables['artico'].".codice like '".$_POST['ric']."')";
+  $what=$gTables['movmag'].".*, ".
+    $gTables['caumag'].".codice, ".$gTables['caumag'].".descri AS descau, ".
+    $gTables['warehouse'].".name AS desmag, ".
+    $gTables['clfoco'].".codice, ".
+  $gTables['lotmag'].".identifier, ".
+    $gTables['orderman'].".id AS id_orderman, ".$gTables['orderman'].".description AS desorderman, ".
+    $gTables['anagra'].".ragso1, ".$gTables['anagra'].".ragso2, ".
+    $gTables['artico'].".codice, ".$gTables['artico'].".descri AS desart, ".$gTables['artico'].".unimis, ".$gTables['artico'].".scorta, ".$gTables['artico'].".image, ".$gTables['artico'].".catmer ";
+  $table=$gTables['movmag']." LEFT JOIN ".$gTables['caumag']." ON ".$gTables['movmag'].".caumag = ".$gTables['caumag'].".codice
+    LEFT JOIN ".$gTables['warehouse']." ON ".$gTables['movmag'].".id_warehouse = ".$gTables['warehouse'].".id
+    LEFT JOIN ".$gTables['clfoco']." ON ".$gTables['movmag'].".clfoco = ".$gTables['clfoco'].".codice
+    LEFT JOIN ".$gTables['anagra']." ON ".$gTables['anagra'].".id = ".$gTables['clfoco'].".id_anagra
+    LEFT JOIN ".$gTables['orderman']." ON ".$gTables['movmag'].".id_orderman = ".$gTables['orderman'].".id
+    LEFT JOIN ".$gTables['artico']." ON ".$gTables['movmag'].".artico = ".$gTables['artico'].".codice
+    LEFT JOIN ".$gTables['lotmag']." ON ".$gTables['movmag'].".id_lotmag = ".$gTables['lotmag'].".id";
+  $rs=gaz_dbi_dyn_query ($what, $table,$where,"catmer ASC, artico ASC, datreg ASC, operat DESC, id_mov ASC");
+  while ($r = gaz_dbi_fetch_array($rs)) {
+    $m[] = $r;
+  }
+  return $m;
+}
+
+function getExtremeValue($table_name,$min_max='MIN') {
+  $rs=gaz_dbi_dyn_query ($min_max.'(codice) AS value',$table_name);
+  $data=gaz_dbi_fetch_array($rs);
+  return $data['value'];
+}
 
 if (!isset($_POST['hidden_req'])) { //al primo accesso allo script
-    $form['hidden_req'] = '';
-    $form['ritorno'] = $_SERVER['HTTP_REFERER'];
-    $form['this_date_Y']=date("Y");
-    $form['this_date_M']=date("m");
-    $form['this_date_D']=date("d");
-    if (!isset($_GET['di'])) {
-       $form['date_ini_D']=1;
-       $form['date_ini_M']=1;
-       $form['date_ini_Y']=date("Y");
+  $form['hidden_req'] = '';
+  $form['ritorno'] = $_SERVER['HTTP_REFERER'];
+  $form['this_date_Y']=date("Y");
+  $form['this_date_M']=date("m");
+  $form['this_date_D']=date("d");
+  if (!isset($_GET['di'])) {
+    $form['date_ini_D']=1;
+    $form['date_ini_M']=1;
+    $form['date_ini_Y']=date("Y");
+  } else {
+    $form['date_ini_D']=intval(substr($_GET['di'],0,2));
+    $form['date_ini_M']=intval(substr($_GET['di'],2,2));
+    $form['date_ini_Y']=intval(substr($_GET['di'],4,4));
+  }
+  if (!isset($_GET['df'])) {
+    $form['date_fin_D']=date("d");
+    $form['date_fin_M']=date("m");
+    $form['date_fin_Y']=date("Y");
+  } else {
+    $form['date_fin_D']= intval(substr($_GET['df'],0,2));
+    $form['date_fin_M']= intval(substr($_GET['df'],2,2));
+    $form['date_fin_Y']= intval(substr($_GET['df'],4,4));
+  }
+  if ( !isset($_GET['ric']) ) {
+    $form['ric'] = "";
+  }
+  if (isset($_GET['id'])) {
+    $item=gaz_dbi_get_row($gTables['artico'],'codice',substr($_GET['id'],0,32));
+    $form['art_ini']=$item['codice'];
+    $form['art_fin']=$item['codice'];
+    $form['cm_ini']=$item['catmer'];
+    $form['cm_fin']=$item['catmer'];
+  }  else {
+    if (isset($_GET['ai'])) {
+      $form['art_ini']=substr($_GET['ai'],0,32);
     } else {
-       $form['date_ini_D']=intval(substr($_GET['di'],0,2));
-       $form['date_ini_M']=intval(substr($_GET['di'],2,2));
-       $form['date_ini_Y']=intval(substr($_GET['di'],4,4));
+      $form['art_ini']=getExtremeValue($gTables['artico']);
     }
-    if (!isset($_GET['df'])) {
-       $form['date_fin_D']=date("d");
-       $form['date_fin_M']=date("m");
-       $form['date_fin_Y']=date("Y");
+    if (isset($_GET['af'])) {
+      $form['art_fin']=substr($_GET['af'],0,32);
     } else {
-       $form['date_fin_D']= intval(substr($_GET['df'],0,2));
-       $form['date_fin_M']= intval(substr($_GET['df'],2,2));
-       $form['date_fin_Y']= intval(substr($_GET['df'],4,4));
+      $form['art_fin']=getExtremeValue($gTables['artico'],'MAX');
     }
-    if ( !isset($_GET['ric']) ) {
-        $form['ric'] = "";
+    if (isset($_GET['ci'])) {
+      $form['cm_ini']=intval($_GET['ci']);
+    } else {
+      $form['cm_ini']=getExtremeValue($gTables['catmer']);
     }
-    if (isset($_GET['id'])) {
-       $item=gaz_dbi_get_row($gTables['artico'],'codice',substr($_GET['id'],0,32));
-       $form['art_ini']=$item['codice'];
-       $form['art_fin']=$item['codice'];
-       $form['cm_ini']=$item['catmer'];
-       $form['cm_fin']=$item['catmer'];
-    }  else {
-       if (isset($_GET['ai'])) {
-          $form['art_ini']=substr($_GET['ai'],0,32);
-       } else {
-          $form['art_ini']=getExtremeValue($gTables['artico']);
-       }
-       if (isset($_GET['af'])) {
-          $form['art_fin']=substr($_GET['af'],0,32);
-       } else {
-          $form['art_fin']=getExtremeValue($gTables['artico'],'MAX');
-       }
-       if (isset($_GET['ci'])) {
-          $form['cm_ini']=intval($_GET['ci']);
-       } else {
-          $form['cm_ini']=getExtremeValue($gTables['catmer']);
-       }
-       if (isset($_GET['cf'])) {
-          $form['cm_fin']=intval($_GET['cf']);
-       } else {
-          $form['cm_fin']=getExtremeValue($gTables['catmer'],'MAX');
-       }
+    if (isset($_GET['cf'])) {
+      $form['cm_fin']=intval($_GET['cf']);
+    } else {
+      $form['cm_fin']=getExtremeValue($gTables['catmer'],'MAX');
     }
-    $form['search']['art_ini']='';
-    $form['search']['art_fin']='';
+  }
+  $form['search']['art_ini']='';
+  $form['search']['art_fin']='';
 } else { // accessi successivi
-    $form['hidden_req']=htmlentities($_POST['hidden_req']);
-    $form['ritorno']=$_POST['ritorno'];
-    $form['date_ini_D']=intval($_POST['date_ini_D']);
-    $form['date_ini_M']=intval($_POST['date_ini_M']);
-    $form['date_ini_Y']=intval($_POST['date_ini_Y']);
-    $form['date_fin_D']=intval($_POST['date_fin_D']);
-    $form['date_fin_M']=intval($_POST['date_fin_M']);
-    $form['date_fin_Y']=intval($_POST['date_fin_Y']);
-    $form['this_date_Y']=intval($_POST['this_date_Y']);
-    $form['this_date_M']=intval($_POST['this_date_M']);
-    $form['this_date_D']=intval($_POST['this_date_D']);
-    $form['cm_ini']=intval($_POST['cm_ini']);
-    $form['cm_fin']=intval($_POST['cm_fin']);
-    $form['art_ini']=substr($_POST['art_ini'],0,32);
-    $form['art_fin']=substr($_POST['art_fin'],0,32);
-    $form['ric']=substr($_POST['ric'],0,32);
+  $form['hidden_req']=htmlentities($_POST['hidden_req']);
+  $form['ritorno']=$_POST['ritorno'];
+  $form['date_ini_D']=intval($_POST['date_ini_D']);
+  $form['date_ini_M']=intval($_POST['date_ini_M']);
+  $form['date_ini_Y']=intval($_POST['date_ini_Y']);
+  $form['date_fin_D']=intval($_POST['date_fin_D']);
+  $form['date_fin_M']=intval($_POST['date_fin_M']);
+  $form['date_fin_Y']=intval($_POST['date_fin_Y']);
+  $form['this_date_Y']=intval($_POST['this_date_Y']);
+  $form['this_date_M']=intval($_POST['this_date_M']);
+  $form['this_date_D']=intval($_POST['this_date_D']);
+  $form['cm_ini']=intval($_POST['cm_ini']);
+  $form['cm_fin']=intval($_POST['cm_fin']);
+  $form['art_ini']=substr($_POST['art_ini'],0,32);
+  $form['art_fin']=substr($_POST['art_fin'],0,32);
+  $form['ric']=substr($_POST['ric'],0,32);
 	foreach($_POST['search'] as $k=>$v){
-       $form['search'][$k]=$v;
-    }
-    if (isset($_POST['return'])) {
-        header("Location: ".$form['ritorno']);
-        exit;
-    }
+    $form['search'][$k]=$v;
+  }
+  if (isset($_POST['return'])) {
+    header("Location: ".$form['ritorno']);
+    exit;
+  }
 }
 
 //controllo i campi
 if (!checkdate( $form['this_date_M'],$form['this_date_D'],$form['this_date_Y']) ||
-    !checkdate( $form['date_ini_M'], $form['date_ini_D'], $form['date_ini_Y']) ||
-    !checkdate( $form['date_fin_M'], $form['date_fin_D'], $form['date_fin_Y'])) {
-    $msg .='0+';
+  !checkdate( $form['date_ini_M'], $form['date_ini_D'], $form['date_ini_Y']) ||
+  !checkdate( $form['date_fin_M'], $form['date_fin_D'], $form['date_fin_Y'])) {
+  $msg .='0+';
 }
 $utsexe= mktime(0,0,0,$form['this_date_M'],$form['this_date_D'],$form['this_date_Y']);
 $utsini= mktime(0,0,0,$form['date_ini_M'],$form['date_ini_D'],$form['date_ini_Y']);
 $utsfin= mktime(0,0,0,$form['date_fin_M'],$form['date_fin_D'],$form['date_fin_Y']);
 if ($utsini > $utsfin) {
-    $msg .='1+';
+  $msg .='1+';
 }
 if ($utsexe < $utsfin) {
-    $msg .='2+';
+  $msg .='2+';
 }
 if (strcasecmp($form['art_ini'],$form['art_fin'])>0) {
-    $msg .='3+';
+  $msg .='3+';
 }
 if ($form['cm_ini'] > $form['cm_fin']) {
-    $msg .='4+';
+  $msg .='4+';
 }
 // fine controlli
 
 if (isset($_POST['print']) && $msg=='') {
-    if ($form['art_fin']==0){
-        $form['art_fin']==$form['art_ini'];
-    }
-    $_SESSION['print_request']=array('script_name'=>'stampa_schart',
-                                     'ai'=>$form['art_ini'],
-                                     'af'=>$form['art_fin'],
-                                     'ci'=>$form['cm_ini'],
-                                     'cf'=>$form['cm_fin'],
-                                     'ri'=>date("dmY",$utsini),
-                                     'rf'=>date("dmY",$utsfin),
-                                     'ds'=>date("dmY",$utsexe)
-                                     );
-    header("Location: sent_print.php");
-    exit;
+  if ($form['art_fin']==0){
+      $form['art_fin']==$form['art_ini'];
+  }
+  $_SESSION['print_request'] = [
+    'script_name'=>'stampa_schart',
+    'ai'=>$form['art_ini'],
+    'af'=>$form['art_fin'],
+    'ci'=>$form['cm_ini'],
+    'cf'=>$form['cm_fin'],
+    'ri'=>date("dmY",$utsini),
+    'rf'=>date("dmY",$utsfin),
+    'ds'=>date("dmY",$utsexe)
+  ];
+  header("Location: sent_print.php");
+  exit;
 }
 
 require("../../library/include/header.php");

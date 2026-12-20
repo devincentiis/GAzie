@@ -27,8 +27,7 @@
 // Antonio Germani
 // ATTENZIONE!! QUESTO TEMPLATE è STUDIATO PER IL MODULO RICEVUTE FISCALI DELLA DITTA BUFFETTI ART.8205L2000
 
-use setasign\Fpdi\Tcpdf\Fpdi;
-class Template_2xA5 extends Fpdi {
+class Template_2xA5 extends \TCPDF {
 
   public $docVars;
   public $gaz_path;
@@ -48,7 +47,6 @@ class Template_2xA5 extends Fpdi {
   public $intesta4;
   public $sedelegale;
   public $numPages;
-  public $_tplIdx;
   public $extdoc_acc;
   public $colore;
   public $decimal_quantity;

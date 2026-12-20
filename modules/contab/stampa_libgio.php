@@ -32,7 +32,6 @@ define('ROWS_PERPAGE',60);
 
 require("../../library/include/datlib.inc.php");
 $admin_aziend=checkAdmin();
-use setasign\Fpdi\Tcpdf\Fpdi;
 
 if (!ini_get('safe_mode')){ //se me lo posso permettere...
     ini_set('memory_limit','512M');
@@ -115,7 +114,7 @@ $rip[$p]['dare']=$rid;
 $rip[$p]['avere']=$ria;
 $dl=false;
 if (isset($_GET['pdfa']) || isset($_GET['pdfamese'])) {
-  class GL_template extends  Fpdi {
+  class GL_template extends  \TCPDF {
     public $ad_az;
     public $intesta1;
     public $intesta2;

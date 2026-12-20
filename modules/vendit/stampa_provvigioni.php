@@ -105,7 +105,6 @@ $pdf = new Report_template();
 $pdf->setVars($admin_aziend, $title);
 $pdf->SetTopMargin(51);
 $pdf->SetFooterMargin(18);
-$config = new Config;
 $pdf->SetFont('helvetica', '', 7);
 
 $ctrlAgente = 0;
@@ -137,7 +136,7 @@ while ($row = gaz_dbi_fetch_array($result)) {
       $pdf->setRiporti('');
       $pdf->setPageTitle('Agente: ' . $agente['ragso1'] . ' ' . $agente['ragso2']);
       $pdf->setItemGroup($item_head);
-      $pdf->AddPage('P', $config->getValue('page_format'));
+      $pdf->AddPage('P');
    }
    if ($row['tipdoc'] == 'FNC') {
       $row['quanti'] = -$row['quanti'];

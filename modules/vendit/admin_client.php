@@ -351,6 +351,9 @@ if (isset($_POST['Insert']) || isset($_POST['Update'])) {   //se non e' il primo
 	$n_intento=0;
 }
 
+// il codice identificativo SIAN viene mostrato solo se il modulo Registro di campagna (camp) e' attivo
+$rs_camp = gaz_dbi_dyn_query("adm.access", $gTables['admin_module']." adm LEFT JOIN ".$gTables['module']." mdl ON adm.moduleid=mdl.id", "mdl.name='camp' AND adm.company_id=".$admin_aziend['company_id']." AND adm.adminid='".$admin_aziend['user_name']."' AND adm.access >= 3");
+$camp_active = (gaz_dbi_num_rows($rs_camp) > 0);
 require("../../library/include/header.php");
 $script_transl = HeadMain(0, array('calendarpopup/CalendarPopup', 'custom/autocomplete'));
 if (isset($admin_aziend['lang'])){
@@ -857,6 +860,7 @@ $gForm->variousSelect('fatt_email', $script_transl['fatt_email_value'], $form['f
                 </div>
             </div>
         </div><!-- chiude row  -->
+<?php if ($camp_active) { ?>
         <div class="row">
             <div class="col-md-12">
                 <div class="form-group">
@@ -865,6 +869,9 @@ $gForm->variousSelect('fatt_email', $script_transl['fatt_email_value'], $form['f
                 </div>
             </div>
         </div><!-- chiude row  -->
+<?php } else { ?>
+        <input type="hidden" value="<?php echo $form['id_SIAN']; ?>" name="id_SIAN" id="id_SIAN" />
+<?php } ?>
       </div><!-- chiude tab-pane  -->
       <div id="commer" class="tab-pane fade <?php echo $form['tab']=='commer'?'in active':''; ?>">
         <div class="row">

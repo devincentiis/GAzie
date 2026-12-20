@@ -238,6 +238,7 @@ $strScript = array("admin_fornit.php" =>
         'expiry' => 'Data di scadenza',
         'identifier' => 'Lotto o matricola',
         'units' => 'N.Colli',
+        'destin_doc' => 'Destinazione',
         'volume' => 'Volume',
         'net_weight' => 'Peso netto',
         'netpay' => 'Netto a pagare',

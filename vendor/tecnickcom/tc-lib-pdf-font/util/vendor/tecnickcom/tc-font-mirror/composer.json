@@ -1,0 +1,21 @@
+{
+  "name": "tecnickcom/tc-font-mirror",
+  "description": "Mirror for open font files",
+  "type": "library",
+  "homepage": "http://www.tecnick.com",
+  "license": "APAFML AND (GPL-3.0-or-later WITH Font-exception-2.0) AND Bitstream-Vera AND LicenseRef-Arev AND LicenseRef-AMSFonts AND LicenseRef-Public-Domain AND (GPL-2.0-or-later WITH Font-exception-2.0 OR OFL-1.1) AND (GPL-2.0-or-later WITH Font-exception-2.0)",
+  "keywords": [
+    "fonts",
+    "tc-font-mirror",
+    "font"
+  ],
+  "authors": [
+    {
+      "name": "Nicola Asuni",
+      "email": "info@tecnick.com",
+      "role": "lead"
+    }
+  ],
+  "require": {},
+  "require-dev": {}
+}

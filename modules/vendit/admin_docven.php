@@ -357,8 +357,8 @@ if ((isset($_POST['Insert'])) || ( isset($_POST['Update']))) {   //se non e' il 
         $move = false;
         $mt = strtolower(substr($_FILES['docfile_' . $next_row]['name'], -3));
         $prefix = $admin_aziend['adminid'] . '_' . $admin_aziend['company_id'] . '_' . $next_row;
-        if ($mt == 'pdf' && $_FILES['docfile_' . $next_row]['size'] > 1000) { //se c'e' un nuovo documento nel buffer
-          if ($_FILES['docfile_' . $next_row]['size'] > 4500000) $msg['err'][] = "filesize";
+        if ($mt == 'png' || $mt == 'jpg' || $mt == 'pdf' && $_FILES['docfile_' . $next_row]['size'] > 1000) { //se c'e' un nuovo documento nel buffer
+          if ($_FILES['docfile_' . $next_row]['size'] > 2000000) $msg['err'][] = "filesize";
           if (count($msg['err'])==0) {
             $move = move_uploaded_file($_FILES['docfile_' . $next_row]['tmp_name'], DATA_DIR . 'files/' . $admin_aziend['company_id'] . '/tmp/'.$next_row.'_rigdoc_'.$_FILES['docfile_' . $next_row]['name']);
             $form['rows'][$next_row]['extdoc'] = $_FILES['docfile_' . $next_row]['name'];
@@ -429,8 +429,8 @@ if ((isset($_POST['Insert'])) || ( isset($_POST['Update']))) {   //se non e' il 
               $move = false;
               $mt = strtolower(substr($_FILES['docfile_' . $next_row]['name'], -3));
               $prefix = $admin_aziend['adminid'] . '_' . $admin_aziend['company_id'] . '_' . $next_row;
-              if ($mt == 'pdf' && $_FILES['docfile_' . $next_row]['size'] > 1000) { //se c'e' un nuovo documento nel buffer
-                if ($_FILES['docfile_' . $next_row]['size'] > 1999999) $msg['err'][] = "filesize";
+              if ($mt == 'png' || $mt == 'peg' || $mt == 'jpg' || $mt == 'pdf' && $_FILES['docfile_' . $next_row]['size'] > 1000) { //se c'e' un nuovo documento nel buffer
+                if ($_FILES['docfile_' . $next_row]['size'] > 2000000) $msg['err'][] = "filesize";
                 if (count($msg['err'])==0) {
                   $move = move_uploaded_file($_FILES['docfile_' . $next_row]['tmp_name'], DATA_DIR . 'files/' . $admin_aziend['company_id'] . '/tmp/'.$next_row.'_rigdoc_'.$_FILES['docfile_' . $next_row]['name']);
                   $form['rows'][$next_row]['extdoc'] = $_FILES['docfile_' . $next_row]['name'];
@@ -3563,7 +3563,7 @@ foreach ($form['rows'] as $k => $v) {
             echo '<div id="extdoc_dialog' . $k . '" class="collapse" >
                   <div class="form-group">
                   <div>';
-            echo '<input type="file" onchange="this.form.submit();" name="docfile_' . $k . '" accept=".pdf" />
+            echo '<input type="file" onchange="this.form.submit();" name="docfile_' . $k . '" accept=".pdf, .jpg, .png" />
                             <label>File: ' . $form['rows'][$k]['extdoc'] . '</label><input type="hidden" name="rows[' . $k . '][extdoc]" value="' . $form['rows'][$k]['extdoc'] . '" >
               </div>
               </div>
@@ -3596,7 +3596,7 @@ foreach ($form['rows'] as $k => $v) {
             . '</button> ' . round($form['rows'][$k]['pesosp']) . 'KB</div>';
           }
           echo '<div id="extdoc_dialog' . $k . '" class="collapse" ><div class="form-group"><div>';
-          echo '<input type="file" onchange="this.form.submit();" name="docfile_' . $k . '" accept=".pdf" />
+          echo '<input type="file" onchange="this.form.submit();" name="docfile_' . $k . '" accept=".pdf, .jpg, .png" />
                 <label>File: ' . $form['rows'][$k]['extdoc'] . '</label><input type="hidden" name="rows[' . $k . '][extdoc]" value="' . $form['rows'][$k]['extdoc'] . '" >
                 </div>
                 </div>

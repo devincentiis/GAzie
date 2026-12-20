@@ -119,7 +119,6 @@ $pdf = new Report_template('P','mm','A4',true,'UTF-8',false,true);
 $pdf->setVars($admin_aziend,$title);
 $pdf->SetTopMargin(51);
 $pdf->SetFooterMargin(22);
-$config = new Config;
 $ctrlConto = '';
 $totdare = 0.00;
 $totavere = 0.00;
@@ -156,7 +155,7 @@ while ($row = gaz_dbi_fetch_array($result)) {
 		);
 		$pdf->setItemGroup($item_head);
 		$pdf->setRiporti('');
-		$pdf->AddPage('P',$config->getValue('page_format'));
+		$pdf->AddPage('P');
 		// INIZIO RICERCA SALDO PRECEDENTE
 		$query = "SELECT SUM((CASE WHEN darave='D' THEN 1 ELSE -1 END)*import) AS saldo" .
 			 " FROM " . $gTables['rigmoc'] . " LEFT JOIN " . $gTables['tesmov'] . " ON " . $gTables['rigmoc'] . ".id_tes=" . $gTables['tesmov'] . ".id_tes" .

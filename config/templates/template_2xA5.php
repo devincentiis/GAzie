@@ -23,9 +23,7 @@
   Fifth Floor Boston, MA 02110-1335 USA Stati Uniti.
   --------------------------------------------------------------------------
  */
-
-use setasign\Fpdi\Tcpdf\Fpdi;
-class Template_2xA5 extends Fpdi {
+class Template_2xA5 extends \TCPDF {
 
   public $docVars;
   public $gaz_path;
@@ -45,7 +43,6 @@ class Template_2xA5 extends Fpdi {
   public $intesta4;
   public $sedelegale;
   public $numPages;
-  public $_tplIdx;
   public $extdoc_acc;
   public $colore;
   public $decimal_quantity;

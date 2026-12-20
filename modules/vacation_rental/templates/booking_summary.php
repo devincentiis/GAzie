@@ -29,7 +29,7 @@
   --------------------------------------------------------------------------
 */
 require('booking_template.php');
-#[AllowDynamicProperties]
+//#[AllowDynamicProperties]
 class BookingSummary extends Template
 {
     function setTesDoc()

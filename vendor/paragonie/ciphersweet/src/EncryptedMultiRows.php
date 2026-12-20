@@ -85,7 +85,7 @@ class EncryptedMultiRows
     ): static {
         if ($this->autoBindContext) {
             // We automatically bind every field to the table and column name
-            if (empty($aadSource)) {
+            if ($aadSource === '') {
                 $aadSource = new AAD();
             }
             $aadSource = AAD::field($aadSource)
@@ -164,6 +164,9 @@ class EncryptedMultiRows
     ): static {
         $this->getEncryptedRowObjectForTable($tableName)
             ->addJsonField($fieldName, $fieldMap, $aadSource, $strict);
+        if ($this->autoBindContext) {
+            $this->addField($tableName, $fieldName, Constants::TYPE_JSON, $aadSource);
+        }
         return $this;
     }
 
@@ -254,6 +257,9 @@ class EncryptedMultiRows
     ): static {
         $this->getEncryptedRowObjectForTable($tableName)
             ->addNullableJsonField($fieldName, $fieldMap, $aadSource, $strict);
+        if ($this->autoBindContext) {
+            $this->addField($tableName, $fieldName, Constants::TYPE_JSON, $aadSource);
+        }
         return $this;
     }
 

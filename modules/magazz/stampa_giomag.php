@@ -137,9 +137,7 @@ $pdf->SetLeftMargin(16);
 $pdf->setVars($admin_aziend,$title);
 $pdf->SetTopMargin(39);
 $pdf->SetFooterMargin(20);
-
-$config = new Config;
-$pdf->AddPage('L',$config->getValue('page_format'));
+$pdf->AddPage('L');
 $pdf->SetFont('helvetica','',7);
 if (sizeof($result) > 0) {
   $rf=false;

@@ -28,7 +28,6 @@ require('template.php');
 
 class Scontrino extends Template
 {
-
     function setTesDoc()
     {
       $this->tesdoc = $this->docVars->tesdoc;
@@ -209,13 +208,14 @@ class Scontrino extends Template
         //stampo il castelletto
         $this->SetY(212);
         $this->Cell(62,6,'Pagamento','LTR',0,'C',1);
-        $this->Cell(68,6,'Castelletto I.V.A.','LTR',0,'C',1);
+        $this->Cell(68,6,'Castelletto I.V.A.','LTRB',0,'C',1);
         $this->Cell(56,6,'T O T A L E    F A T T U R A','LTR',1,'C',1);
         $this->SetFont('helvetica','',8);
         $this->Cell(62,6,$this->pagame['descri'],'LBR',0,'L');
-        $this->Cell(18,4,'Imponibile','LR',0,'C',1);
-        $this->Cell(32,4,'Aliquota','LR',0,'C',1);
-        $this->Cell(18,4,'Imposta','LR',1,'C',1);
+        $this->Cell(18,4,'Imponibile','LRB',0,'C',1);
+        $this->Cell(32,4,'Aliquota','LRB',0,'C',1);
+        $this->Cell(18,4,'Imposta','LRB',1,'C',1);
+        $y_cast = $this->GetY(); // inizio delle righe del castelletto IVA
         foreach ($this->docVars->castel as $v) {
                 if ($this->tesdoc['id_tes'] > 0) {
                    $this->Cell(62);
@@ -242,7 +242,11 @@ class Scontrino extends Template
            $this->Cell(62, 6, '','LR',1);
            $this->Cell(62, 6, '','LRB',1);
         }
-        $this->Cell(130,6, 'Date di Scadenza e Importo Rate','LTR',1,'C',1);
+        // linee verticali delle colonne del castelletto IVA fino al fondo del riquadro
+        $x_cast = $this->getMargins()['left'] + 62;
+        $this->Line($x_cast + 18, $y_cast, $x_cast + 18, $this->GetY());
+        $this->Line($x_cast + 50, $y_cast, $x_cast + 50, $this->GetY());
+        $this->Cell(130,6, 'Date di Scadenza e Importo Rate','LTRB',1,'C',1);
         $this->Cell(32, 6, $ratpag['giorno']['0'].'-'.$ratpag['mese']['0'].'-'.$ratpag['anno']['0'],'LR',0,'C');
         $this->Cell(33, 6, $ratpag['giorno']['1'].'-'.$ratpag['mese']['1'].'-'.$ratpag['anno']['1'],'LR',0,'C');
         $this->Cell(32, 6, $ratpag['giorno']['2'].'-'.$ratpag['mese']['2'].'-'.$ratpag['anno']['2'],'LR',0,'C');
@@ -270,18 +274,6 @@ class Scontrino extends Template
         $this->SetXY(140,230);
         $this->SetFont('helvetica','',10);
         $this->MultiCell(56,30,'','LBR',1,'J');
-    }
-
-    function Footer()
-    {
-        //Document footer
-        $this->SetY(-20);
-        $this->SetFont('helvetica','',8);
-        if ( $this->sedelegale!="" ) {
-            $this->MultiCell(184, 4, $this->intesta1 . ' ' . $this->intesta2 . ' ' . $this->intesta3 . ' ' . $this->intesta4 . ' ' . "SEDE LEGALE: ".$this->sedelegale, 0, 'C', 0);
-        } else {
-            $this->MultiCell(184, 4, $this->intesta1 . ' ' . $this->intesta2 . ' ' . $this->intesta3 . ' ' . $this->intesta4, 0, 'C', 0);
-        }
     }
 }
 
