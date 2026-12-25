@@ -78,26 +78,6 @@ $table = $gTables['rigmoc']." LEFT JOIN ".$gTables['tesmov']." ON (".$gTables['r
                               LEFT JOIN ".$gTables['clfoco']." ON (".$gTables['rigmoc'].".codcon = ".$gTables['clfoco'].".codice)
                               LEFT JOIN ".$gTables['clfoco']." AS t_part ON (".$gTables['tesmov'].".clfoco = t_part.codice)";
 $result = gaz_dbi_dyn_query ($what, $table,$where,"codcon ASC, datreg ASC, ".$gTables['tesmov'].".id_tes");
-$item_head = array('top'=>array(array('lun' => 80,'nam'=>'Descrizione'),
-                                array('lun' => 25,'nam'=>'Numero Conto')
-                               )
-                   );
-$title = array('luogo_data'=>$luogo_data,
-               'title'=>"PARTITARIO  dal ".$descrDataini." al ".$descrDatafin,
-               'hile'=>array(   array('lun' => 18,'nam'=>'Data Reg.'),
-                                array('lun' =>108,'nam'=>'Descrizione (Dati del documento)'),
-                                array('lun' => 20,'nam'=>'Dare'),
-                                array('lun' => 20,'nam'=>'Avere'),
-                                array('lun' => 20,'nam'=>'SALDO')
-                            )
-              );
-$aRiportare = array('top'=>array(array('lun' => 166,'nam'=>'da riporto : '),
-                           array('lun' => 20,'nam'=>'')
-                           ),
-                    'bot'=>array(array('lun' => 166,'nam'=>'a riportare : '),
-                           array('lun' => 20,'nam'=>'')
-                           )
-                    );
 
 // INIZIO RICERCA APERTURA PRECENDENTE
 $rs_last_opening = gaz_dbi_dyn_query("YEAR(datreg) AS anno, MONTH(datreg) AS mese, DAY(datreg) AS giorno", $gTables['tesmov'], "caucon = 'APE'", "datreg DESC", 0, 1);
@@ -114,48 +94,55 @@ if ($last_opening) {
 $date_last_opening = sprintf("%04d%02d%02d", $last_opening_year, $last_opening_month, $last_opening_day);
 // FINE RICERCA APERTURA PRECENDENTE
 
+$pdf = new Report_template();
 
-$pdf = new Report_template('P','mm','A4',true,'UTF-8',false,true);
-$pdf->setVars($admin_aziend,$title);
-$pdf->SetTopMargin(51);
-$pdf->SetFooterMargin(22);
 $ctrlConto = '';
 $totdare = 0.00;
 $totavere = 0.00;
 $movSaldo = 0.00;
 $rf=false;
 $nr=0;
+$titoloCorrente = "PARTITARIO  dal ".$descrDataini." al ".$descrDatafin;
+$file_title = $admin_aziend['ragso1'].' '.$admin_aziend['ragso2'].' '.$titoloCorrente;
+
 $pdf->SetFillColor(238,238,238);
 while ($row = gaz_dbi_fetch_array($result)) {
   $nr++;
   $rf=$nr%2;
 	$datadoc = substr($row['datdoc'],8,2).'-'.substr($row['datdoc'],5,2).'-'.substr($row['datdoc'],0,4);
 	$datareg = substr($row['datreg'],8,2).'-'.substr($row['datreg'],5,2).'-'.substr($row['datreg'],0,4);
-	$pdf->setRiporti($aRiportare);
+
 	if ($ctrlConto != $row['codcon']) {
+    $pdf->aggiornaStatoPagina(); // azzero la barra dei riporti
 		if (!empty($ctrlConto)) {
-			$pdf->Cell(126,4,'TOTALI DARE/AVERE PER IL PERIODO dal '.$descrDataini.' al '.$descrDatafin.' (saldo '.gaz_format_number($totdare-$totavere).') ',1,0,'R');
-			$pdf->Cell(20,4,gaz_format_number($totdare),1,0,'R');
-			$pdf->Cell(20,4,gaz_format_number($totavere),1,0,'R');
-			$pdf->Cell(20,4,'',1,1,'C');
+			$pdf->Cell(126,4,'TOTALI DARE/AVERE PER IL PERIODO dal '.$descrDataini.' al '.$descrDatafin,1,0,'R',0,'',1);
+			$pdf->Cell(20,4,gaz_format_number($totdare),1,0,'R',0,'',1);
+			$pdf->Cell(20,4,gaz_format_number($totavere),1,0,'R',0,'',1);
+      $pdf->SetFont('helvetica','B',8);
+			$pdf->Cell(20,4,gaz_format_number($totdare-$totavere),1,1,'R',1,'',1);
 		}
 		$totdare = 0.00;
 		$totavere = 0.00;
 		$movSaldo = 0.00;
 		if (!empty($ctrlConto)) {
 			$pdf->SetFont('helvetica','B',8);
-			$pdf->Cell($aRiportare['top'][0]['lun'],4,'SALDO al '.$descrDatafin.' : ',1,0,'R');
-			$pdf->Cell($aRiportare['top'][1]['lun'],4,$aRiportare['top'][1]['nam'],1,0,'R');
 		}
 		$pdf->SetFont('helvetica','',7);
-		$aRiportare['top'][1]['nam'] = 0;
-		$aRiportare['bot'][1]['nam'] = 0;
-		$item_head['bot']= array(array('lun' => 80,'nam'=>$row['descri']),
-			array('lun' => 25,'nam'=>$row['codcon'])
-		);
-		$pdf->setItemGroup($item_head);
-		$pdf->setRiporti('');
-		$pdf->AddPage('P');
+    $pdf->barraTitoloCorrente = [
+      ['label' => 'Descrizione', 'value'=> $row['descri'], 'width' => 80, 'align' => 'C'],
+      ['label' => 'Numero conto', 'value'=> $row['codcon'], 'width' => 30, 'align' => 'C']
+    ];
+
+    $pdf->colonneCorrenti = [
+      ['label' => 'Data Reg.', 'width' => 18, 'align' => 'C'],
+      ['label' => 'Descrizione (Dati del documento)', 'width' => 108, 'align' => 'L'],
+      ['label' => 'Dare ', 'width' => 20, 'align' => 'R'],
+      ['label' => 'Avere ', 'width' => 20, 'align' => 'R'],
+      ['label' => 'Saldo ', 'width' => 20, 'align' => 'R']
+    ];
+		$pdf->AddPage();
+    $pdf->setVars($admin_aziend, $titoloCorrente, $luogo_data, true, $file_title);
+
 		// INIZIO RICERCA SALDO PRECEDENTE
 		$query = "SELECT SUM((CASE WHEN darave='D' THEN 1 ELSE -1 END)*import) AS saldo" .
 			 " FROM " . $gTables['rigmoc'] . " LEFT JOIN " . $gTables['tesmov'] . " ON " . $gTables['rigmoc'] . ".id_tes=" . $gTables['tesmov'] . ".id_tes" .
@@ -171,6 +158,14 @@ while ($row = gaz_dbi_fetch_array($result)) {
 			$pdf->Cell(20,4,gaz_format_number($movSaldo),1,1,'R');
 		}
 	}
+  $barraRiporti = [
+    ['label' => 'Riporto da pagina precedente:', 'width' => 126, 'align' => 'R'],
+    ['label' => gaz_format_number($totdare), 'width' => 20,  'align' => 'R'],
+    ['label' => gaz_format_number($totavere), 'width' => 20,  'align' => 'R'],
+    ['label' => gaz_format_number($movSaldo), 'width' => 20,  'align' => 'R']
+  ];
+  $pdf->aggiornaStatoPagina( ['barra_riporti' => $barraRiporti]);
+
 	if ($row['darave'] == 'D'){
 		$totdare+= $row['import'];
 		$movSaldo += $row['import'];
@@ -182,8 +177,6 @@ while ($row = gaz_dbi_fetch_array($result)) {
 		$avere = gaz_format_number($row['import']);
 		$dare = '';
 	}
-	$aRiportare['top'][1]['nam'] = gaz_format_number($movSaldo);
-	$aRiportare['bot'][1]['nam'] = gaz_format_number($movSaldo);
 	$pdf->Cell(18,4,$datareg,1,0,'C',$rf);
 	if ((!empty($row['partner']) || !empty($row['numdoc'])) && $row['caucon'] != 'APE' && $row['caucon'] != 'CHI'){
 		$pdf->SetFont('helvetica','',6);
@@ -204,25 +197,17 @@ while ($row = gaz_dbi_fetch_array($result)) {
 	$ctrlConto = $row['codcon'];
 }
 
-$pdf->Cell(126,4,'TOTALI DARE/AVERE PER IL PERIODO dal '.$descrDataini.' al '.$descrDatafin.' (saldo '.gaz_format_number($totdare-$totavere).') ',1,0,'R');
-$pdf->Cell(20,4,gaz_format_number($totdare),1,0,'R');
-$pdf->Cell(20,4,gaz_format_number($totavere),1,0,'R');
-$pdf->Cell(20,4,'',1,1,'C');
+$pdf->Cell(126,4,'TOTALI DARE/AVERE PER IL PERIODO dal '.$descrDataini.' al '.$descrDatafin,1,0,'R',0,'',1);
+$pdf->Cell(20,4,gaz_format_number($totdare),1,0,'R',0,'',1);
+$pdf->Cell(20,4,gaz_format_number($totavere),1,0,'R',0,'',1);
+$pdf->SetFont('helvetica','B',8);
+$pdf->Cell(20,4,gaz_format_number($movSaldo),1,1,'R',1,'',1);
 
 $pdf->SetFont('helvetica','B',8);
-$pdf->Cell($aRiportare['top'][0]['lun'],4,'SALDO al '.$descrDatafin.' : ',1,0,'R');
-$pdf->Cell($aRiportare['top'][1]['lun'],4,$aRiportare['top'][1]['nam'],1,0,'R');
-$pdf->setRiporti('');
-$title = array('luogo_data'=>$luogo_data,
-               'hile'=>[]
-              );
-$pdf->setVars($admin_aziend,$title);
-$item_head['top']= [['lun' => 80,'nam'=>'Allegato riferito al partitario:'],['lun' => 25,'nam'=>'Conto']];
-$pdf->setItemGroup($item_head);
-
 $string_docattach = $_GET['docattach'];
 $a_docattach = explode(',', $string_docattach);
 $a_docattach = array_map('intval', $a_docattach);
+$pdf->startPageGroup();
 foreach($a_docattach as $v){
   // riprendo la testata documento a partire dalla sua referenza di contabilizzazione
   $tesdoc = $v >= 1 ? gaz_dbi_get_row($gTables['tesdoc'],'id_con',$v): false;
@@ -428,11 +413,13 @@ foreach($a_docattach as $v){
         </table>';
     }
     $htmlContent .= '</td></tr></table>';
+    $pdf->aggiornaStatoPagina(); // azzero la barra dei riporti
     $pdf->AddPage();
+    $pdf->colonneCorrenti = [['label' => 'Fattura allegata  al partitario', 'width' => 190, 'align' => 'C']];
     $pdf->SetFont('dejavusans', '', 7);
     $pdf->writeHTML($htmlContent, true, false, true, false, '');
   }
 }
 // FINE STAMPA ALLEGATI
-$pdf->Output();
+$pdf->Output($file_title.'.pdf');
 ?>

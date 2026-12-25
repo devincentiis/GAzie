@@ -49,9 +49,16 @@ function getMovements($date_ini,$date_fin,$type){
 
 	}
 	$what=$gTables['movmag'].".*, ".
-		  $gTables['caumag'].".codice, ".$gTables['caumag'].".descri, ".
-		  $gTables['anagra'].".ragso1, ".$gTables['anagra'].".ragso2, ".
-		  $gTables['artico'].".codice, ".$gTables['artico'].".descri AS desart, ".$gTables['artico'].".unimis, ".$gTables['artico'].".scorta, ".$gTables['artico'].".catmer, ".$gTables['artico'].".perc_N, ".$gTables['artico'].".perc_P, ".$gTables['artico'].".perc_K, ".$gTables['artico'].".mostra_qdc, ".$gTables['artico'].".classif_amb ";
+      $gTables['caumag'].".codice, ".$gTables['caumag'].".descri, ".
+      $gTables['anagra'].".ragso1, ".$gTables['anagra'].".ragso2, ".
+      $gTables['anagra'].".custom_field AS operatore_custom_field, ".
+      $gTables['artico'].".codice, ".$gTables['artico'].".descri AS desart, ".
+      $gTables['artico'].".unimis, ".$gTables['artico'].".scorta, ".
+      $gTables['artico'].".catmer, ".$gTables['artico'].".perc_N, ".
+      $gTables['artico'].".perc_P, ".$gTables['artico'].".perc_K, ".
+      $gTables['artico'].".mostra_qdc, ".$gTables['artico'].".classif_amb, ".
+      $gTables['artico'].".id_reg, ".$gTables['artico'].".license_class, ".
+      $gTables['artico'].".dose_massima, ".$gTables['artico'].".tempo_sospensione ";
 	$table=$gTables['movmag']." LEFT JOIN ".$gTables['caumag']." ON (".$gTables['movmag'].".caumag = ".$gTables['caumag'].".codice)
 			LEFT JOIN ".$gTables['anagra']." ON (".$gTables['anagra'].".id = ".$gTables['movmag'].".clfoco)
 		   LEFT JOIN ".$gTables['artico']." ON (".$gTables['movmag'].".artico = ".$gTables['artico'].".codice)";
@@ -120,6 +127,200 @@ if ($type=="di campagna"){
 	);
 }
 
+// Antonio Germani - Esportazione parallela Quaderno di campagna per files csv e json
+$csvHandle = null;
+$jsonHandle = null;
+$jsonFirstRow = true;
+
+$exportToken = '';
+$exportBaseName = '';
+$exportCsvPath = '';
+$exportJsonPath = '';
+$exportPdfPath = '';
+
+if ($type == "di campagna" && sizeof($result) > 0 &&
+    session_status() === PHP_SESSION_ACTIVE) {
+
+    $exportToken = bin2hex(random_bytes(16));
+
+    $exportBaseName = 'quaderno_campagna_' .
+                      date('Ymd', $utsri) . '_' .
+                      date('Ymd', $utsrf);
+
+    // Cartella privata dedicata alle esportazioni QDC
+	$exportDir = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) .
+				 DIRECTORY_SEPARATOR .
+				 'gazie_qdc_' . substr(sha1(__DIR__), 0, 16);
+
+	if (!is_dir($exportDir)) {
+		@mkdir($exportDir, 0700, true);
+	}
+
+	if (is_dir($exportDir) && is_writable($exportDir)) {
+		@chmod($exportDir, 0700);
+	}
+	
+	// Antonio Germani - Pulizia vecchie esportazioni QDC
+	$now = time();
+
+	// Pulizia dei riferimenti scaduti in sessione
+	if (isset($_SESSION['qdc_exports']) &&
+		is_array($_SESSION['qdc_exports'])) {
+
+		foreach ($_SESSION['qdc_exports'] as $oldToken => $oldExport) {
+
+			if (empty($oldExport['expires']) ||
+				$oldExport['expires'] < $now) {
+
+				foreach (array('csv_path', 'json_path', 'pdf_path') as $key) {
+
+					if (!empty($oldExport[$key])) {
+
+						$oldPath = $oldExport[$key];
+
+						if (dirname($oldPath) === $exportDir &&
+							strpos(basename($oldPath), 'gazie_qdc_') === 0 &&
+							is_file($oldPath)) {
+
+							@unlink($oldPath);
+						}
+					}
+				}
+
+				unset($_SESSION['qdc_exports'][$oldToken]);
+			}
+		}
+	}
+
+	// Pulizia di eventuali file orfani più vecchi di un'ora
+	$oldFiles = glob($exportDir . DIRECTORY_SEPARATOR . 'gazie_qdc_*');
+
+	if (is_array($oldFiles)) {
+
+		foreach ($oldFiles as $oldFile) {
+
+			if (is_file($oldFile) &&
+				filemtime($oldFile) < ($now - 3600)) {
+
+				@unlink($oldFile);
+			}
+		}
+	}
+	// Fine pulizia vecchie esportazioni QDC
+
+    $exportCsvPath = $exportDir . DIRECTORY_SEPARATOR .
+                     'gazie_qdc_' . $exportToken . '.csv';
+
+    $exportJsonPath = $exportDir . DIRECTORY_SEPARATOR .
+                      'gazie_qdc_' . $exportToken . '.json';
+					  
+	$exportPdfPath = $exportDir . DIRECTORY_SEPARATOR .
+                 'gazie_qdc_' . $exportToken . '.pdf';				  
+
+    $csvHandle = @fopen($exportCsvPath, 'wb');
+	$jsonHandle = @fopen($exportJsonPath, 'wb');
+
+	if (is_resource($csvHandle)) {
+		@chmod($exportCsvPath, 0600);
+	}
+
+	if (is_resource($jsonHandle)) {
+		@chmod($exportJsonPath, 0600);
+	}
+
+    if (!is_resource($csvHandle) || !is_resource($jsonHandle)) {
+
+        if (is_resource($csvHandle)) {
+            fclose($csvHandle);
+        }
+
+        if (is_resource($jsonHandle)) {
+            fclose($jsonHandle);
+        }
+
+        @unlink($exportCsvPath);
+        @unlink($exportJsonPath);
+
+        $csvHandle = null;
+        $jsonHandle = null;
+        $exportToken = '';
+
+    } else {
+
+        $exportHeaders = array(
+            'id_movimento',
+            'data_attivita',
+            'data_registrazione',
+            'codice_causale',
+            'causale',
+            'codice_campo',
+            'descrizione_campo',
+            'zona_vulnerabile',
+            'superficie_ha',
+            'id_coltura',
+            'coltura',
+            'fase_fenologica',
+            'codice_articolo',
+            'descrizione_articolo',
+            'numero_registrazione',
+            'prodotto_ufficiale',
+            'impresa_titolare',
+            'scadenza_autorizzazione',
+            'sostanze_attive',
+            'formulazione',
+            'attivita_fitofarmaco',
+            'quantita_prodotto',
+            'unita_misura',
+            'acqua_diluizione',
+            'unita_acqua',
+            'avversita',
+            'classe_ambientale',
+            'operatore',
+            'patentino_numero',
+            'patentino_scadenza',
+            'dose_massima_prodotto',
+            'tempo_sospensione',
+            'annotazioni',
+            'percentuale_N',
+            'percentuale_P',
+            'percentuale_K',
+			'tipo_utilizzo_regolamento',
+			'ora_inizio',
+			'identificazione_area_aziendale',
+			'id_unita_fondiaria_pac',
+			'metodo_identificazione_alternativo',
+			'superficie_trattata_ha',
+			'superficie_trattata_mq',
+			'volume_trattato_mc',
+			'frazione_area_trattata',
+			'dose_applicata',
+			'unita_dose',
+			'codice_eppo',
+			'fase_bbch',
+			'quantita_sementi_trattate',
+			'unita_sementi_trattate',
+			'lotto_sementi'
+        );
+		// BOM UTF-8 per il corretto riconoscimento dei caratteri in Excel
+		fwrite($csvHandle, "\xEF\xBB\xBF");
+        fputcsv($csvHandle, $exportHeaders, ',', '"', '\\');
+
+        $jsonPeriodo = json_encode(array(
+            'dal' => date('Y-m-d', $utsri),
+            'al'  => date('Y-m-d', $utsrf)
+        ));
+
+        fwrite(
+            $jsonHandle,
+            '{"documento":"quaderno_di_campagna",' .
+            '"periodo":' . $jsonPeriodo . ',' .
+            '"operazioni":['
+        );
+    }
+}
+// Fine apertura esportazioni
+
+
 $pdf = new Report_template('L','mm','A4',true,'UTF-8',false,true);
 $pdf->setVars($admin_aziend,$title);
 $pdf->SetTopMargin(42);
@@ -148,10 +349,20 @@ if (sizeof($result) > 0 AND $type=="di campagna") {
 		// Antonio Germani Inserisco superficie e coltura
 		$pdf->Cell(10,6,str_replace('.', ',',($res)?$res['ricarico']:0),1,0,'L',0,'',1);
 		$res4 = gaz_dbi_get_row($gTables['camp_colture'], 'id_colt', ($res)?$res['id_colture']:0);
-		$fase="";
-		if ($data=json_decode($row['custom_field'],true)){// se c'è un json nel custom_field
-			if (is_array($data['camp']) AND strlen($data['camp']['fase_fenologica'])>0){ // se è riferito al modulo camp
-				$fase = " >> ".$data['camp']['fase_fenologica'];
+		$fase = "";
+		$faseFenologicaExport = "";
+
+		$fase = "";
+		$faseFenologicaExport = "";
+
+		if ($data = json_decode($row['custom_field'], true)) {
+			if (isset($data['camp']) &&
+				is_array($data['camp']) &&
+				isset($data['camp']['fase_fenologica']) &&
+				strlen($data['camp']['fase_fenologica']) > 0) {
+
+				$faseFenologicaExport = $data['camp']['fase_fenologica'];
+				$fase = " >> " . $faseFenologicaExport;
 			}
 		}
 		$pdf->Cell(38,6,substr(($res4)?$res4['nome_colt'].$fase:'',0,40),1,0,'L',0,'',1);
@@ -166,12 +377,14 @@ if (sizeof($result) > 0 AND $type=="di campagna") {
 		If ($row['classif_amb']==5){$pdf->Cell(6,6,"Pa",1);}
 		$pdf->Cell(8,6,$row['unimis'],1,0,'C');
 		$pdf->Cell(13,6,gaz_format_quantity($row["quanti"],1,$admin_aziend['decimal_quantity']),1, 0, 'l', 0, '', 1);
-
+		
+		$quantitaAcqua = null;
+		$unimis_acqua = '';
 		if ($row['id_rif']>$row['id_mov']){
 
 			$acqua = gaz_dbi_get_row($gTables['movmag'], 'id_mov', $row['id_rif']);
 			$unimis_acqua = gaz_dbi_get_row($gTables['artico'], 'codice', $acqua['artico'])['unimis'];
-
+			$quantitaAcqua = $acqua['quanti'];
 			$pdf->Cell(13,6,$unimis_acqua. " ".gaz_format_quantity($acqua['quanti'],1,$admin_aziend['decimal_quantity']),1,0,'L',0,'',1);
 		} else {
 			$pdf->Cell(13,6,"",1,0,'L',0,'',1);
@@ -180,8 +393,64 @@ if (sizeof($result) > 0 AND $type=="di campagna") {
 		$res3 = gaz_dbi_get_row($gTables['camp_avversita'], 'id_avv', $row['id_avversita']);
 		$pdf->Cell(28,6,($res3)?$res3['nome_avv']:'',1, 0, 'l', 0, '', 1);
 
-		if ($row['clfoco']>0){
-			$pdf->Cell(18,6,$row['ragso1'].' '.$row['ragso2'],1, 0, 'l', 0, '', 1);
+		$operatoreNome = '';
+		$operatoreCustomField = '';
+
+		if ($row['clfoco'] > 0) {
+
+			$operatoreNome = $row['ragso1'] . ' ' . $row['ragso2'];
+
+			$operatoreCustomField = isset($row['operatore_custom_field'])
+									? $row['operatore_custom_field'] : '';
+
+			$pdf->Cell(18,6,$operatoreNome,1,0,'l',0,'',1);
+
+		} else {
+
+			$res2 = gaz_dbi_get_row(
+				$gTables['admin'],
+				'user_name',
+				$row['adminid']
+			);
+
+			if ($res2) {
+
+				$operatoreNome = $res2['user_lastname'] . ' ' .
+								 $res2['user_firstname'];
+
+				if (!empty($res2['id_anagra'])) {
+
+					$anagraOperatore = gaz_dbi_get_row(
+						$gTables['anagra'],
+						'id',
+						$res2['id_anagra']
+					);
+
+					if ($anagraOperatore) {
+						$operatoreCustomField = $anagraOperatore['custom_field'];
+					}
+				}
+			}
+
+			$pdf->Cell(18,6,$operatoreNome,1,0,'l',0,'',1);
+		}
+
+		$patentinoNumero = '';
+		$patentinoScadenza = '';
+
+		if (!empty($operatoreCustomField)) {
+
+			$datiOperatore = json_decode($operatoreCustomField, true);
+
+			if (isset($datiOperatore['camp']) &&
+				is_array($datiOperatore['camp'])) {
+
+				$patentinoNumero = isset($datiOperatore['camp']['numero'])
+								   ? $datiOperatore['camp']['numero'] : '';
+
+				$patentinoScadenza = isset($datiOperatore['camp']['scadenza'])
+									 ? $datiOperatore['camp']['scadenza'] : '';
+			}
 		} else {
 		/* Antonio Germani - trasformo admin in cognome e nome e lo stampo */
 		$res2 = gaz_dbi_get_row ($gTables['admin'], 'user_name', $row['adminid'] );
@@ -192,9 +461,325 @@ if (sizeof($result) > 0 AND $type=="di campagna") {
 			$row['desdoc']="NPK=".intval($row['perc_N'])."-".intval($row['perc_P'])."-".intval($row['perc_K'])." ".$row['desdoc'];
 		}
 		$pdf->Cell(30,6,$row['desdoc'],1, 1, 'l', 0, '', 1);
+		
+		// Antonio Germani - Scrittura parallela CSV e JSON
+		if (is_resource($csvHandle) && is_resource($jsonHandle)) {
+
+			// Recupero dati ministeriali del prodotto, quando disponibili
+			$fitofarmaco = false;
+
+			if (!empty($row['id_reg'])) {
+				$fitofarmaco = gaz_dbi_get_row(
+					'gaz_camp_fitofarmaci',
+					'NUMERO_REGISTRAZIONE',
+					$row['id_reg']
+				);
+			}
+
+			// Stessa classificazione ambientale mostrata nel PDF
+			$classificazioneAmbientale = '';
+
+			switch ((int)$row['classif_amb']) {
+				case 0: $classificazioneAmbientale = 'Nc'; break;
+				case 1: $classificazioneAmbientale = 'Xi'; break;
+				case 2: $classificazioneAmbientale = 'Xn'; break;
+				case 3: $classificazioneAmbientale = 'T'; break;
+				case 4: $classificazioneAmbientale = 'T+'; break;
+				case 5: $classificazioneAmbientale = 'Pa'; break;
+			}
+
+			// Informazioni già recuperate per il PDF
+			$campoDescrizione = ($res && isset($res['descri']))
+								? $res['descri'] : '';
+
+			$zonaVulnerabile = ($res && isset($res['zona_vulnerabile']))
+							   ? (int)$res['zona_vulnerabile'] : null;
+
+			$superficie = ($res && isset($res['ricarico']))
+						  ? (float)$res['ricarico'] : 0;
+
+			$colturaId = ($res4 && isset($res4['id_colt']))
+						 ? (int)$res4['id_colt'] : null;
+
+			$colturaNome = ($res4 && isset($res4['nome_colt']))
+						   ? $res4['nome_colt'] : '';
+
+			$avversitaNome = ($res3 && isset($res3['nome_avv']))
+							 ? $res3['nome_avv'] : '';
+
+			$numeroRegistrazione = ($fitofarmaco &&
+									isset($fitofarmaco['NUMERO_REGISTRAZIONE']))
+								   ? $fitofarmaco['NUMERO_REGISTRAZIONE']
+								   : (!empty($row['id_reg']) ? $row['id_reg'] : '');
+								   
+			// Dati specifici del Regolamento UE 2023/564
+			$tipoUtilizzoNormativo = null;
+			$oraInizio = null;
+
+			$identificazioneAreaAziendale = '';
+
+			$idUnitaFondiariaPac = null;
+			$metodoIdentificazioneAlternativo = null;
+
+			$superficieTrattataHa = null;
+			$superficieTrattataMq = null;
+			$volumeTrattatoMc = null;
+			$frazioneAreaTrattata = null;
+
+			$doseApplicata = null;
+			$unitaDose = '';
+
+			$codiceEppo = null;
+			$faseBbch = null;
+
+			$quantitaSementiTrattate = null;
+			$unitaSementiTrattate = null;
+			$lottoSementi = null;
+
+			// Identificazione interna del campo GAzie
+			if (!empty($row['campo_impianto'])) {
+
+				$identificazioneAreaAziendale =
+					'Campo ' . $row['campo_impianto'] . ' - ' .
+					$campoDescrizione;
+			}
+
+			// Elaborazione specifica dei prodotti fitosanitari
+			if (!empty($row['id_reg'])) {
+
+				$nomeCampoNorm = mb_strtolower($campoDescrizione, 'UTF-8');
+
+				$isAmbienteChiuso = (
+					mb_strpos($nomeCampoNorm, 'serra') !== false
+				);
+
+				if ($isAmbienteChiuso) {
+
+					$tipoUtilizzoNormativo = 'TRATTAMENTO_AMBIENTI_CHIUSI';
+
+					// La superficie GAzie è espressa in ettari.
+					// Conversione in metri quadrati.
+					if ($superficie > 0) {
+						$superficieTrattataMq = $superficie * 10000;
+						$frazioneAreaTrattata = 1.0;
+					}
+
+				} elseif (!empty($row['campo_impianto'])) {
+
+					$tipoUtilizzoNormativo = 'TRATTAMENTO_SUPERFICI';
+
+					if ($superficie > 0) {
+						$superficieTrattataHa = (float)$superficie;
+						$frazioneAreaTrattata = 1.0;
+					}
+				}
+
+				// Normalizzazione della quantità del prodotto
+				// nelle unità previste dal regolamento.
+				$unitaProdotto = mb_strtolower(
+					trim($row['unimis']),
+					'UTF-8'
+				);
+
+				$quantitaProdottoNorm = null;
+				$unitaProdottoNorm = '';
+
+				switch ($unitaProdotto) {
+
+					case 'kg':
+						$quantitaProdottoNorm = (float)$row['quanti'];
+						$unitaProdottoNorm = 'kg';
+						break;
+
+					case 'g':
+						$quantitaProdottoNorm = (float)$row['quanti'] / 1000;
+						$unitaProdottoNorm = 'kg';
+						break;
+
+					case 'l':
+					case 'lt':
+						$quantitaProdottoNorm = (float)$row['quanti'];
+						$unitaProdottoNorm = 'l';
+						break;
+
+					case 'ml':
+						$quantitaProdottoNorm = (float)$row['quanti'] / 1000;
+						$unitaProdottoNorm = 'l';
+						break;
+				}
+
+				// Calcolo della dose effettivamente applicata.
+				if ($quantitaProdottoNorm !== null &&
+					$quantitaProdottoNorm > 0) {
+
+					if ($tipoUtilizzoNormativo === 'TRATTAMENTO_SUPERFICI'
+						&& $superficieTrattataHa > 0) {
+
+						$doseApplicata = round(
+							$quantitaProdottoNorm / $superficieTrattataHa,
+							6
+						);
+
+						$unitaDose = $unitaProdottoNorm . '/ha';
+
+					} elseif (
+						$tipoUtilizzoNormativo === 'TRATTAMENTO_AMBIENTI_CHIUSI'
+						&& $superficieTrattataMq > 0
+					) {
+
+						$doseApplicata = round(
+							$quantitaProdottoNorm / $superficieTrattataMq,
+							8
+						);
+
+						$unitaDose = $unitaProdottoNorm . '/m2';
+					}
+				}
+
+				// Il codice BBCH viene valorizzato solo se
+				// la fase registrata è espressa numericamente.
+				if ($faseFenologicaExport !== '' &&
+					preg_match('/^[0-9]{2,3}$/', trim($faseFenologicaExport))) {
+
+					$faseBbch = trim($faseFenologicaExport);
+				}
+			}
+
+			// Fine dati Regolamento UE 2023/564					   
+
+			// Un'unica struttura alimenta entrambi i formati
+			$exportRow = array(
+
+				'id_movimento' => (int)$row['id_mov'],
+				'data_attivita' => $row['datdoc'],
+				'data_registrazione' => $row['datreg'],
+				'codice_causale' => (int)$row['caumag'],
+				'causale' => $row['descri'],
+				'codice_campo' => $row['campo_impianto'],
+				'descrizione_campo' => $campoDescrizione,
+				'zona_vulnerabile' => $zonaVulnerabile,
+				'superficie_ha' => $superficie,
+				'id_coltura' => $colturaId,
+				'coltura' => $colturaNome,
+				'fase_fenologica' => ($faseFenologicaExport !== '')
+									 ? $faseFenologicaExport : null,
+
+				'codice_articolo' => $row['artico'],
+				'descrizione_articolo' => $row['desart'],
+				'numero_registrazione' => $numeroRegistrazione,
+
+				'prodotto_ufficiale' => ($fitofarmaco && isset($fitofarmaco['PRODOTTO']))
+										? $fitofarmaco['PRODOTTO'] : '',
+
+				'impresa_titolare' => ($fitofarmaco && isset($fitofarmaco['IMPRESA']))
+									  ? $fitofarmaco['IMPRESA'] : '',
+
+				'scadenza_autorizzazione' => ($fitofarmaco && isset($fitofarmaco['SCADENZA_AUTORIZZAZIONE']))
+											 ? $fitofarmaco['SCADENZA_AUTORIZZAZIONE'] : '',
+
+				'sostanze_attive' => ($fitofarmaco && isset($fitofarmaco['SOSTANZE_ATTIVE']))
+									 ? $fitofarmaco['SOSTANZE_ATTIVE'] : '',
+
+				'formulazione' => ($fitofarmaco && isset($fitofarmaco['DESCRIZIONE_FORMULAZIONE']))
+								  ? $fitofarmaco['DESCRIZIONE_FORMULAZIONE'] : '',
+
+				'attivita_fitofarmaco' => ($fitofarmaco && isset($fitofarmaco['ATTIVITA']))
+										 ? $fitofarmaco['ATTIVITA'] : '',
+
+				'quantita_prodotto' => (float)$row['quanti'],
+				'unita_misura' => $row['unimis'],
+				'acqua_diluizione' => $quantitaAcqua,
+				'unita_acqua' => $unimis_acqua,
+				'avversita' => $avversitaNome,
+				'classe_ambientale' => $classificazioneAmbientale,
+				'operatore' => $operatoreNome,
+				'patentino_numero' => $patentinoNumero,
+				'patentino_scadenza' => $patentinoScadenza,
+				'dose_massima_prodotto' => (float)$row['dose_massima'],
+				'tempo_sospensione' => (int)$row['tempo_sospensione'],
+				'annotazioni' => $row['desdoc'],
+				'percentuale_N' => (float)$row['perc_N'],
+				'percentuale_P' => (float)$row['perc_P'],
+				'percentuale_K' => (float)$row['perc_K'],
+				'tipo_utilizzo_regolamento' => $tipoUtilizzoNormativo,
+				'ora_inizio' => $oraInizio,
+				'identificazione_area_aziendale' => $identificazioneAreaAziendale,
+				'id_unita_fondiaria_pac' => $idUnitaFondiariaPac,
+				'metodo_identificazione_alternativo' => $metodoIdentificazioneAlternativo,
+				'superficie_trattata_ha' => $superficieTrattataHa,
+				'superficie_trattata_mq' => $superficieTrattataMq,
+				'volume_trattato_mc' => $volumeTrattatoMc,
+				'frazione_area_trattata' => $frazioneAreaTrattata,
+				'dose_applicata' => $doseApplicata,
+				'unita_dose' => $unitaDose,
+				'codice_eppo' => $codiceEppo,
+				'fase_bbch' => $faseBbch,
+				'quantita_sementi_trattate' => $quantitaSementiTrattate,
+				'unita_sementi_trattate' => $unitaSementiTrattate,
+				'lotto_sementi' => $lottoSementi
+			);
+
+			// Scrittura della riga CSV
+			fputcsv($csvHandle, array_values($exportRow), ',', '"', '\\');
+
+			// Scrittura del record JSON
+			$jsonRecord = json_encode(
+				$exportRow,
+				JSON_UNESCAPED_UNICODE |
+				JSON_UNESCAPED_SLASHES |
+				JSON_INVALID_UTF8_SUBSTITUTE
+			);
+
+			if ($jsonRecord !== false) {
+
+				if (!$jsonFirstRow) {
+					fwrite($jsonHandle, ',');
+				}
+
+				fwrite($jsonHandle, $jsonRecord);
+				$jsonFirstRow = false;
+			}
+		}
+		// Fine scrittura parallela
 
 		$colonna="1";
 	}
+	
+	// Antonio Germani - Chiusura esportazioni
+
+	if (is_resource($csvHandle)) {
+		fclose($csvHandle);
+		$csvHandle = null;
+	}
+
+	if (is_resource($jsonHandle)) {
+		fwrite($jsonHandle, ']}');
+		fclose($jsonHandle);
+		$jsonHandle = null;
+	}
+
+	// Riferimenti ai file per il successivo download
+	if ($exportToken !== '' &&
+		file_exists($exportCsvPath) &&
+		file_exists($exportJsonPath) &&
+		session_status() === PHP_SESSION_ACTIVE) {
+
+		if (!isset($_SESSION['qdc_exports']) ||
+			!is_array($_SESSION['qdc_exports'])) {
+			$_SESSION['qdc_exports'] = array();
+		}
+
+		$_SESSION['qdc_exports'][$exportToken] = array(
+			'csv_path' => $exportCsvPath,
+			'json_path' => $exportJsonPath,
+			'csv_name' => $exportBaseName . '.csv',
+			'json_name' => $exportBaseName . '.json',
+			'expires' => time() + 3600
+		);
+	}
+
+	// Fine esportazioni
+	
 }
 if (sizeof($result) > 0 AND $type=="di carico") {
 	foreach ($result AS $key => $row) {
@@ -211,5 +796,108 @@ if (sizeof($result) > 0 AND $type=="di carico") {
 		$pdf->Cell(15,3,gaz_format_quantity($movQuanti,1,$admin_aziend['decimal_quantity']),1,1,'R');
 	}
 }
+// Antonio Germani - Anteprima PDF e download Quaderno di campagna
+
+if ($type == "di campagna" &&
+    $exportToken !== '' &&
+    $exportPdfPath !== '' &&
+    isset($_SESSION['qdc_exports'][$exportToken])) {
+
+    // Salvo il PDF nella stessa cartella temporanea degli altri documenti
+    $pdf->Output($exportPdfPath, 'F');
+	@chmod($exportPdfPath, 0600);
+
+    if (is_file($exportPdfPath) && filesize($exportPdfPath) > 0) {
+
+        // Completo i riferimenti dell'esportazione in sessione
+        $_SESSION['qdc_exports'][$exportToken]['pdf_path'] = $exportPdfPath;
+        $_SESSION['qdc_exports'][$exportToken]['pdf_name'] = $exportBaseName . '.pdf';
+
+        $downloadBase = 'download_qdc.php?token=' . rawurlencode($exportToken);
+
+        $urlPDF = htmlspecialchars($downloadBase . '&file=pdf', ENT_QUOTES, 'UTF-8');
+        $urlCSV = htmlspecialchars($downloadBase . '&file=csv', ENT_QUOTES, 'UTF-8');
+        $urlJSON = htmlspecialchars($downloadBase . '&file=json', ENT_QUOTES, 'UTF-8');
+
+        echo '<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quaderno di campagna</title>
+<style>
+    body {
+        margin: 0;
+        padding: 10px;
+        font-family: Arial, sans-serif;
+        background: #f3f4f6;
+    }
+    .qdc-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        margin-bottom: 10px;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+    }
+    .qdc-button {
+        display: inline-block;
+        padding: 10px 16px;
+        border-radius: 4px;
+        text-decoration: none;
+        color: white;
+        font-weight: bold;
+        font-size: 14px;
+        border: none;
+        cursor: pointer;
+    }
+    .qdc-csv { background: #27864b; }
+    .qdc-json { background: #3978ad; }
+    .qdc-sian {
+        background: #999;
+        cursor: not-allowed;
+    }
+    .qdc-preview {
+        width: 100%;
+        height: calc(100vh - 85px);
+        border: 1px solid #ccc;
+        background: white;
+    }
+</style>
+</head>
+<body>
+
+<div class="qdc-toolbar">
+    <a class="qdc-button qdc-csv" href="' . $urlCSV . '">
+        Scarica CSV
+    </a>
+
+    <a class="qdc-button qdc-json" href="' . $urlJSON . '">
+        Scarica JSON
+    </a>
+
+    <button class="qdc-button qdc-sian" disabled
+        title="Funzionalità in preparazione">
+        QDCA AGEA-SIAN
+    </button>
+</div>
+
+<iframe class="qdc-preview"
+    src="' . $urlPDF . '"
+    title="Anteprima Quaderno di campagna">
+</iframe>
+
+</body>
+</html>';
+
+        exit;
+    }
+}
+
+// Per il registro di carico o in caso di mancata esportazione
+// mantengo il comportamento originale.
 $pdf->Output();
 ?>

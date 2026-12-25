@@ -22,11 +22,6 @@
     Fifth Floor Boston, MA 02110-1335 USA Stati Uniti.
  --------------------------------------------------------------------------
 */
-function get_render_time($prev) {
-    list($usec, $sec) = explode(" ", microtime());
-    $this_time = ((float) $usec + (float) $sec);
-    return round($this_time - $prev, 8);
-}
 
 define('ROWS_PERPAGE',60);
 
@@ -34,13 +29,13 @@ require("../../library/include/datlib.inc.php");
 $admin_aziend=checkAdmin();
 
 if (!ini_get('safe_mode')){ //se me lo posso permettere...
-    ini_set('memory_limit','512M');
-    gaz_set_time_limit (240);
+  ini_set('memory_limit','512M');
+  gaz_set_time_limit (240);
 }
 
 if (!isset($_GET['regini']) or !isset($_GET['regfin'])) {
-    header("Location: select_libgio.php");
-    exit;
+  header("Location: select_libgio.php");
+  exit;
 }
 $gioini = substr($_GET['regini'],0,2);
 $mesini = substr($_GET['regini'],3,2);
@@ -181,7 +176,7 @@ $pdf->SetFillColor(hexdec(substr($pdf->ad_az['colore'], 0, 2)), hexdec(substr($p
 $pdf->SetTitle($admin_aziend['title']);
 $pdf->SetAuthor($pdf->intesta1.' usando GAzie versione '.GAZIE_VERSION);
 $ci=0;
-if ( count($a)>=2 ){
+if (count($a) >= 2){
   foreach($a[1] as $k1=>$v1) {
     $pdf->AddPage();
     $pdf->SetXY(85,18);
@@ -216,14 +211,13 @@ if ( count($a)>=2 ){
         if(!empty($v2["numdoc"])&&$b=='T'){$dsx.= " n.".$v2['numdoc']."/".$v2['seziva']." del ".$v2['dd'];}
         $b='';
       }
-
-          $pdf->Cell(10,4,$k2,1,0,'R');
-          $pdf->Cell(78,4,$dsx,$b,0,'L',0,'',1);
-          $pdf->Cell(16,4,$v2['codcon'],'LT',0,'C');
-          $pdf->Cell(46,4,($dl?substr($v2['cfdes'],0,31):$v2['cfdes']),'LT',0,'L',0,'',1);
-          $pdf->Cell(20,4,$v2['dare'],'LT',0,'R');
-          $pdf->Cell(20,4,$v2['avere'],'LRT',1,'R');
-        $ci=$v2['id_tes'];
+      $pdf->Cell(10,4,$k2,1,0,'R');
+      $pdf->Cell(78,4,$dsx,$b,0,'L',0,'',1);
+      $pdf->Cell(16,4,$v2['codcon'],'LT',0,'C');
+      $pdf->Cell(46,4,($dl?substr($v2['cfdes'],0,31):$v2['cfdes']),'LT',0,'L',0,'',1);
+      $pdf->Cell(20,4,$v2['dare'],'LT',0,'R');
+      $pdf->Cell(20,4,$v2['avere'],'LRT',1,'R');
+      $ci=$v2['id_tes'];
     }
 
     if (isset($_GET['pdfamese'])) {

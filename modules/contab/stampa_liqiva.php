@@ -55,22 +55,22 @@ if (!empty($_GET['pr'])) {
 }
 
 //recupero tutti i movimenti iva del periodo
-$sqlquery = "SELECT seziva,datreg,regiva,codiva,aliquo," . $gTables['tesmov'] . ".id_tes," 
+$sqlquery = "SELECT seziva,datreg,regiva,codiva,aliquo," . $gTables['tesmov'] . ".id_tes,"
 		. $gTables['aliiva'] . ".tipiva," . $gTables['aliiva'] . ".descri,
        SUM((imponi*(operat = 1) - imponi*(operat = 2))*(-2*(regiva = 6)+1)) AS imponibile,
        SUM((impost*(operat = 1) - impost*(operat = 2))*(-2*(regiva = 6)+1)) AS imposta,
-       0 AS vers 
+       0 AS vers
 	   FROM " . $gTables['rigmoi'] . "
        LEFT JOIN " . $gTables['tesmov'] . " ON " . $gTables['rigmoi'] . ".id_tes = " . $gTables['tesmov'] . ".id_tes
        LEFT JOIN " . $gTables['aliiva'] . " ON " . $gTables['rigmoi'] . ".codiva = " . $gTables['aliiva'] . ".codice
        WHERE regiva<>9 AND datliq BETWEEN $datainizio and $datafine
        GROUP BY seziva,regiva,codiva,vers
 	   UNION
-	   SELECT seziva,datreg,regiva,codiva,aliquo," . $gTables['tesmov'] . ".id_tes," 
+	   SELECT seziva,datreg,regiva,codiva,aliquo," . $gTables['tesmov'] . ".id_tes,"
 		. $gTables['aliiva'] . ".tipiva," . $gTables['aliiva'] . ".descri,
        0 AS imponibile,
        0 AS imposta,
-       impost AS vers 
+       impost AS vers
 	   FROM " . $gTables['rigmoi'] . "
        LEFT JOIN " . $gTables['tesmov'] . " ON " . $gTables['rigmoi'] . ".id_tes = " . $gTables['tesmov'] . ".id_tes
        LEFT JOIN " . $gTables['aliiva'] . " ON " . $gTables['rigmoi'] . ".codiva = " . $gTables['aliiva'] . ".codice
@@ -88,17 +88,19 @@ $botCarry = array(array('lenght' => 118, 'name' => 'a riporto : ', 'frame' => 'T
     array('lenght' => 20, 'name' => '', 'frame' => 1, 'fill' => 1));
 
 
-require("../../config/templates/standard_template.php");
+require("../../config/templates/report_template.php");
 
-$pdf = new Standard_template('P','mm','A4',true,'UTF-8',false,true);
+$pdf = new Report_template();
 $n_page = intval($_GET['pi']);
 if ($_GET['cv'] == 'cover') {
     $n_page--;
 }
 $pdf->setVars($admin_aziend, $title, 0, array('ini_page' => $n_page, 'year' => $script_transl['page'] . ' ' . $annfin));
+$pdf->SetFillColor(hexdec(substr($pdf->colore, 0, 2)), hexdec(substr($pdf->colore, 2, 2)), hexdec(substr($pdf->colore, 4, 2)));
+
 if ($_GET['cv'] == 'cover') {
-    $pdf->setCover($cover_descri);
-    $pdf->AddPage();
+  $pdf->setCover($cover_descri);
+  $pdf->AddPage();
 }
 $pdf->AddPage();
 $pdf->setFooterMargin(21);
@@ -268,7 +270,7 @@ if ($saldo_totale > 0 || $_GET['cr'] > 0 || $_GET['ad'] > 0) { // se ho da pagar
 
 }
 
-if (sizeof($versamenti)>0) { 
+if (sizeof($versamenti)>0) {
 	$tot_versamenti = 0;
 	foreach($versamenti as $k=>$v) {
 		$tot_versamenti+= $v['vers'];
@@ -281,8 +283,8 @@ if (sizeof($versamenti)>0) {
 	$pdf->SetFont('helvetica','',9);
 	foreach($versamenti as $k=>$v) {
 		// ritrovo il conto con il quale ho eseguito il pagamento
-		$rc=gaz_dbi_get_row($gTables['rigmoc'], "darave ='A' AND id_tes", $v['id_tes']); 
-		$ac=gaz_dbi_get_row($gTables['clfoco'], "codice", $rc['codcon']); 
+		$rc=gaz_dbi_get_row($gTables['rigmoc'], "darave ='A' AND id_tes", $v['id_tes']);
+		$ac=gaz_dbi_get_row($gTables['clfoco'], "codice", $rc['codcon']);
 		$pdf->Ln(6);
 		$pdf->Cell(100,6,$script_transl['pay_date'].gaz_format_date($v['datreg']).$script_transl['co'].$ac['descri'],0,0,'L',0,'',1);
 		$pdf->Cell(29, 6, gaz_format_number($v['vers']), 0, 1, 'R');

@@ -71,16 +71,10 @@ class calPdf extends \TCPDF {
   }
 
   public function Header() {
+    $this->SetTextColor(0);
     $this->SetFillColor(hexdec(substr($this->azienda['colore'], 0, 2)), hexdec(substr($this->azienda['colore'], 2, 2)), hexdec(substr($this->azienda['colore'], 4, 2)));
     $this->SetDrawColor(hexdec(substr($this->azienda['colore'], 0, 2)), hexdec(substr($this->azienda['colore'], 2, 2)), hexdec(substr($this->azienda['colore'], 4, 2)));
     $this->Circle(105,8,2,0,360,'DF');
-    $this->SetFont('helvetica', '', 10);
-    $this->SetFont('times','B',34);
-    $this->SetXY(48,15);
-    $this->Cell(116,8,strtoupper($this->month),0,2,'C',false,'',0,false,'T','B');
-    $this->SetXY(48,28);
-    $this->SetFont('times','B',22);
-    $this->Cell(116,6,$this->year,0,2,'C');
     $this->SetFont('helvetica', 'B', 10);
     $this->SetLineStyle(['width'=>3]);
     $this->RoundedRect(2,2,206,36,2);
@@ -116,6 +110,13 @@ class calPdf extends \TCPDF {
       $dtm = new DateTime($this->year.'-'.$mo.'-01');
       $this->month = $gazTF->format($dtm);
       $this->AddPage();
+      $this->SetFont('helvetica', '', 10);
+      $this->SetFont('times','B',34);
+      $this->SetXY(48,15);
+      $this->Cell(116,8,strtoupper($this->month),0,2,'C',false,'',0,false,'T','B');
+      $this->SetXY(48,28);
+      $this->SetFont('times','B',22);
+      $this->Cell(116,6,$this->year,0,2,'C');
       // inizio composizione mese attuale
       $y=40;
       for ($j=1; $j<=32; $j++) {

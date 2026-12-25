@@ -39,37 +39,22 @@ if (!isset($_GET['date']) ) {
 require("../../config/templates/report_template.php");
 $gazTimeFormatter->setPattern('dd MMMM yyyy');
 $luogo_data = $admin_aziend['citspe'] . ", lì " . ucwords($gazTimeFormatter->format(new DateTime()));
-$item_head = array('top'=>array(array('lun' => 80,'nam'=>'Descrizione'),
-                                array('lun' => 25,'nam'=>'Numero Conto')
-                               )
-                   );
-$acc=array();
+$acc=[];
 foreach($script_transl['header'] as $k=>$v){
-    $acc[]=$k;
+  $acc[]=$k;
 }
-$title = array('luogo_data'=>$luogo_data,
-               'title'=>$script_transl['print_title'],
-               'hile'=>array(   array('lun' => 28,'nam'=>$acc[0]),
-                                array('lun' => 28,'nam'=>$acc[1]),
-                                array('lun' => 28,'nam'=>$acc[2]),
-                                array('lun' => 28,'nam'=>$acc[3]),
-                                array('lun' => 28,'nam'=>$acc[4]),
-                                array('lun' => 28,'nam'=>$acc[5]),
-                                array('lun' => 18,'nam'=>$acc[6])
-                            )
-              );
-$aRiportare = array('top'=>array(array('lun' => 166,'nam'=>'da riporto : '),
-                           array('lun' => 20,'nam'=>'')
-                           ),
-                    'bot'=>array(array('lun' => 166,'nam'=>'a riportare : '),
-                           array('lun' => 20,'nam'=>'')
-                           )
-                    );
+
 $pdf = new Report_template();
-$pdf->setVars($admin_aziend,$title);
-$pdf->setFooterMargin(15);
-$pdf->setTopMargin(43);
-$pdf->setRiporti('');
+$pdf->colonneCorrenti = [
+  ['label' => $acc[0], 'width' => 28, 'align' => 'C'],
+  ['label' => $acc[1], 'width' => 28, 'align' => 'C'],
+  ['label' => $acc[2], 'width' => 28, 'align' => 'C'],
+  ['label' => $acc[3], 'width' => 28, 'align' => 'C'],
+  ['label' => $acc[4], 'width' => 28, 'align' => 'C'],
+  ['label' => $acc[5], 'width' => 28, 'align' => 'C'],
+  ['label' => $acc[6], 'width' => 18, 'align' => 'C']
+];
+$pdf->setVars($admin_aziend,$script_transl['print_title'],$luogo_data,true);
 $pdf->AddPage();
 $paymov = new Schedule;
 $masfor =	(isset($_GET['clfoco'])&& $_GET['clfoco'] > 200 ) ? intval($_GET['clfoco']) : $admin_aziend['masfor'];
@@ -138,6 +123,5 @@ if (sizeof($paymov->Partners) > 0) {
     }
   }
 }
-$pdf->setRiporti('');
 $pdf->Output();
 ?>

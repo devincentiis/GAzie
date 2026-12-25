@@ -31,7 +31,7 @@ $script_transl = HeadMain();
   <div>
     <h2>
       <div class="text-center">
-        <img src="lims.png"/>
+        <img src="lims.svg" height="80"/>
       </div>
       <ul>
         <li>Il modulo <b>LIMS</b> è sviluppato in base alle specifiche necessità dei laboratori. </li>

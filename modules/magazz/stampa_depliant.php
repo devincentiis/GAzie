@@ -27,8 +27,8 @@ require("../../library/include/datlib.inc.php");
 
 $admin_aziend = checkAdmin();
 if (!ini_get('safe_mode')) { //se me lo posso permettere...
-    ini_set('memory_limit', '128M');
-    gaz_set_time_limit(0);
+  ini_set('memory_limit', '128M');
+  gaz_set_time_limit(0);
 }
 $template='templates';
 if (strlen($admin_aziend['template']) > 1) {
@@ -36,11 +36,11 @@ if (strlen($admin_aziend['template']) > 1) {
 }
 require("../../config/".$template."/report_template.php");
 if (!isset($_GET['ci']) or ! isset($_GET['cf']) or ! isset($_GET['ai']) or ! isset($_GET['af'])) {
-    header("Location: select_deplia.php");
-    exit;
+  header("Location: select_deplia.php");
+  exit;
 }
 if (empty($_GET['af'])) {
-    $_GET['af'] = 'zzzzzzzzzzzzzzz';
+  $_GET['af'] = 'zzzzzzzzzzzzzzz';
 }
 
 $listino = 'preve1';

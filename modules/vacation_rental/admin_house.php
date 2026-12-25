@@ -60,9 +60,319 @@ $gForm = new magazzForm();
 	if ($max_barcode[0] == null) $max_barcode[0] ='3333333000000';
     return Barcode($max_barcode[0]+10);
    }
+   
+   // Normalizza una data iCal nel formato YYYY-MM-DD
+	function vrNormalizeIcalDateForReplace($value)
+	{
+		$value = trim((string)$value);
+
+		if (!preg_match('/^(\d{4})-?(\d{2})-?(\d{2})(?:T.*)?$/', $value, $m)) {
+			return false;
+		}
+
+		if (!checkdate((int)$m[2], (int)$m[3], (int)$m[1])) {
+			return false;
+		}
+
+		return $m[1] . '-' . $m[2] . '-' . $m[3];
+	}
+
+
+	// Legge e verifica un calendario iCal per la sostituzione URL
+	function vrDecodeIcalForReplace($url, &$error = '')
+	{
+		$error = '';
+
+		$url = trim((string)$url);
+		$parts = parse_url($url);
+
+		if (
+			!$parts ||
+			empty($parts['host']) ||
+			!isset($parts['scheme']) ||
+			!in_array(strtolower($parts['scheme']), array('http', 'https'), true)
+		) {
+			$error = 'Indirizzo iCal non valido.';
+			return false;
+		}
+
+		// Scarico il calendario
+		$context = stream_context_create(array(
+			'http' => array(
+				'timeout' => 20,
+				'follow_location' => 1,
+				'user_agent' => 'GAzie Vacation Rental'
+			)
+		));
+
+		$raw = @file_get_contents($url, false, $context);
+
+		if ($raw === false || trim($raw) === '') {
+			$error = 'Impossibile scaricare il nuovo calendario iCal.';
+			return false;
+		}
+
+		// Verifico che la risposta sia un calendario iCal completo
+		$beginCalendar = stripos($raw, 'BEGIN:VCALENDAR');
+		$endCalendar = strripos($raw, 'END:VCALENDAR');
+
+		if (
+			$beginCalendar === false ||
+			$endCalendar === false ||
+			$endCalendar < $beginCalendar
+		) {
+			$error = 'La risposta ricevuta non è un calendario iCal valido.';
+			return false;
+		}
+
+		// Controllo il numero di eventi
+		$beginCount = preg_match_all('/BEGIN:VEVENT\b/i', $raw);
+		$endCount = preg_match_all('/END:VEVENT\b/i', $raw);
+
+		if ($beginCount === false || $endCount === false || $beginCount !== $endCount) {
+			$error = 'Il calendario contiene eventi incompleti o non validi.';
+			return false;
+		}
+
+		// Calendario valido, ma senza eventi
+		if ($beginCount === 0) {
+			return array();
+		}
+
+		// Creo un file temporaneo per riutilizzare iCalDecoder esistente
+		$tmpFile = tempnam(sys_get_temp_dir(), 'vrical_');
+
+		if ($tmpFile === false) {
+			$error = 'Impossibile creare il file temporaneo per la lettura iCal.';
+			return false;
+		}
+
+		if (file_put_contents($tmpFile, $raw) === false) {
+			@unlink($tmpFile);
+			$error = 'Impossibile scrivere il file temporaneo iCal.';
+			return false;
+		}
+
+		$events = iCalDecoder($tmpFile);
+
+		@unlink($tmpFile);
+
+		if (!is_array($events) || count($events) !== $beginCount) {
+			$error = 'Uno o più eventi del nuovo calendario non sono interpretabili.';
+			return false;
+		}
+
+		// Verifico UID e date di ogni evento
+		$uids = array();
+		$validatedEvents = array();
+
+		foreach ($events as $event) {
+
+			$uid = trim((string)($event['uid'] ?? ''));
+
+			$start = vrNormalizeIcalDateForReplace($event['start'] ?? '');
+			$end = vrNormalizeIcalDateForReplace($event['end'] ?? '');
+
+			if ($uid === '' || $start === false || $end === false || $start >= $end) {
+				$error = 'Il calendario contiene un evento con UID o date mancanti/non validi.';
+				return false;
+			}
+
+			if (isset($uids[$uid])) {
+				$error = 'Il calendario contiene UID duplicati: ' . $uid;
+				return false;
+			}
+
+			$uids[$uid] = true;
+
+			$validatedEvents[] = array(
+				'uid' => $uid,
+				'start' => $start,
+				'end' => $end,
+				'summary' => (string)($event['summary'] ?? '')
+			);
+		}
+
+		return $validatedEvents;
+	}
 
 $admin_aziend = checkAdmin();
+
+// =============================================================
+// SOSTITUZIONE URL ICAL - MANTIENE INVARIATO L'ID DEL COLLEGAMENTO
+// =============================================================
+
+if (isset($_POST['ical_update_submit'])) {
+
+    $icalId = intval($_POST['ical_update_id'] ?? 0);
+    $newUrl = trim((string)($_POST['ical_new_url'] ?? ''));
+    $pageHouse = substr($_GET['codice'] ?? '', 0, 32);
+
+    if ($icalId <= 0 || $newUrl === '' || strlen($newUrl) > 200) {
+        echo 'ERROR|Dati del collegamento non validi.';
+        exit;
+    }
+
+    // Verifico che il collegamento esista
+    $icalOld = gaz_dbi_get_row($gTables['rental_ical'], 'id', $icalId);
+
+    if (!$icalOld) {
+        echo 'ERROR|Collegamento iCal non trovato.';
+        exit;
+    }
+
+    // Il collegamento deve appartenere all'alloggio aperto nel form
+    if (
+        $pageHouse === '' ||
+        $icalOld['codice_alloggio'] !== $pageHouse
+    ) {
+        echo 'ERROR|Il collegamento non appartiene all’alloggio selezionato.';
+        exit;
+    }
+
+    if ($newUrl === $icalOld['url']) {
+        echo 'UNCHANGED|Il nuovo URL coincide con quello attuale.';
+        exit;
+    }
+
+    // Ricavo il dominio principale dall'URL
+    $getDomainKey = function($url) {
+
+        $parts = parse_url($url);
+
+        if (
+            !$parts ||
+            empty($parts['host']) ||
+            empty($parts['scheme']) ||
+            !in_array(strtolower($parts['scheme']), array('http', 'https'), true)
+        ) {
+            return false;
+        }
+
+        $host = strtolower(trim($parts['host'], '.'));
+        $domainParts = explode('.', $host);
+
+        $domainIndex = count($domainParts) - 2;
+        $lastTwo = implode('.', array_slice($domainParts, -2));
+
+        if (
+            count($domainParts) >= 3 &&
+            in_array($lastTwo, array('co.uk', 'com.au', 'co.nz', 'com.br'), true)
+        ) {
+            $domainIndex = count($domainParts) - 3;
+        }
+
+        $key = preg_replace(
+            '/[^a-z0-9-]/',
+            '',
+            $domainParts[$domainIndex] ?? ''
+        );
+
+        return $key !== '' ? $key : false;
+    };
+
+    $oldDomain = $getDomainKey($icalOld['url']);
+    $newDomain = $getDomainKey($newUrl);
+
+    if (!$oldDomain || !$newDomain || $oldDomain !== $newDomain) {
+        echo 'ERROR|Il nuovo URL deve appartenere allo stesso OTA del collegamento attuale.';
+        exit;
+    }
+
+    // Verifico che il nuovo calendario sia raggiungibile e valido
+    $decodeError = '';
+    $newEvents = vrDecodeIcalForReplace($newUrl, $decodeError);
+
+    if ($newEvents === false) {
+        echo 'ERROR|' . $decodeError;
+        exit;
+    }
+
+    // =============================================================
+    // LOCK GLOBALE - STESSO FILE UTILIZZATO DAL CRON
+    // =============================================================
+
+    $lockPath = __DIR__ . '/ical_global.lock';
+    $lockFp = fopen($lockPath, 'c');
+
+    if (!$lockFp) {
+        echo 'ERROR|Impossibile aprire il file di lock.';
+        exit;
+    }
+
+    if (!flock($lockFp, LOCK_EX | LOCK_NB)) {
+        fclose($lockFp);
+        echo 'LOCKED|È in corso una sincronizzazione. Riprova più tardi.';
+        exit;
+    }
+
+    register_shutdown_function(function() use (&$lockFp) {
+        if (is_resource($lockFp)) {
+            flock($lockFp, LOCK_UN);
+            fclose($lockFp);
+        }
+    });
+
+    // Rileggo il collegamento dopo aver acquisito il lock
+    $icalCurrent = gaz_dbi_get_row($gTables['rental_ical'], 'id', $icalId);
+
+    if (
+        !$icalCurrent ||
+        $icalCurrent['url'] !== $icalOld['url'] ||
+        $icalCurrent['codice_alloggio'] !== $pageHouse
+    ) {
+        echo 'ERROR|Il collegamento è cambiato durante l’operazione. Ricarica la pagina.';
+        exit;
+    }
+
+    // Verifico che non esista già un altro collegamento dello stesso OTA
+    $sqlDuplicate = "
+        SELECT id
+        FROM " . $gTables['rental_ical'] . "
+        WHERE codice_alloggio = '" . addslashes($pageHouse) . "'
+          AND id <> " . $icalId . "
+          AND LOWER(url) LIKE '%" . $newDomain . "%'
+        LIMIT 1
+    ";
+
+    $resDuplicate = gaz_dbi_query($sqlDuplicate);
+
+    if (!$resDuplicate) {
+        echo 'ERROR|Errore nel controllo degli altri collegamenti iCal.';
+        exit;
+    }
+
+    if (gaz_dbi_fetch_array($resDuplicate)) {
+        echo 'ERROR|Esiste già un altro collegamento dello stesso OTA per questo alloggio.';
+        exit;
+    }
+
+    // Aggiorno SOLTANTO l'URL: l'ID rimane invariato
+    gaz_dbi_table_update(
+        'rental_ical',
+        array('id', $icalId),
+        array('url' => $newUrl)
+    );
+
+    // Verifico il risultato
+    $icalVerify = gaz_dbi_get_row($gTables['rental_ical'], 'id', $icalId);
+
+    if (!$icalVerify || $icalVerify['url'] !== $newUrl) {
+        echo 'ERROR|Non è stato possibile aggiornare l’URL nel database.';
+        exit;
+    }
+
+    echo 'OK|URL aggiornato correttamente. ID collegamento invariato: ' . $icalId;
+
+    exit;
+}
+
+// =============================================================
+// FINE SOSTITUZIONE URL ICAL
+// =============================================================
+
 $msg = array('err' => array(), 'war' => array());
+$ical_msg = '';
 $modal_ok_insert = false;
 $today=	strtotime(date("Y-m-d H:i:s",time()));
 $presente="";
@@ -83,20 +393,118 @@ if (isset($_POST['Update']) || isset($_GET['Update'])) {
     $toDo = 'insert';
 }
 
-if (isset($_POST['icalsub']) && strval($_POST['ical'])>3) {
-	$ical['url']=$_POST['ical'];
-	$ical['ical_descri']=$_POST['ical_descri'];
-	$ical['codice_alloggio']=$_POST['codice'];
-	$ical_sync_id = gaz_dbi_table_insert('rental_ical', $ical); // inserisco l'Ical nel DB
-	// sincronizzo tutti gli eventi in esso contenuti
-	$events = iCalDecoder($ical['url']);
-	$columns = array('type','ical_sync_id','id','title', 'start','end','house_code');
-	if (isset($events)){
-    foreach ($events as $event){
-      $newValue = array('type' => 'ICal', 'ical_sync_id' => $ical_sync_id, 'title'=>substr($ical['ical_descri'].$event['uid'],0,128), 'start'=>substr($event['start'],0,10), 'end'=>substr($event['end'],0,10),'house_code'=>substr($ical['codice_alloggio'],0,32));
-      tableInsert('rental_events', $columns, $newValue);
+if (isset($_POST['icalsub']) && strlen(trim($_POST['ical'] ?? '')) > 3) {
+
+    $icalUrlInput = trim($_POST['ical']);
+
+    // Ricavo il dominio dall'URL
+    $icalHost = parse_url($icalUrlInput, PHP_URL_HOST);
+
+    if (!$icalHost) {
+
+        $ical_msg = 'URL iCal non valido: impossibile identificare il dominio.';
+
+    } else {
+
+        $icalHost = strtolower(trim($icalHost, '.'));
+        $domainParts = explode('.', $icalHost);
+
+        // Ricavo il dominio principale, ignorando eventuali sottodomini
+        $domainIndex = count($domainParts) - 2;
+
+        // Gestisco alcuni domini con suffisso composto
+        $lastTwo = implode('.', array_slice($domainParts, -2));
+
+        if (
+            count($domainParts) >= 3 &&
+            in_array($lastTwo, array('co.uk', 'com.au', 'co.nz', 'com.br'), true)
+        ) {
+            $domainIndex = count($domainParts) - 3;
+        }
+
+        $domainKey = preg_replace(
+            '/[^a-z0-9-]/',
+            '',
+            $domainParts[$domainIndex] ?? ''
+        );
+
+        if ($domainKey === '') {
+
+            $ical_msg = 'Impossibile identificare il dominio principale dell’URL.';
+
+        } else {
+
+            $icalHouseCode = substr(trim($_POST['codice'] ?? ''), 0, 32);
+
+            // Cerco un collegamento dello stesso OTA per lo stesso alloggio
+            $sqlIcalCheck = "
+                SELECT id, ical_descri
+                FROM " . $gTables['rental_ical'] . "
+                WHERE codice_alloggio = '" . addslashes($icalHouseCode) . "'
+                  AND LOWER(url) LIKE '%" . $domainKey . "%'
+                LIMIT 1
+            ";
+
+            $resIcalCheck = gaz_dbi_query($sqlIcalCheck);
+
+            if (!$resIcalCheck) {
+
+                $ical_msg = 'Errore durante il controllo dei collegamenti iCal esistenti.';
+
+            } else {
+
+                $icalExisting = gaz_dbi_fetch_array($resIcalCheck);
+
+                if ($icalExisting) {
+
+                    $ical_msg = 'Per questo alloggio esiste già un collegamento iCal dello stesso dominio (ID '
+                        . intval($icalExisting['id'])
+                        . '). Per cambiare URL utilizza la funzione di sostituzione.';
+
+                } else {
+
+                    // Nessun collegamento dello stesso OTA: procedo normalmente
+                    $ical = array();
+
+                    $ical['url'] = $icalUrlInput;
+                    $ical['ical_descri'] = $_POST['ical_descri'];
+                    $ical['codice_alloggio'] = $icalHouseCode;
+
+                    $ical_sync_id = gaz_dbi_table_insert('rental_ical', $ical);
+
+                    // Sincronizzo tutti gli eventi contenuti nell'iCal
+                    $events = iCalDecoder($ical['url']);
+
+                    $columns = array(
+                        'type',
+                        'ical_sync_id',
+                        'id',
+                        'title',
+                        'start',
+                        'end',
+                        'house_code'
+                    );
+
+                    if (isset($events)) {
+
+                        foreach ($events as $event) {
+
+                            $newValue = array(
+                                'type' => 'ICal',
+                                'ical_sync_id' => $ical_sync_id,
+                                'title' => substr($ical['ical_descri'] . $event['uid'], 0, 128),
+                                'start' => substr($event['start'], 0, 10),
+                                'end' => substr($event['end'], 0, 10),
+                                'house_code' => substr($ical['codice_alloggio'], 0, 32)
+                            );
+
+                            tableInsert('rental_events', $columns, $newValue);
+                        }
+                    }
+                }
+            }
+        }
     }
-	}
 }
 
 // carico i dati per la select warehouse del jquery
@@ -724,8 +1132,23 @@ $(function () {
 						type: 'POST',
 						url: '../vacation_rental/delete.php',
 						success: function(output){
-		                    //alert(output);
-							window.location.replace("./admin_house.php?Update&codice=<?php echo $form['codice'];?>+&tab=chifis");
+							output = $.trim(output);
+
+							if (output === 'OK') {
+								alert('Collegamento iCal eliminato correttamente.');
+								window.location.replace("./admin_house.php?Update&codice=<?php echo $form['codice'];?>+&tab=chifis");
+								return;
+							}
+
+							var separatore = output.indexOf('|');
+							var codice = separatore >= 0 ? output.substring(0, separatore) : output;
+							var messaggio = separatore >= 0 ? output.substring(separatore + 1) : '';
+
+							if (codice === 'BLOCKED' || codice === 'LOCKED' || codice === 'ERROR') {
+								alert(messaggio);
+							} else {
+								alert('Risposta inattesa dal server: ' + output);
+							}
 						}
 					});
 				}},
@@ -735,6 +1158,118 @@ $(function () {
 			}
 		});
 		$("#dialog_delete" ).dialog( "open" );
+	});
+	
+	// ======================================================
+	// SOSTITUZIONE URL ICAL
+	// ======================================================
+
+	$('.dialog_update_ical').click(function() {
+
+		var id = $(this).attr('ref');
+		var oldUrl = $(this).attr('data-url');
+
+		// Chiedo il nuovo URL
+		var newUrl = prompt(
+			'Inserisci il nuovo URL del calendario iCal:',
+			oldUrl
+		);
+
+		// Annullamento
+		if (newUrl === null) {
+			return;
+		}
+
+		newUrl = $.trim(newUrl);
+
+		if (newUrl.length < 4) {
+			alert('Inserisci un URL valido.');
+			return;
+		}
+
+		if (newUrl === oldUrl) {
+			alert('Il nuovo URL coincide con quello attuale.');
+			return;
+		}
+
+		if (!confirm(
+			'Confermi la sostituzione dell’URL iCal #' + id + '?\n\n' +
+			'Le prenotazioni e gli eventi esistenti non verranno modificati.'
+		)) {
+			return;
+		}
+
+		var $button = $(this);
+
+		if ($button.data('busy')) {
+			return;
+		}
+
+		$button.data('busy', true);
+
+		$.ajax({
+
+			type: 'POST',
+
+			url: './admin_house.php?Update&codice=<?php echo rawurlencode($form['codice']); ?>',
+
+			data: {
+				ical_update_submit: 1,
+				ical_update_id: id,
+				ical_new_url: newUrl
+			},
+
+			success: function(output) {
+
+				output = $.trim(output);
+
+				var separatore = output.indexOf('|');
+
+				var codice = separatore >= 0
+					? output.substring(0, separatore)
+					: output;
+
+				var messaggio = separatore >= 0
+					? output.substring(separatore + 1)
+					: '';
+
+				if (codice === 'OK') {
+
+					alert(messaggio || 'URL iCal aggiornato correttamente.');
+
+					window.location.replace(
+						'./admin_house.php?Update&codice=<?php echo rawurlencode($form['codice']); ?>&tab=chifis'
+					);
+
+					return;
+				}
+
+				if (
+					codice === 'ERROR' ||
+					codice === 'LOCKED' ||
+					codice === 'UNCHANGED'
+				) {
+
+					alert(messaggio || codice);
+
+					return;
+				}
+
+				alert('Risposta inattesa dal server:\n' + output);
+			},
+
+			error: function(xhr) {
+
+				alert(
+					'Errore nella comunicazione con il server.\n' +
+					'HTTP: ' + xhr.status
+				);
+			},
+
+			complete: function() {
+				$button.data('busy', false);
+			}
+		});
 	});
 
   $("#preve1,#preve2,#preve3,#preve4,#sconto").change(function () {
@@ -1408,6 +1943,13 @@ if ($modal_ok_insert === true) {
 				<div id="icals" class="row IERincludeExcludeRow">
 					<fieldset  style="border:1px solid silver;">
 					<legend style="color:blue; font-size:16px; margin-bottom:4px; text-align: center; border-top: 1px solid silver">Sincronizzazione Icalendar</legend>
+					<?php
+						if ($ical_msg !== '') {
+							echo '<div class="alert alert-warning" role="alert">'
+								. htmlspecialchars($ical_msg, ENT_QUOTES, 'UTF-8')
+								. '</div>';
+						}
+						?>
 					<div>
 						<table class="Tlarge table table-striped table-bordered table-condensed" >
 							<tr>
@@ -1443,7 +1985,17 @@ if ($modal_ok_insert === true) {
 											<?php echo $rical['ical_descri']; ?>
 										</td>
 										<td>
-											<a class="btn btn-xs  btn-elimina dialog_delete" title="Cancella l'Ical" ref="<?php echo $rical['id'];?>" nome="<?php echo $rical['ical_descri'];?>">
+											<a class="btn btn-xs btn-primary dialog_update_ical"
+											   title="Sostituisci URL iCal"
+											   ref="<?php echo $rical['id'];?>"
+											   data-url="<?php echo htmlspecialchars($rical['url'], ENT_QUOTES, 'UTF-8'); ?>">
+												<i class="glyphicon glyphicon-pencil"></i>
+											</a>
+
+											<a class="btn btn-xs btn-elimina dialog_delete"
+											   title="Cancella l'Ical"
+											   ref="<?php echo $rical['id'];?>"
+											   nome="<?php echo $rical['ical_descri'];?>">
 												<i class="glyphicon glyphicon-trash"></i>
 											</a>
 										</td>

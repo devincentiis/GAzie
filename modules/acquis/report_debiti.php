@@ -190,7 +190,8 @@ $headers_tesmov = array  (
           $script_transl['avere'] => "",
           $script_transl['saldo'] => "",
           $script_transl['pay'] => "",
-          $script_transl['statement'] => ""
+          $script_transl['statement'] => "",
+          "Partite aperte" => ""
 );
 $linkHeaders = new linkHeaders($headers_tesmov);
 $linkHeaders -> output();
@@ -218,6 +219,7 @@ while ($r = gaz_dbi_fetch_array($rs_castel)) {
 					<i class=\"glyphicon glyphicon-print\"></i>
 				</a>
 			  </td>";
+         echo '<td align="center"><a class="btn btn-xs btn-default" title="Stampa le Partite Aperte di '.$r['ragso1'].'" href="print_schedule.php?clfoco='.$r['codcon'].'&orderby=2" target="_blank"><i class="glyphicon glyphicon-print"></i></a></td>';
          echo "</tr>\n";
          $tot += $r['saldo'];
       }

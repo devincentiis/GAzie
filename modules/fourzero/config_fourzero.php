@@ -31,7 +31,7 @@ $script_transl = HeadMain();
   <div>
     <h2>
       <div class="text-center">
-        <img src="fourzero.png"/>
+        <img src="fourzero.svg" height="80" />
       </div>
       <ul>
         <li>Il modulo <b>Industria 4.0</b> è sviluppato in base alle specifiche necessità delle aziende. </li>

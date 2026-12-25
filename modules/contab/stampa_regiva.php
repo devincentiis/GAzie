@@ -44,41 +44,10 @@ if (!isset($_GET['vr']) ||
     exit;
 }
 
-require("../../config/templates/standard_template.php");
+require("../../config/templates/report_template.php");
 
-class vatBook extends Standard_template {
-  public $azienda;
-  public $desregrc;
-  public $script_transl ;
-  public $endyear;
-  public $vatsect;
-  public $rc_sect;
-  public $typbook;
-  public $semplificata;
-  public $inidate;
-  public $enddate;
-  public $logo;
-  public $colore;
-  public $link;
-  public $intesta1;
-  public $intesta2;
-  public $intesta3;
-  public $intesta4;
-  public $luogo;
-  public $n_page;
-  public $rows;
-  public $vat_castle;
-  public $acc_castle;
-  public $vat_castle_liq;
-  public $acc_rows;
-  public $acc_operation_type;
-  public $taxable;
-  public $tax;
-  public $taxable_liq;
-  public $tax_liq;
-  public $top_bar;
-  public $top_carry_bar;
-  public $bot_carry_bar;
+class vatBook extends Report_template {
+  public $azienda, $desregrc, $script_transl , $endyear, $vatsect, $rc_sect, $typbook, $semplificata, $inidate, $enddate, $rows, $vat_castle, $acc_castle, $vat_castle_liq, $acc_rows, $acc_operation_type, $taxable, $tax, $taxable_liq, $tax_liq;
 
   function setData($data, $gTables, $admin_aziend) {
     $this->azienda = $admin_aziend;
@@ -315,6 +284,7 @@ $period_chopped = calcPeriod($url_get['ri'], $url_get['rf'], $period);
 $p_max = count($period_chopped);
 $gazTimeFormatter->setPattern('MMMM yyyy');
 for ($i = 1; $i <= $p_max; $i++) {
+  $pdf->aggiornaStatoPagina(); // azzero la barra dei riporti
   $pdf->setData($period_chopped[$i] + $url_get, $gTables, $admin_aziend);
   if ($pdf->vatsect==$pdf->rc_sect){
     $desreg = $pdf->desregrc.' sez.';
@@ -335,34 +305,23 @@ for ($i = 1; $i <= $p_max; $i++) {
   $pdf->getRows($gTables);
   if ($_GET['cv'] == 'cover') {
     $pdf->setCover($pdf->script_transl['cover_descri'][$pdf->typbook] . "\n" . substr($url_get['ri'], 4, 4) . "\n" . $desreg . $pdf->vatsect);
+    // Sezione 1: 4 colonne
     $pdf->AddPage();
     $_GET['cv'] = '';
   }
-  // creo la matrice dei valori per la stampa della barra delle descrizioni delle colonne
-  $topCarry = array(array('lenght' => 114, 'name' => $pdf->script_transl['top_carry'], 'frame' => 'B', 'fill' => 0, 'font' => 8),
-      array('lenght' => 17, 'name' => '', 'frame' => 1, 'fill' => 0),
-      array('lenght' => 25, 'name' => '', 'frame' => 1, 'fill' => 0),
-      array('lenght' => 17, 'name' => '', 'frame' => 1, 'fill' => 0),
-      array('lenght' => 17, 'name' => '', 'frame' => 1, 'fill' => 0));
-  $botCarry = array(array('lenght' => 114, 'name' => $pdf->script_transl['bot_carry'], 'frame' => 'T', 'fill' => 0, 'font' => 8),
-      array('lenght' => 17, 'name' => '', 'frame' => 1, 'fill' => 1),
-      array('lenght' => 25, 'name' => '', 'frame' => 1, 'fill' => 1),
-      array('lenght' => 17, 'name' => '', 'frame' => 1, 'fill' => 1),
-      array('lenght' => 17, 'name' => '', 'frame' => 1, 'fill' => 1));
-  $top = array(array('lenght' => 10, 'name' => $pdf->script_transl['top']['prot'], 'frame' => 1, 'fill' => 1, 'font' => 7),
-      array('lenght' => 18, 'name' => $pdf->script_transl['top']['dreg'], 'frame' => 1, 'fill' => 1),
-      array('lenght' => 28, 'name' => $pdf->script_transl['top']['desc'], 'frame' => 1, 'fill' => 1),
-      array('lenght' => 22, 'name' => $pdf->script_transl['top']['ddoc'], 'frame' => 1, 'fill' => 1),
-      array('lenght' => 36, 'name' => $pdf->script_transl['partner_descri'][$pdf->typbook], 'frame' => 1, 'fill' => 1),
-      array('lenght' => 17, 'name' => $pdf->script_transl['top']['txbl'], 'frame' => 1, 'fill' => 1),
-      array('lenght' => 10, 'name' => $pdf->script_transl['top']['perc'], 'frame' => 1, 'fill' => 1),
-      array('lenght' => 15, 'name' => $pdf->script_transl['top']['tax'], 'frame' => 1, 'fill' => 1),
-      array('lenght' => 17, 'name' => $pdf->script_transl['top']['tot'], 'frame' => 1, 'fill' => 1),
-      array('lenght' => 17, 'name' => $pdf->script_transl['top']['liq'], 'frame' => 1, 'fill' => 1));
-  $pdf->setTopBar($top);
+  $pdf->colonneCorrenti = [
+    ['label' => $pdf->script_transl['top']['prot'], 'width' => 10, 'align' => 'C'],
+    ['label' => $pdf->script_transl['top']['dreg'], 'width' => 18, 'align' => 'C'],
+    ['label' => $pdf->script_transl['top']['desc'], 'width' => 28, 'align' => 'C'],
+    ['label' => $pdf->script_transl['top']['ddoc'], 'width' => 22, 'align' => 'C'],
+    ['label' => $pdf->script_transl['partner_descri'][$pdf->typbook], 'width' => 36, 'align' => 'C'],
+    ['label' => $pdf->script_transl['top']['txbl'], 'width' => 17, 'align' => 'C'],
+    ['label' => $pdf->script_transl['top']['perc'], 'width' => 10, 'align' => 'C'],
+    ['label' => $pdf->script_transl['top']['tax'], 'width' => 15,  'align' => 'C'],
+    ['label' => $pdf->script_transl['top']['tot'], 'width' => 17,  'align' => 'C'],
+    ['label' => $pdf->script_transl['top']['liq'], 'width' => 17,  'align' => 'C']
+  ];
   $pdf->AddPage();
-  $pdf->setFooterMargin(20.5);
-  $pdf->setTopMargin(44.5);
   $pdf->SetFont('helvetica', '', 8);
   $maxY = $pdf->GetY();
   $ctrl = 0;
@@ -411,6 +370,14 @@ for ($i = 1; $i <= $p_max; $i++) {
         $pdf->AddPage();
         $maxY = $pdf->GetY();
       }
+      $barraRiporti = [
+        ['label' => 'Riporto da pagina precedente:', 'width' => 114, 'align' => 'R'],
+        ['label' => gaz_format_number($totimponi), 'width' => 17, 'align' => 'R'],
+        ['label' => gaz_format_number($totimpost), 'width' => 25,  'align' => 'R'],
+        ['label' => gaz_format_number($totimponi + $totimpost), 'width' => 17,  'align' => 'R'],
+        ['label' => gaz_format_number($totimponi_liq + $totimpost_liq), 'width' => 17,  'align' => 'R']
+      ];
+      $pdf->aggiornaStatoPagina( ['barra_riporti' => $barraRiporti]);
       $pdf->SetY($maxY);
       $pdf->Cell(10, 4, $v['protoc'], 'LTB', 0, 'C');
       $pdf->Cell(18, 4, gaz_format_date($v['datreg']), 'LTB', 0, 'C');
@@ -418,16 +385,6 @@ for ($i = 1; $i <= $p_max; $i++) {
       $pdf->Cell(18, 4, gaz_format_date($v['datdoc']), 'LTB', 0, 'R');
       $pdf->Cell(95, 4, $v['ragsoc'], 'LTR', 0, 'L', 1, '', 1);
       $pdf->Cell(17, 4, substr(gaz_format_date($v['datliq']),3), 1, 1, 'R', 0, '', 1);
-      $topCarry[1]['name'] = gaz_format_number($totimponi) . ' ';
-      $botCarry[1]['name'] = gaz_format_number($totimponi) . ' ';
-      $topCarry[2]['name'] = gaz_format_number($totimpost) . ' ';
-      $botCarry[2]['name'] = gaz_format_number($totimpost) . ' ';
-      $topCarry[3]['name'] = gaz_format_number($totimponi + $totimpost) . ' ';
-      $botCarry[3]['name'] = gaz_format_number($totimponi + $totimpost) . ' ';
-      $topCarry[4]['name'] = gaz_format_number($totimponi_liq + $totimpost_liq) . ' ';
-      $botCarry[4]['name'] = gaz_format_number($totimponi_liq + $totimpost_liq) . ' ';
-      $pdf->setTopCarryBar($topCarry);
-      $pdf->setBotCarryBar($botCarry);
       $pdf->Cell(56, 4, $v['descri'], 'LTB', 0, 'R', 0, '', 1);
       $pdf->Cell(12, 4, $v['operation_type'], 'LTB', 0, 'C', 0, '', 1);
       $pdf->Cell(10, 4, 'cod ' . $v['codiva'], 1, 0, 'C');
@@ -480,15 +437,9 @@ for ($i = 1; $i <= $p_max; $i++) {
         $pdf->Cell(17, 4, $v['liq_val'], 1, 1, 'R',0, '', 1);
       }
       $topCarry[1]['name'] = gaz_format_number($totimponi) . ' ';
-      $botCarry[1]['name'] = gaz_format_number($totimponi) . ' ';
       $topCarry[2]['name'] = gaz_format_number($totimpost) . ' ';
-      $botCarry[2]['name'] = gaz_format_number($totimpost) . ' ';
       $topCarry[3]['name'] = gaz_format_number($totimponi + $totimpost) . ' ';
-      $botCarry[3]['name'] = gaz_format_number($totimponi + $totimpost) . ' ';
       $topCarry[4]['name'] = gaz_format_number($totimponi_liq + $totimpost_liq) . ' ';
-      $botCarry[4]['name'] = gaz_format_number($totimponi_liq + $totimpost_liq) . ' ';
-      $pdf->setTopCarryBar($topCarry);
-      $pdf->setBotCarryBar($botCarry);
       if ($maxY < $pdf->GetY()) {
         $maxY = $pdf->GetY();
       }
@@ -497,9 +448,8 @@ for ($i = 1; $i <= $p_max; $i++) {
     $ctrl = $v['id_tes'];
   }
   $pdf->SetTextColor(0);
-  $pdf->setTopCarryBar('');
-  $pdf->setBotCarryBar('');
   $pdf->Cell(190, 1, '', 'T');
+  $pdf->colonneCorrenti = [];
   if ($pdf->typbook == 6) { // se è un acquisto metto la legenda (provvisorio)
     // inizio stampa legenda tipologie di operazioni
     $xml = simplexml_load_file('../../library/include/operation_type.xml');

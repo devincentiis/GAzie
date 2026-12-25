@@ -222,10 +222,114 @@ if ((isset($_POST['type'])&&isset($_POST['ref'])) OR (isset($_POST['type'])&&iss
 			
 		break;
 		case "ical":
-			// elimino l'Ical dalla tabella ical
-			gaz_dbi_del_row($gTables['rental_ical'], 'id', intval($_POST['ref']));
-			// elimino tutti i suoi eventi dalla tabella rental_events
-			gaz_dbi_del_row($gTables['rental_events'], 'Ical_sync_id', intval($_POST['ref']));
+
+			$icalId = intval($_POST['ref']);
+
+			if ($icalId <= 0) {
+				echo 'ERROR|ID iCal non valido.';
+				break;
+			}
+
+			// ===== LOCK GLOBALE: stesso lock del cron =====
+			$lockPath = __DIR__ . '/ical_global.lock';
+			$lockFp = fopen($lockPath, 'c');
+
+			if (!$lockFp) {
+				echo 'ERROR|Impossibile aprire il file di lock.';
+				break;
+			}
+
+			if (!flock($lockFp, LOCK_EX | LOCK_NB)) {
+				fclose($lockFp);
+				echo 'LOCKED|È in corso una sincronizzazione. Riprova più tardi.';
+				break;
+			}
+
+			// Rilascio automatico del lock alla fine dello script
+			register_shutdown_function(function() use (&$lockFp) {
+				if (is_resource($lockFp)) {
+					flock($lockFp, LOCK_UN);
+					fclose($lockFp);
+				}
+			});
+			// ===== FINE LOCK =====
+
+
+			// Cerco le prenotazioni collegate ancora in corso o future
+			$sql = "SELECT id_tesbro, MAX(`end`) AS last_end
+					FROM " . $gTables['rental_events'] . "
+					WHERE Ical_sync_id = " . $icalId . "
+					  AND id_tesbro > 0
+					GROUP BY id_tesbro";
+
+			$res = gaz_dbi_query($sql);
+
+			if ($res === false) {
+				echo 'ERROR|Errore durante il controllo delle prenotazioni.';
+				break;
+			}
+
+			$prenotazioniAttive = array();
+			$today = date('Y-m-d');
+
+			while ($event = gaz_dbi_fetch_array($res)) {
+
+				$idTesbro = intval($event['id_tesbro']);
+				$lastEnd = trim((string)$event['last_end']);
+
+				// Se il checkout è precedente a oggi, non è una prenotazione attiva
+				if (
+					preg_match('/^\d{4}-\d{2}-\d{2}$/', $lastEnd)
+					&& $lastEnd < $today
+				) {
+					continue;
+				}
+
+				// Recupero lo stato della prenotazione
+				$tesbro = gaz_dbi_get_row(
+					$gTables['tesbro'],
+					'id_tes',
+					$idTesbro
+				);
+
+				// Se non riesco a verificare la prenotazione, blocco per sicurezza
+				if (!$tesbro) {
+					$prenotazioniAttive[] = $idTesbro;
+					continue;
+				}
+
+				$customField = json_decode($tesbro['custom_field'] ?? '', true);
+
+				$status = '';
+				if (isset($customField['vacation_rental']['status'])) {
+					$status = strtoupper(trim($customField['vacation_rental']['status']));
+				}
+
+				// Solo CANCELLED è considerato annullato
+				if ($status !== 'CANCELLED') {
+					$prenotazioniAttive[] = $idTesbro;
+				}
+			}
+
+			$prenotazioniAttive = array_unique($prenotazioniAttive);
+
+			// Se ci sono prenotazioni attive, impedisco la cancellazione
+			if (!empty($prenotazioniAttive)) {
+
+				echo 'BLOCKED|Impossibile eliminare il collegamento iCal: sono presenti prenotazioni attive o future (ID prenotazioni: '
+					. implode(', ', $prenotazioniAttive)
+					. '). Sostituisci prima l’URL oppure gestisci le prenotazioni.';
+
+				break;
+			}
+
+			// Nessuna prenotazione attiva: procedo con le cancellazioni originali
+			gaz_dbi_del_row($gTables['rental_ical'], 'id', $icalId);
+
+			gaz_dbi_del_row($gTables['rental_events'], 'Ical_sync_id', $icalId);
+
+			echo 'OK';
+
 		break;
 		case "discount":
 			// elimino lo sconto dalla tabella rental_discounts
